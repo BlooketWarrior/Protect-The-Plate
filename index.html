@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Protect The Plate - Umpire Challenge</title>
   <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Inter:wght@600;800;900&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="https://i.postimg.cc/3RWR32C6/IMG-7135.png">
   <style>
     * {
       box-sizing: border-box;
@@ -97,7 +96,48 @@
       font-size: 0.95rem;
       letter-spacing: 1px;
       text-transform: uppercase;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
+    }
+
+    .resume-banner {
+      max-width: 600px;
+      margin: 0 auto 20px;
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      border: 3px solid #86efac;
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.35);
+    }
+
+    .resume-banner-info strong {
+      font-family: 'Titan One', cursive;
+      font-size: 1.05rem;
+      display: block;
+      letter-spacing: 0.5px;
+    }
+
+    .resume-banner-info span {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #dcfce7;
+    }
+
+    .resume-banner button {
+      font-family: 'Titan One', cursive;
+      background: #ffffff;
+      color: #14532d;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
     }
 
     .menu-cards {
@@ -111,6 +151,10 @@
     @media (max-width: 560px) {
       .menu-cards {
         grid-template-columns: 1fr;
+      }
+      .resume-banner {
+        flex-direction: column;
+        text-align: center;
       }
     }
 
@@ -343,6 +387,10 @@
       background: #22c55e;
     }
 
+    .cal-dot.in-progress {
+      background: #fde047;
+    }
+
     .selected-day-panel {
       background: #1e293b;
       border: 2px solid #334155;
@@ -356,6 +404,14 @@
       color: #fde047;
       margin-bottom: 12px;
       text-align: center;
+    }
+
+    .locked-day-notice {
+      text-align: center;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 14px 8px;
     }
 
     .daily-modes-grid {
@@ -392,11 +448,16 @@
     }
 
     .daily-mode-card .dm-status {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
-      background: rgba(0, 0, 0, 0.3);
-      padding: 4px 10px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 5px 10px;
       border-radius: 8px;
+    }
+
+    .daily-mode-card .dm-status.resume-pill {
+      background: #fde047;
+      color: #0f172a;
     }
 
     /* GAMEPLAY VIEW */
@@ -410,12 +471,59 @@
       border-bottom: 2px solid #334155;
     }
 
+    .tracker-top-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .session-badge {
       font-size: 0.82rem;
       font-weight: 800;
       color: #fde047;
       letter-spacing: 0.6px;
       text-transform: uppercase;
+    }
+
+    .timer-badge {
+      font-family: 'Titan One', cursive;
+      font-size: 0.95rem;
+      background: #0f172a;
+      border: 2px solid #475569;
+      color: #38bdf8;
+      padding: 4px 12px;
+      border-radius: 999px;
+      min-width: 96px;
+      text-align: center;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .timer-badge.urgent {
+      color: #f87171;
+      border-color: #ef4444;
+      animation: pulseTimer 0.5s infinite alternate;
+    }
+
+    .timer-bar-track {
+      width: 100%;
+      height: 6px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: #38bdf8;
+      transition: width 0.08s linear, background-color 0.2s;
+    }
+
+    .timer-bar-fill.urgent {
+      background: #ef4444;
     }
 
     .circles-row {
@@ -479,7 +587,7 @@
       padding: 9px 20px;
       border-radius: 12px;
       font-family: 'Titan One', cursive;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       letter-spacing: 0.8px;
       text-align: center;
       display: none;
@@ -642,6 +750,11 @@
       50% { transform: translateX(-46%); }
       75% { transform: translateX(-52%); }
     }
+
+    @keyframes pulseTimer {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
   </style>
 </head>
 <body>
@@ -656,6 +769,14 @@
     <div id="viewMenu" class="view-section active">
       <div class="main-menu">
         <div class="menu-subtitle">Step Behind Home Plate &amp; Make The Call</div>
+
+        <div id="menuResumeBanner" class="resume-banner">
+          <div class="resume-banner-info">
+            <strong>DAILY GAME IN PROGRESS</strong>
+            <span id="menuResumeText">01/01/2027 • EASY (3/10 Calls Made)</span>
+          </div>
+          <button id="menuResumeBtn">RESUME ACTIVITY ▶</button>
+        </div>
 
         <div class="menu-cards">
           <div class="menu-card" onclick="toggleFreePlayModes()">
@@ -711,7 +832,7 @@
 
         <div class="selected-day-panel">
           <div id="selectedDayTitle" class="selected-day-title">DAILY CHALLENGES • 01/01/2027</div>
-          <div class="daily-modes-grid" id="dailyModesGrid"></div>
+          <div id="dailyModesContainer"></div>
         </div>
       </div>
     </div>
@@ -719,7 +840,13 @@
     <!-- 3. GAMEPLAY VIEW -->
     <div id="viewGame" class="view-section">
       <div class="tracker-bar">
-        <div id="sessionBadge" class="session-badge">FREE PLAY • EASY</div>
+        <div class="tracker-top-row">
+          <div id="sessionBadge" class="session-badge">FREE PLAY • EASY</div>
+          <div id="timerBadge" class="timer-badge">⏱ 10.0s</div>
+        </div>
+        <div class="timer-bar-track">
+          <div id="timerBarFill" class="timer-bar-fill"></div>
+        </div>
         <div id="circlesRow" class="circles-row"></div>
       </div>
 
@@ -758,6 +885,8 @@
 
     const headerBackBtn = document.getElementById('headerBackBtn');
     const sessionBadge = document.getElementById('sessionBadge');
+    const timerBadge = document.getElementById('timerBadge');
+    const timerBarFill = document.getElementById('timerBarFill');
     const circlesRow = document.getElementById('circlesRow');
     const resultBanner = document.getElementById('resultBanner');
     const pitchInfoEl = document.getElementById('pitchInfo');
@@ -785,21 +914,22 @@
       { name: "Sinker", mph: [91, 95], breakX: -28, breakY: 20 }
     ];
 
-    // Daily Calendar Anchor: First Daily Game is 01/01/2027
+    // Daily Calendar Anchor: First Daily Game is strictly 01/01/2027
     const FIRST_DAILY_YEAR = 2027;
-    const FIRST_DAILY_MONTH = 0; // January (0-indexed)
+    const FIRST_DAILY_MONTH = 0; // January
     const FIRST_DAILY_DATE_STR = '2027-01-01';
 
-    let currentView = 'MENU'; // 'MENU', 'CALENDAR', 'GAME'
-    let gameType = 'FREE'; // 'FREE' or 'DAILY'
+    let currentView = 'MENU';
+    let gameType = 'FREE';
     let difficulty = 'EASY';
     let selectedDailyDateStr = FIRST_DAILY_DATE_STR;
 
-    // Calendar viewing state
     let calViewYear = 2027;
     let calViewMonth = 0;
 
     const TOTAL_PITCHES = 10;
+    const CALL_TIME_LIMIT_MS = 10000; // 10 seconds per pitch
+
     let currentPitchIndex = 0;
     let results = [];
     let pitchDeck = [];
@@ -809,6 +939,9 @@
     let animProgress = 0;
     let lastCallCorrect = false;
     let animFrameId = null;
+
+    let countdownIntervalId = null;
+    let countdownDeadline = 0;
 
     // Date Helpers
     function formatDateKey(year, monthIndex, day) {
@@ -827,26 +960,133 @@
       return formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
     }
 
+    // Strict date unlock: must be >= 2027-01-01 AND <= real-world today
     function isDateUnlocked(dateStr) {
-      // Must be >= 2027-01-01
       if (dateStr < FIRST_DAILY_DATE_STR) return false;
-
       const todayStr = getRealTodayDateStr();
-      // If real-world clock is before 2027-01-01, allow 2027-01-01 so launch day is playable;
-      // otherwise unlock everything up through todayStr and lock all future dates.
-      const maxUnlockedStr = todayStr < FIRST_DAILY_DATE_STR ? FIRST_DAILY_DATE_STR : todayStr;
-      return dateStr <= maxUnlockedStr;
+      return dateStr <= todayStr;
+    }
+
+    // Daily Storage Helpers
+    function getDailyStorageKey(dateStr, mode) {
+      return `ptp_daily_v2_${dateStr}_${mode}`;
+    }
+
+    function getDailyRecord(dateStr, mode) {
+      const raw = localStorage.getItem(getDailyStorageKey(dateStr, mode));
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    function saveDailyProgress(dateStr, mode, resultsArray) {
+      const completed = resultsArray.length >= TOTAL_PITCHES;
+      const payload = {
+        dateStr,
+        mode,
+        results: resultsArray,
+        completed,
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(getDailyStorageKey(dateStr, mode), JSON.stringify(payload));
+    }
+
+    function findMostRecentInProgressDaily() {
+      let latest = null;
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('ptp_daily_v2_')) {
+          try {
+            const data = JSON.parse(localStorage.getItem(key));
+            if (data && !data.completed && Array.isArray(data.results) && data.results.length > 0 && data.results.length < TOTAL_PITCHES) {
+              if (!latest || (data.updatedAt || 0) > (latest.updatedAt || 0)) {
+                latest = data;
+              }
+            }
+          } catch {}
+        }
+      }
+      return latest;
+    }
+
+    function refreshMenuResumeBanner() {
+      const banner = document.getElementById('menuResumeBanner');
+      const inProgress = findMostRecentInProgressDaily();
+      if (inProgress && isDateUnlocked(inProgress.dateStr)) {
+        document.getElementById('menuResumeText').textContent =
+          `${formatDisplayDate(inProgress.dateStr)} • ${inProgress.mode} (${inProgress.results.length}/10 Calls Made)`;
+        document.getElementById('menuResumeBtn').onclick = () => {
+          startDailyChallenge(inProgress.dateStr, inProgress.mode);
+        };
+        banner.style.display = 'flex';
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    // Timers Cleanup
+    function stopAllTimers() {
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+      if (countdownIntervalId) {
+        clearInterval(countdownIntervalId);
+        countdownIntervalId = null;
+      }
+    }
+
+    function resetTimerDisplay() {
+      timerBadge.textContent = '⏱ 10.0s';
+      timerBadge.classList.remove('urgent');
+      timerBarFill.style.width = '100%';
+      timerBarFill.classList.remove('urgent');
+    }
+
+    function startCallCountdown() {
+      if (countdownIntervalId) clearInterval(countdownIntervalId);
+      countdownDeadline = Date.now() + CALL_TIME_LIMIT_MS;
+      resetTimerDisplay();
+
+      countdownIntervalId = setInterval(() => {
+        const remainingMs = Math.max(0, countdownDeadline - Date.now());
+        const remainingSec = remainingMs / 1000;
+        const pct = (remainingMs / CALL_TIME_LIMIT_MS) * 100;
+
+        timerBadge.textContent = `⏱ ${remainingSec.toFixed(1)}s`;
+        timerBarFill.style.width = `${pct}%`;
+
+        if (remainingSec <= 3.0) {
+          timerBadge.classList.add('urgent');
+          timerBarFill.classList.add('urgent');
+        }
+
+        if (remainingMs <= 0) {
+          clearInterval(countdownIntervalId);
+          countdownIntervalId = null;
+          handleTimeExpired();
+        }
+      }, 50);
+    }
+
+    function handleTimeExpired() {
+      if (gameState !== 'WAITING_CALL') return;
+      makeCall('TIMEOUT');
     }
 
     // View Navigation
     function showView(viewName) {
-      if (animFrameId) cancelAnimationFrame(animFrameId);
+      stopAllTimers();
       currentView = viewName;
 
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
       if (viewName === 'MENU') {
         document.getElementById('viewMenu').classList.add('active');
         headerBackBtn.style.display = 'none';
+        refreshMenuResumeBanner();
       } else if (viewName === 'CALENDAR') {
         document.getElementById('viewCalendar').classList.add('active');
         headerBackBtn.style.display = 'block';
@@ -859,6 +1099,7 @@
     }
 
     function goBack() {
+      stopAllTimers();
       if (currentView === 'GAME' && gameType === 'DAILY') {
         openDailyCalendar();
       } else {
@@ -874,10 +1115,10 @@
     // Daily Calendar Logic
     function openDailyCalendar() {
       const todayStr = getRealTodayDateStr();
-      const activeStr = todayStr >= FIRST_DAILY_DATE_STR ? todayStr : FIRST_DAILY_DATE_STR;
+      const defaultSelected = todayStr >= FIRST_DAILY_DATE_STR ? todayStr : FIRST_DAILY_DATE_STR;
 
-      if (!selectedDailyDateStr || !isDateUnlocked(selectedDailyDateStr)) {
-        selectedDailyDateStr = activeStr;
+      if (!selectedDailyDateStr || selectedDailyDateStr < FIRST_DAILY_DATE_STR) {
+        selectedDailyDateStr = defaultSelected;
       }
 
       const [y, m] = selectedDailyDateStr.split('-').map(Number);
@@ -901,7 +1142,6 @@
         newYear++;
       }
 
-      // Prevent going before January 2027
       if (newYear < FIRST_DAILY_YEAR || (newYear === FIRST_DAILY_YEAR && newMonth < FIRST_DAILY_MONTH)) {
         return;
       }
@@ -918,7 +1158,6 @@
       ];
       document.getElementById('calMonthTitle').textContent = `${monthNames[calViewMonth]} ${calViewYear}`;
 
-      // Disable Prev button if at Jan 2027
       const prevBtn = document.getElementById('prevMonthBtn');
       prevBtn.disabled = (calViewYear === FIRST_DAILY_YEAR && calViewMonth === FIRST_DAILY_MONTH);
 
@@ -928,9 +1167,7 @@
       const firstDayOfWeek = new Date(calViewYear, calViewMonth, 1).getDay();
       const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
       const todayStr = getRealTodayDateStr();
-      const effectiveToday = todayStr < FIRST_DAILY_DATE_STR ? FIRST_DAILY_DATE_STR : todayStr;
 
-      // Blank cells before day 1
       for (let i = 0; i < firstDayOfWeek; i++) {
         const emptyCell = document.createElement('div');
         emptyCell.className = 'cal-day empty';
@@ -947,20 +1184,20 @@
         cell.className = 'cal-day';
         if (!unlocked) cell.classList.add('disabled');
         if (dateStr === selectedDailyDateStr) cell.classList.add('selected');
-        if (dateStr === effectiveToday) cell.classList.add('today-ring');
+        if (dateStr === todayStr) cell.classList.add('today-ring');
 
         const numSpan = document.createElement('span');
         numSpan.textContent = day;
         cell.appendChild(numSpan);
 
-        // Completion indicator dots for the 4 daily modes
         if (unlocked) {
           const dotsWrap = document.createElement('div');
           dotsWrap.className = 'cal-day-dots';
           modes.forEach(m => {
-            if (localStorage.getItem(`ptp_daily_${dateStr}_${m}`)) {
+            const rec = getDailyRecord(dateStr, m);
+            if (rec && rec.results && rec.results.length > 0) {
               const dot = document.createElement('div');
-              dot.className = 'cal-dot';
+              dot.className = rec.completed ? 'cal-dot' : 'cal-dot in-progress';
               dotsWrap.appendChild(dot);
             }
           });
@@ -980,11 +1217,22 @@
     }
 
     function renderSelectedDayModes() {
-      document.getElementById('selectedDayTitle').textContent =
-        `DAILY CHALLENGES • ${formatDisplayDate(selectedDailyDateStr)}`;
+      const displayDate = formatDisplayDate(selectedDailyDateStr);
+      document.getElementById('selectedDayTitle').textContent = `DAILY CHALLENGES • ${displayDate}`;
 
-      const grid = document.getElementById('dailyModesGrid');
-      grid.innerHTML = '';
+      const container = document.getElementById('dailyModesContainer');
+      container.innerHTML = '';
+
+      if (!isDateUnlocked(selectedDailyDateStr)) {
+        const notice = document.createElement('div');
+        notice.className = 'locked-day-notice';
+        notice.textContent = `🔒 Locked until ${displayDate}. Come back on that day to play!`;
+        container.appendChild(notice);
+        return;
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'daily-modes-grid';
 
       const modeConfigs = [
         { key: 'EASY', label: 'EASY', cls: 'bg-easy' },
@@ -994,23 +1242,31 @@
       ];
 
       modeConfigs.forEach(m => {
-        const saved = localStorage.getItem(`ptp_daily_${selectedDailyDateStr}_${m.key}`);
+        const rec = getDailyRecord(selectedDailyDateStr, m.key);
         let statusText = 'PLAY ▶';
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          const score = parsed.results.filter(Boolean).length;
-          statusText = `✓ ${score}/10`;
+        let isResume = false;
+
+        if (rec && Array.isArray(rec.results)) {
+          if (rec.completed || rec.results.length >= TOTAL_PITCHES) {
+            const score = rec.results.filter(Boolean).length;
+            statusText = `✓ ${score}/10`;
+          } else if (rec.results.length > 0) {
+            statusText = `RESUME ACTIVITY (${rec.results.length}/10) ▶`;
+            isResume = true;
+          }
         }
 
         const btn = document.createElement('button');
         btn.className = `daily-mode-card ${m.cls}`;
         btn.innerHTML = `
           <span class="dm-name">${m.label}</span>
-          <span class="dm-status">${statusText}</span>
+          <span class="dm-status ${isResume ? 'resume-pill' : ''}">${statusText}</span>
         `;
         btn.onclick = () => startDailyChallenge(selectedDailyDateStr, m.key);
         grid.appendChild(btn);
       });
+
+      container.appendChild(grid);
     }
 
     // Seeded PRNG for Daily Consistency
@@ -1129,6 +1385,7 @@
     }
 
     function startDailyChallenge(dateStr, mode) {
+      if (!isDateUnlocked(dateStr)) return;
       gameType = 'DAILY';
       selectedDailyDateStr = dateStr;
       difficulty = mode;
@@ -1138,27 +1395,34 @@
     }
 
     function initGameplay() {
-      if (animFrameId) cancelAnimationFrame(animFrameId);
+      stopAllTimers();
       endScreen.style.display = 'none';
+      pitchDeck = generateDeck();
 
-      // If this daily date + mode was already played, show their completed scorecard
       if (gameType === 'DAILY') {
-        const storageKey = `ptp_daily_${selectedDailyDateStr}_${difficulty}`;
-        const saved = localStorage.getItem(storageKey);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          results = parsed.results;
-          currentPitchIndex = TOTAL_PITCHES;
-          renderCircles();
-          drawField();
-          showEndScreen(true);
-          return;
+        const rec = getDailyRecord(selectedDailyDateStr, difficulty);
+        if (rec && Array.isArray(rec.results)) {
+          if (rec.completed || rec.results.length >= TOTAL_PITCHES) {
+            results = rec.results.slice(0, TOTAL_PITCHES);
+            currentPitchIndex = TOTAL_PITCHES;
+            renderCircles();
+            drawField();
+            resetTimerDisplay();
+            showEndScreen(true);
+            return;
+          } else if (rec.results.length > 0) {
+            // Resume from exact saved pitch index
+            results = [...rec.results];
+            currentPitchIndex = results.length;
+            renderCircles();
+            startPitch();
+            return;
+          }
         }
       }
 
       currentPitchIndex = 0;
       results = [];
-      pitchDeck = generateDeck();
       renderCircles();
       startPitch();
     }
@@ -1253,7 +1517,6 @@
     }
 
     function getZoneOpacity() {
-      // Missed call reveals full strike zone for batter challenge
       if (gameState === 'REVEALED' && !lastCallCorrect) {
         return 1.0;
       }
@@ -1276,7 +1539,6 @@
         return 0;
       }
 
-      // CHALLENGE mode: never shown until call is wrong
       return 0;
     }
 
@@ -1355,9 +1617,10 @@
         drawStrikeZone(getZoneOpacity());
 
         gameState = 'WAITING_CALL';
-        promptText.textContent = "MAKE THE CALL!";
+        promptText.textContent = "MAKE THE CALL BEFORE TIME RUNS OUT!";
         strikeBtn.disabled = false;
         ballBtn.disabled = false;
+        startCallCountdown();
         return;
       }
 
@@ -1372,7 +1635,8 @@
     }
 
     function startPitch() {
-      if (animFrameId) cancelAnimationFrame(animFrameId);
+      stopAllTimers();
+      resetTimerDisplay();
 
       currentPitch = pitchDeck[currentPitchIndex];
       animProgress = 0;
@@ -1392,12 +1656,23 @@
       if (gameState !== 'WAITING_CALL') return;
       gameState = 'REVEALED';
 
+      if (countdownIntervalId) {
+        clearInterval(countdownIntervalId);
+        countdownIntervalId = null;
+      }
+
       strikeBtn.disabled = true;
       ballBtn.disabled = true;
 
       const actualCall = currentPitch.isStrike ? 'STRIKE' : 'BALL';
-      lastCallCorrect = (playerCall === actualCall);
+      const timedOut = (playerCall === 'TIMEOUT');
+      lastCallCorrect = (!timedOut && playerCall === actualCall);
       results.push(lastCallCorrect);
+
+      // Persist Daily Progress after every single pitch so user can exit & resume anytime
+      if (gameType === 'DAILY') {
+        saveDailyProgress(selectedDailyDateStr, difficulty, results);
+      }
 
       renderCircles();
       drawField();
@@ -1409,6 +1684,11 @@
         resultBanner.className = 'overlay-banner banner-correct';
         resultBanner.style.display = 'block';
         promptText.textContent = "Spot-on call behind the dish!";
+      } else if (timedOut) {
+        resultBanner.textContent = `TIME EXPIRED! IT WAS A ${actualCall}`;
+        resultBanner.className = 'overlay-banner banner-challenge';
+        resultBanner.style.display = 'block';
+        promptText.textContent = "10-second pitch clock expired! Zone revealed.";
       } else {
         resultBanner.textContent = `BATTER CHALLENGES! IT WAS A ${actualCall}`;
         resultBanner.className = 'overlay-banner banner-challenge';
@@ -1443,8 +1723,7 @@
       const correctCount = results.filter(Boolean).length;
 
       if (gameType === 'DAILY' && !alreadyCompleted) {
-        const storageKey = `ptp_daily_${selectedDailyDateStr}_${difficulty}`;
-        localStorage.setItem(storageKey, JSON.stringify({ results }));
+        saveDailyProgress(selectedDailyDateStr, difficulty, results);
       }
 
       let grade = "ROOKIE UMP";
@@ -1476,6 +1755,9 @@
         initGameplay();
       }
     }
+
+    // Check for any in-progress daily game on initial load
+    refreshMenuResumeBanner();
   </script>
 </body>
 </html>
