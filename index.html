@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protect The Plate - Umpire Challenge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Inter:wght@600;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #0f172a;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 12px;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 720px;
+      background: #1e293b;
+      border: 4px solid #334155;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    .header {
+      background: linear-gradient(135deg, #d98d06 0%, #b87807 100%);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 4px solid #78350f;
+    }
+
+    .title {
+      font-family: 'Titan One', cursive;
+      font-size: 1.65rem;
+      letter-spacing: 1px;
+      text-shadow: 2px 2px 0px #78350f;
+    }
+
+    .game-type-tabs {
+      display: flex;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: #fef3c7;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #78350f;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .difficulty-bar {
+      background: #0f172a;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 2px solid #334155;
+    }
+
+    .diff-btn {
+      font-family: 'Titan One', cursive;
+      font-size: 0.9rem;
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 2px solid #334155;
+      background: #1e293b;
+      color: #94a3b8;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: all 0.15s;
+    }
+
+    .diff-btn:hover {
+      border-color: #64748b;
+      color: #ffffff;
+    }
+
+    .diff-btn.active[data-mode="EASY"] {
+      background: #16a34a;
+      border-color: #86efac;
+      color: #ffffff;
+    }
+    .diff-btn.active[data-mode="MEDIUM"] {
+      background: #2563eb;
+      border-color: #93c5fd;
+      color: #ffffff;
+    }
+    .diff-btn.active[data-mode="HARD"] {
+      background: #ea580c;
+      border-color: #fdba74;
+      color: #ffffff;
+    }
+    .diff-btn.active[data-mode="CHALLENGE"] {
+      background: #dc2626;
+      border-color: #fca5a5;
+      color: #ffffff;
+    }
+
+    .tracker-bar {
+      background: #1e293b;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px solid #334155;
+    }
+
+    .daily-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #fde047;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: none;
+    }
+
+    .circles-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .call-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 3px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .call-circle.current {
+      border-color: #fde047;
+      box-shadow: 0 0 10px rgba(253, 224, 71, 0.5);
+      transform: scale(1.1);
+    }
+
+    .call-circle.correct {
+      background: #16a34a;
+      border-color: #bbf7d0;
+      color: #ffffff;
+    }
+
+    .call-circle.wrong {
+      background: #dc2626;
+      border-color: #fecaca;
+      color: #ffffff;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #14532d;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .overlay-banner {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 9px 20px;
+      border-radius: 12px;
+      font-family: 'Titan One', cursive;
+      font-size: 1.25rem;
+      letter-spacing: 0.8px;
+      text-align: center;
+      display: none;
+      z-index: 10;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+    }
+
+    .banner-correct {
+      background: #16a34a;
+      border: 3px solid #bbf7d0;
+      color: #ffffff;
+    }
+
+    .banner-challenge {
+      background: #dc2626;
+      border: 3px solid #fecaca;
+      color: #ffffff;
+      animation: shake 0.4s ease-in-out;
+    }
+
+    .pitch-info {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid #475569;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #f8fafc;
+      display: none;
+    }
+
+    .controls {
+      padding: 16px 20px 20px;
+      background: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .prompt-text {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #e2e8f0;
+      text-align: center;
+      min-height: 22px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 14px;
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .action-btn {
+      flex: 1;
+      padding: 15px;
+      font-family: 'Titan One', cursive;
+      font-size: 1.3rem;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.1s;
+      color: white;
+      letter-spacing: 1px;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-strike {
+      background: #dc2626;
+      border-bottom: 5px solid #991b1b;
+    }
+
+    .btn-ball {
+      background: #2563eb;
+      border-bottom: 5px solid #1e40af;
+    }
+
+    .btn-next {
+      background: linear-gradient(135deg, #d98d06 0%, #b87807 100%);
+      border-bottom: 5px solid #78350f;
+      display: none;
+    }
+
+    .end-screen {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.95);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 20;
+    }
+
+    .end-screen h2 {
+      font-family: 'Titan One', cursive;
+      font-size: 2rem;
+      color: #fde047;
+      margin-bottom: 8px;
+    }
+
+    .end-screen p {
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+      color: #e2e8f0;
+    }
+
+    .end-circles {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .end-screen button {
+      padding: 14px 34px;
+      font-family: 'Titan One', cursive;
+      font-size: 1.2rem;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-bottom: 5px solid #14532d;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(-50%); }
+      25% { transform: translateX(-54%); }
+      50% { transform: translateX(-46%); }
+      75% { transform: translateX(-52%); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-container">
+    <div class="header">
+      <div class="title">PROTECT THE PLATE</div>
+      <div class="game-type-tabs">
+        <button id="tabFree" class="tab-btn active" onclick="setGameType('FREE')">FREE PLAY</button>
+        <button id="tabDaily" class="tab-btn" onclick="setGameType('DAILY')">DAILY CHALLENGE</button>
+      </div>
+    </div>
+
+    <div class="difficulty-bar">
+      <button class="diff-btn active" data-mode="EASY" onclick="setMode('EASY')">EASY</button>
+      <button class="diff-btn" data-mode="MEDIUM" onclick="setMode('MEDIUM')">MEDIUM</button>
+      <button class="diff-btn" data-mode="HARD" onclick="setMode('HARD')">HARD</button>
+      <button class="diff-btn" data-mode="CHALLENGE" onclick="setMode('CHALLENGE')">CHALLENGE</button>
+    </div>
+
+    <div class="tracker-bar">
+      <div id="dailyLabel" class="daily-label">DAILY UMPIRE CHALLENGE • DEC 6, 2026</div>
+      <div id="circlesRow" class="circles-row"></div>
+    </div>
+
+    <div class="canvas-wrapper">
+      <canvas id="fieldCanvas" width="800" height="600"></canvas>
+      <div id="resultBanner" class="overlay-banner"></div>
+      <div id="pitchInfo" class="pitch-info"></div>
+
+      <div id="endScreen" class="end-screen">
+        <h2 id="finalGrade">BIG LEAGUE UMP!</h2>
+        <p id="finalStats">You called 9 out of 10 pitches correctly.</p>
+        <div id="endCircles" class="end-circles"></div>
+        <button id="endActionBtn" onclick="handleEndAction()">PLAY AGAIN</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div id="promptText" class="prompt-text">Watch the pitch...</div>
+      <div class="btn-row" id="callButtons">
+        <button id="strikeBtn" class="action-btn btn-strike" onclick="makeCall('STRIKE')" disabled>STRIKE!</button>
+        <button id="ballBtn" class="action-btn btn-ball" onclick="makeCall('BALL')" disabled>BALL!</button>
+      </div>
+      <div class="btn-row">
+        <button id="nextBtn" class="action-btn btn-next" onclick="nextPitch()">NEXT PITCH</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('fieldCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const circlesRow = document.getElementById('circlesRow');
+    const dailyLabel = document.getElementById('dailyLabel');
+    const resultBanner = document.getElementById('resultBanner');
+    const pitchInfoEl = document.getElementById('pitchInfo');
+    const promptText = document.getElementById('promptText');
+    const strikeBtn = document.getElementById('strikeBtn');
+    const ballBtn = document.getElementById('ballBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const endScreen = document.getElementById('endScreen');
+
+    // Exact 17-inch Home Plate Width aligned Strike Zone (335 to 465 = 130px)
+    const ZONE = {
+      left: 335,
+      right: 465,
+      top: 290,
+      bottom: 435
+    };
+    const BALL_RADIUS = 12.5; // Official 2.9" baseball radius proportional to 17" plate
+
+    const PITCH_TYPES = [
+      { name: "4-Seam Fastball", mph: [94, 99], breakX: 0, breakY: -6 },
+      { name: "12-6 Curveball", mph: [78, 83], breakX: 6, breakY: 46 },
+      { name: "Slider", mph: [85, 90], breakX: 40, breakY: 16 },
+      { name: "Changeup", mph: [82, 86], breakX: -22, breakY: 24 },
+      { name: "Cutter", mph: [89, 93], breakX: 24, breakY: 5 },
+      { name: "Sinker", mph: [91, 95], breakX: -28, breakY: 20 }
+    ];
+
+    let gameType = 'FREE'; // 'FREE' or 'DAILY'
+    let difficulty = 'EASY'; // 'EASY', 'MEDIUM', 'HARD', 'CHALLENGE'
+
+    const TOTAL_PITCHES = 10;
+    let currentPitchIndex = 0; // 0 to 9
+    let results = []; // array of true (check) / false (X)
+    let pitchDeck = [];
+
+    let gameState = 'PITCHING'; // PITCHING, WAITING_CALL, REVEALED
+    let currentPitch = null;
+    let animProgress = 0;
+    let lastCallCorrect = false;
+    let animFrameId = null;
+
+    // Seeded PRNG for Daily Challenge consistency
+    function mulberry32(seed) {
+      return function() {
+        let t = seed += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getDailySeed(dateStr, mode) {
+      const str = `${dateStr}_${mode}_PROTECT_THE_PLATE`;
+      let hash = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return hash >>> 0;
+    }
+
+    // Exact Rulebook Circle-to-Rectangle Collision Check
+    function isBallInStrikeZone(ballX, ballY) {
+      const closestX = Math.max(ZONE.left, Math.min(ballX, ZONE.right));
+      const closestY = Math.max(ZONE.top, Math.min(ballY, ZONE.bottom));
+      const dx = ballX - closestX;
+      const dy = ballY - closestY;
+      // If any part of the baseball touches the plane of the strike zone, it's a strike
+      return (dx * dx + dy * dy) <= (BALL_RADIUS * BALL_RADIUS);
+    }
+
+    function createPitch(rng) {
+      const type = PITCH_TYPES[Math.floor(rng() * PITCH_TYPES.length)];
+      const speed = Math.floor(rng() * (type.mph[1] - type.mph[0] + 1)) + type.mph[0];
+
+      // 75% borderline pitches so every call tests accuracy
+      const isBorderline = rng() < 0.75;
+      let targetX, targetY;
+
+      if (isBorderline) {
+        // Place within 26px inside or outside any edge of the zone
+        const edgeChoice = Math.floor(rng() * 4);
+        const offset = (rng() * 46) - 23; // -23px to +23px from the line
+        if (edgeChoice === 0) { // Left edge
+          targetX = ZONE.left + offset;
+          targetY = ZONE.top + rng() * (ZONE.bottom - ZONE.top);
+        } else if (edgeChoice === 1) { // Right edge
+          targetX = ZONE.right + offset;
+          targetY = ZONE.top + rng() * (ZONE.bottom - ZONE.top);
+        } else if (edgeChoice === 2) { // Top edge
+          targetX = ZONE.left + rng() * (ZONE.right - ZONE.left);
+          targetY = ZONE.top + offset;
+        } else { // Bottom edge
+          targetX = ZONE.left + rng() * (ZONE.right - ZONE.left);
+          targetY = ZONE.bottom + offset;
+        }
+      } else {
+        targetX = 285 + rng() * 230;
+        targetY = 245 + rng() * 235;
+      }
+
+      // Snap rounding to 2 decimals for deterministic daily replay
+      targetX = Math.round(targetX * 100) / 100;
+      targetY = Math.round(targetY * 100) / 100;
+
+      return {
+        name: type.name,
+        speed: speed,
+        startX: 400,
+        startY: 215,
+        endX: targetX,
+        endY: targetY,
+        breakX: type.breakX,
+        breakY: type.breakY,
+        isStrike: isBallInStrikeZone(targetX, targetY)
+      };
+    }
+
+    function generateDeck() {
+      const rng = (gameType === 'DAILY')
+        ? mulberry32(getDailySeed(getTodayKey(), difficulty))
+        : Math.random;
+
+      const deck = [];
+      for (let i = 0; i < TOTAL_PITCHES; i++) {
+        deck.push(createPitch(rng));
+      }
+      return deck;
+    }
+
+    function renderCircles(container = circlesRow) {
+      container.innerHTML = '';
+      for (let i = 0; i < TOTAL_PITCHES; i++) {
+        const circle = document.createElement('div');
+        circle.className = 'call-circle';
+
+        if (i < results.length) {
+          if (results[i]) {
+            circle.classList.add('correct');
+            circle.textContent = '✓';
+          } else {
+            circle.classList.add('wrong');
+            circle.textContent = '✕';
+          }
+        } else if (i === currentPitchIndex && container === circlesRow) {
+          circle.classList.add('current');
+        }
+        container.appendChild(circle);
+      }
+    }
+
+    function setGameType(type) {
+      gameType = type;
+      document.getElementById('tabFree').classList.toggle('active', type === 'FREE');
+      document.getElementById('tabDaily').classList.toggle('active', type === 'DAILY');
+
+      if (type === 'DAILY') {
+        const options = { month: 'short', day: 'numeric', year: 'numeric' };
+        const formatted = new Date().toLocaleDateString('en-US', options).toUpperCase();
+        dailyLabel.textContent = `DAILY CHALLENGE (${difficulty}) • ${formatted}`;
+        dailyLabel.style.display = 'block';
+      } else {
+        dailyLabel.style.display = 'none';
+      }
+
+      initSession();
+    }
+
+    function setMode(mode) {
+      difficulty = mode;
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+
+      if (gameType === 'DAILY') {
+        const options = { month: 'short', day: 'numeric', year: 'numeric' };
+        const formatted = new Date().toLocaleDateString('en-US', options).toUpperCase();
+        dailyLabel.textContent = `DAILY CHALLENGE (${difficulty}) • ${formatted}`;
+      }
+
+      initSession();
+    }
+
+    function initSession() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      endScreen.style.display = 'none';
+
+      // Check if Daily Challenge for today + mode is already completed
+      if (gameType === 'DAILY') {
+        const storageKey = `ptp_daily_${getTodayKey()}_${difficulty}`;
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          results = parsed.results;
+          currentPitchIndex = TOTAL_PITCHES;
+          renderCircles();
+          drawField();
+          showEndScreen(true);
+          return;
+        }
+      }
+
+      currentPitchIndex = 0;
+      results = [];
+      pitchDeck = generateDeck();
+      renderCircles();
+      startPitch();
+    }
+
+    function drawField() {
+      // Stadium Backdrop
+      ctx.fillStyle = '#064e3b';
+      ctx.fillRect(0, 0, canvas.width, 220);
+
+      // Crowd Tier
+      ctx.fillStyle = '#022c22';
+      ctx.fillRect(0, 145, canvas.width, 75);
+
+      // Outfield Grass
+      ctx.fillStyle = '#15803d';
+      ctx.fillRect(0, 220, canvas.width, 130);
+
+      // Infield Dirt
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(0, 310, canvas.width, 290);
+
+      // Pitcher's Mound
+      ctx.fillStyle = '#b45309';
+      ctx.beginPath();
+      ctx.ellipse(400, 250, 75, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pitcher's Rubber
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(382, 245, 36, 5);
+
+      // Pitcher Silhouette
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(400, 200, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(388, 212, 24, 34);
+
+      // Batter's Boxes
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(180, 440, 110, 130);
+      ctx.strokeRect(510, 440, 110, 130);
+
+      // Home Plate (Exact 335 to 465 alignment)
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#1f2937';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(335, 485);
+      ctx.lineTo(465, 485);
+      ctx.lineTo(465, 515);
+      ctx.lineTo(400, 545);
+      ctx.lineTo(335, 515);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      drawBatter(gameState === 'REVEALED' && !lastCallCorrect);
+    }
+
+    function drawBatter(isChallenging) {
+      ctx.save();
+      ctx.fillStyle = '#0f172a';
+
+      // Legs
+      ctx.fillRect(225, 395, 18, 95);
+      ctx.fillRect(255, 395, 18, 95);
+
+      // Torso
+      ctx.fillRect(222, 295, 54, 105);
+
+      // Helmet
+      ctx.beginPath();
+      ctx.arc(255, 268, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(255, 262, 32, 7);
+
+      if (isChallenging) {
+        // ABS Helmet Tap Signal
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(255, 242, 16, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(255, 234, 24, Math.PI * 1.1, -Math.PI * 0.1);
+        ctx.stroke();
+
+        ctx.fillRect(268, 255, 14, 55);
+      } else {
+        // Bat
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(275, 315);
+        ctx.lineTo(240, 210);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function getZoneOpacity() {
+      // If a call was missed, always reveal the full zone for the batter challenge
+      if (gameState === 'REVEALED' && !lastCallCorrect) {
+        return 1.0;
+      }
+
+      if (difficulty === 'EASY') {
+        return 1.0;
+      }
+
+      if (difficulty === 'MEDIUM') {
+        if (gameState === 'PITCHING') {
+          // Starts bright (1.0), fades down to faint ghost (0.18) as pitch approaches
+          return Math.max(0.18, 1.0 - animProgress * 1.3);
+        }
+        return 0.18; // Faded outline during decision and correct reveal
+      }
+
+      if (difficulty === 'HARD') {
+        if (gameState === 'PITCHING') {
+          // Shows at release, completely vanishes halfway through pitch
+          return Math.max(0, 1.0 - animProgress * 2.4);
+        }
+        return 0; // Completely gone unless call is wrong
+      }
+
+      // CHALLENGE mode: never shows until call is wrong
+      return 0;
+    }
+
+    function drawStrikeZone(opacity) {
+      if (opacity <= 0.01) return;
+
+      ctx.save();
+      ctx.globalAlpha = opacity;
+
+      // Zone Fill
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.fillRect(ZONE.left, ZONE.top, ZONE.right - ZONE.left, ZONE.bottom - ZONE.top);
+
+      // Outer Border
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 3.5;
+      ctx.strokeRect(ZONE.left, ZONE.top, ZONE.right - ZONE.left, ZONE.bottom - ZONE.top);
+
+      // 3x3 Grid
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
+      ctx.lineWidth = 1.5;
+      const wThird = (ZONE.right - ZONE.left) / 3;
+      const hThird = (ZONE.bottom - ZONE.top) / 3;
+
+      for (let i = 1; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.moveTo(ZONE.left + wThird * i, ZONE.top);
+        ctx.lineTo(ZONE.left + wThird * i, ZONE.bottom);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(ZONE.left, ZONE.top + hThird * i);
+        ctx.lineTo(ZONE.right, ZONE.top + hThird * i);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawBaseball(x, y, radius, isFinalReveal) {
+      ctx.save();
+
+      if (isFinalReveal) {
+        ctx.beginPath();
+        ctx.arc(x, y, radius + 6, 0, Math.PI * 2);
+        ctx.fillStyle = currentPitch.isStrike ? 'rgba(220, 38, 38, 0.55)' : 'rgba(37, 99, 235, 0.55)';
+        ctx.fill();
+      }
+
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = isFinalReveal ? (currentPitch.isStrike ? '#dc2626' : '#2563eb') : '#374151';
+      ctx.stroke();
+
+      // Seams
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(x - radius * 0.45, y, radius * 0.55, -0.8, 0.8);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x + radius * 0.45, y, radius * 0.55, Math.PI - 0.8, Math.PI + 0.8);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function animatePitch() {
+      drawField();
+      drawStrikeZone(getZoneOpacity());
+
+      const speedStep = (currentPitch.speed / 95) * 0.032;
+      animProgress += speedStep;
+
+      if (animProgress >= 1) {
+        animProgress = 1;
+        drawField();
+        drawStrikeZone(getZoneOpacity());
+
+        gameState = 'WAITING_CALL';
+        promptText.textContent = "MAKE THE CALL!";
+        strikeBtn.disabled = false;
+        ballBtn.disabled = false;
+        return;
+      }
+
+      const t = animProgress;
+      const curveFactor = Math.sin(t * Math.PI) * 0.65;
+      const curX = currentPitch.startX + (currentPitch.endX - currentPitch.startX) * t - (currentPitch.breakX * curveFactor);
+      const curY = currentPitch.startY + (currentPitch.endY - currentPitch.startY) * t - (currentPitch.breakY * curveFactor);
+      const curRadius = 4 + (BALL_RADIUS - 4) * t;
+
+      drawBaseball(curX, curY, curRadius, false);
+      animFrameId = requestAnimationFrame(animatePitch);
+    }
+
+    function startPitch() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+
+      currentPitch = pitchDeck[currentPitchIndex];
+      animProgress = 0;
+      gameState = 'PITCHING';
+
+      resultBanner.style.display = 'none';
+      pitchInfoEl.style.display = 'none';
+      nextBtn.style.display = 'none';
+      strikeBtn.disabled = true;
+      ballBtn.disabled = true;
+      promptText.textContent = "Watch the pitch...";
+
+      animatePitch();
+    }
+
+    function makeCall(playerCall) {
+      if (gameState !== 'WAITING_CALL') return;
+      gameState = 'REVEALED';
+
+      strikeBtn.disabled = true;
+      ballBtn.disabled = true;
+
+      const actualCall = currentPitch.isStrike ? 'STRIKE' : 'BALL';
+      lastCallCorrect = (playerCall === actualCall);
+      results.push(lastCallCorrect);
+
+      renderCircles();
+      drawField();
+      drawStrikeZone(getZoneOpacity());
+      drawBaseball(currentPitch.endX, currentPitch.endY, BALL_RADIUS, true);
+
+      if (lastCallCorrect) {
+        resultBanner.textContent = `CORRECT! (${actualCall})`;
+        resultBanner.className = 'overlay-banner banner-correct';
+        resultBanner.style.display = 'block';
+        promptText.textContent = "Spot-on call behind the dish!";
+      } else {
+        resultBanner.textContent = `BATTER CHALLENGES! IT WAS A ${actualCall}`;
+        resultBanner.className = 'overlay-banner banner-challenge';
+        resultBanner.style.display = 'block';
+        promptText.textContent = "Call overturned! Strike zone revealed.";
+      }
+
+      pitchInfoEl.textContent = `${currentPitch.name} • ${currentPitch.speed} MPH`;
+      pitchInfoEl.style.display = 'block';
+
+      if (currentPitchIndex >= TOTAL_PITCHES - 1) {
+        nextBtn.textContent = "SEE FINAL RESULTS";
+      } else {
+        nextBtn.textContent = "NEXT PITCH";
+      }
+      nextBtn.style.display = 'block';
+    }
+
+    function nextPitch() {
+      if (currentPitchIndex >= TOTAL_PITCHES - 1) {
+        currentPitchIndex++;
+        renderCircles();
+        showEndScreen(false);
+        return;
+      }
+      currentPitchIndex++;
+      renderCircles();
+      startPitch();
+    }
+
+    function showEndScreen(alreadyCompleted) {
+      const correctCount = results.filter(Boolean).length;
+
+      if (gameType === 'DAILY' && !alreadyCompleted) {
+        const storageKey = `ptp_daily_${getTodayKey()}_${difficulty}`;
+        localStorage.setItem(storageKey, JSON.stringify({ results }));
+      }
+
+      let grade = "ROOKIE UMP";
+      if (correctCount === 10) grade = "PERFECT 10/10! HALL OF FAME!";
+      else if (correctCount >= 8) grade = "BIG LEAGUE UMPIRE!";
+      else if (correctCount >= 6) grade = "TRIPLE-A CALLER";
+      else if (correctCount >= 4) grade = "MINOR LEAGUE UMP";
+
+      document.getElementById('finalGrade').textContent = grade;
+      document.getElementById('finalStats').textContent =
+        `${gameType === 'DAILY' ? `Daily ${difficulty} Complete: ` : ''}You got ${correctCount} out of ${TOTAL_PITCHES} calls right.`;
+
+      renderCircles(document.getElementById('endCircles'));
+
+      const endActionBtn = document.getElementById('endActionBtn');
+      if (gameType === 'DAILY') {
+        endActionBtn.textContent = "TRY ANOTHER DAILY MODE";
+      } else {
+        endActionBtn.textContent = "PLAY AGAIN";
+      }
+
+      endScreen.style.display = 'flex';
+    }
+
+    function handleEndAction() {
+      if (gameType === 'DAILY') {
+        const modes = ['EASY', 'MEDIUM', 'HARD', 'CHALLENGE'];
+        const nextIdx = (modes.indexOf(difficulty) + 1) % modes.length;
+        setMode(modes[nextIdx]);
+      } else {
+        initSession();
+      }
+    }
+
+    // Boot game
+    initSession();
+  </script>
+</body>
+</html>
