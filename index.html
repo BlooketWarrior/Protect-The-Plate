@@ -1002,7 +1002,7 @@
     };
 
     const FIRST_DAILY_YEAR = 2027;
-    const FIRST_DAILY_MONTH = 0; // January
+    const FIRST_DAILY_MONTH = 0;
     const FIRST_DAILY_DATE_STR = '2027-01-01';
 
     let currentView = 'MENU';
@@ -1053,7 +1053,7 @@
     }
 
     function getDailyStorageKey(dateStr, sec, mode) {
-      return `ptp_daily_v5_${dateStr}_${sec}_${mode}`;
+      return `ptp_daily_v6_${dateStr}_${sec}_${mode}`;
     }
 
     function getDailyRecord(dateStr, sec, mode) {
@@ -1083,7 +1083,7 @@
       let latest = null;
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && key.startsWith('ptp_daily_v5_')) {
+        if (key && key.startsWith('ptp_daily_v6_')) {
           try {
             const data = JSON.parse(localStorage.getItem(key));
             if (
@@ -1647,9 +1647,71 @@
     }
 
     // =========================================================================
+    // REUSABLE PLAYER SPRITE FROM BALLS & STRIKES
+    // =========================================================================
+    function drawPlayerFigure(footX, footY, scale = 1.0, facing = 1, hasBat = true, isChallenging = false) {
+      ctx.save();
+      ctx.translate(footX, footY);
+      ctx.scale(scale * facing, scale);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+
+      // Legs (relative to footX=255, footY=490 in original coordinates)
+      ctx.fillRect(-30, -95, 18, 95);
+      ctx.fillRect(0, -95, 18, 95);
+
+      // Torso
+      ctx.fillRect(-33, -195, 54, 105);
+
+      // Head & Helmet
+      ctx.beginPath();
+      ctx.arc(0, -222, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(0, -228, 32, 7); // Helmet brim
+
+      if (isChallenging) {
+        // Challenge gesture (tapping top of helmet with yellow headset/waves)
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, -248, 16, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, -256, 24, Math.PI * 1.1, -Math.PI * 0.1);
+        ctx.stroke();
+
+        // Raised arm
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(13, -235, 14, 55);
+      } else if (hasBat) {
+        // Bat held up ready
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(20, -175);
+        ctx.lineTo(-15, -280);
+        ctx.stroke();
+      } else {
+        // Running / Fielding arms
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(15, -180);
+        ctx.lineTo(36, -145);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
     // UNIFIED BALLS & STRIKES FIELD DESIGN ACROSS ALL SECTIONS
     // =========================================================================
-    function drawBaseStadiumField(isChallenging = false) {
+    function drawBaseStadiumField(showHomeBatter = true, batterChallenging = false) {
       // Sky / Outfield Wall
       ctx.fillStyle = '#064e3b';
       ctx.fillRect(0, 0, canvas.width, 220);
@@ -1708,46 +1770,10 @@
       ctx.fill();
       ctx.stroke();
 
-      // Batter Silhouette on left side
-      drawPitchBatter(isChallenging);
-    }
-
-    function drawPitchBatter(isChallenging) {
-      ctx.save();
-      ctx.fillStyle = '#0f172a';
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 2;
-
-      ctx.fillRect(225, 395, 18, 95);
-      ctx.fillRect(255, 395, 18, 95);
-      ctx.fillRect(222, 295, 54, 105);
-
-      ctx.beginPath();
-      ctx.arc(255, 268, 22, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillRect(255, 262, 32, 7);
-
-      if (isChallenging) {
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(255, 242, 16, Math.PI, 0);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(255, 234, 24, Math.PI * 1.1, -Math.PI * 0.1);
-        ctx.stroke();
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(268, 255, 14, 55);
-      } else {
-        ctx.strokeStyle = '#d97706';
-        ctx.lineWidth = 8;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(275, 315);
-        ctx.lineTo(240, 210);
-        ctx.stroke();
+      // Batter Silhouette in left box (exact same coordinates: footX=255, footY=490)
+      if (showHomeBatter) {
+        drawPlayerFigure(255, 490, 1.0, 1, true, batterChallenging);
       }
-      ctx.restore();
     }
 
     function getPitchZoneOpacity() {
@@ -1817,26 +1843,28 @@
       ctx.restore();
     }
 
-    // SAFE OR OUT OVERLAY ON THE SAME STADIUM FIELD
+    // SAFE OR OUT OVERLAY USING THE EXACT SAME PLAYER SPRITE
     function drawSafeOutOverlay() {
       const isContact = currentPlay.subType === 'CONTACT';
-      // Runner & throw race across the infield perspective from home/1B toward target bag
-      const startPos = isContact ? { x: 270, y: 470 } : { x: 560, y: 375 };
-      const bagPos = isContact ? { x: 635, y: 365 } : { x: 485, y: 285 };
+      const startPos = isContact ? { x: 255, y: 505 } : { x: 590, y: 445 };
+      const bagPos = isContact ? { x: 655, y: 430 } : { x: 495, y: 365 };
       const throwOrigin = isContact ? { x: 470, y: 265 } : { x: 345, y: 465 };
 
-      // Target bag marker on dirt
+      // White base bag on the infield dirt
       ctx.save();
       ctx.translate(bagPos.x, bagPos.y);
       ctx.rotate(Math.PI / 4);
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(-10, -10, 20, 20);
+      ctx.strokeStyle = '#1f2937';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-13, -13, 26, 26);
+      ctx.strokeRect(-13, -13, 26, 26);
       ctx.restore();
 
       if (gameState === 'REVEALED') {
         ctx.beginPath();
-        ctx.arc(bagPos.x, bagPos.y, 24, 0, Math.PI * 2);
-        ctx.fillStyle = currentPlay.actualAnswer === 'SAFE' ? 'rgba(34, 197, 94, 0.4)' : 'rgba(239, 68, 68, 0.4)';
+        ctx.arc(bagPos.x, bagPos.y, 28, 0, Math.PI * 2);
+        ctx.fillStyle = currentPlay.actualAnswer === 'SAFE' ? 'rgba(34, 197, 94, 0.42)' : 'rgba(239, 68, 68, 0.42)';
         ctx.fill();
       }
 
@@ -1846,30 +1874,23 @@
       const runnerX = startPos.x + (bagPos.x - startPos.x) * rProg;
       const runnerY = startPos.y + (bagPos.y - startPos.y) * rProg;
 
-      const ballX = throwOrigin.x + (bagPos.x - throwOrigin.x) * bProg;
-      const ballY = throwOrigin.y + (bagPos.y - throwOrigin.y) * bProg;
+      const ballX = throwOrigin.x + (bagPos.x - 16 - throwOrigin.x) * bProg;
+      const ballY = (throwOrigin.y - 65) + (bagPos.y - 68 - (throwOrigin.y - 65)) * bProg;
 
-      // Fielder covering bag
-      ctx.fillStyle = '#1e293b';
-      ctx.beginPath();
-      ctx.arc(bagPos.x + 14, bagPos.y - 14, 11, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillRect(bagPos.x + 4, bagPos.y - 4, 20, 24);
+      const isChallenging = (gameState === 'REVEALED' && !lastCallCorrect);
 
-      // Runner
-      ctx.fillStyle = '#facc15';
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(runnerX, runnerY, 12, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      // Fielder covering the bag using the exact same player character (facing left toward runner)
+      drawPlayerFigure(bagPos.x + 22, bagPos.y, 0.68, -1, false, isChallenging && currentPlay.actualAnswer === 'SAFE');
 
-      // Thrown baseball
-      drawPitchBaseball(ballX, ballY, 8, gameState === 'REVEALED');
+      // Base runner using the exact same player character (running toward bag)
+      const runnerFacing = bagPos.x >= startPos.x ? 1 : -1;
+      drawPlayerFigure(runnerX, runnerY, 0.68, runnerFacing, false, isChallenging && currentPlay.actualAnswer === 'OUT');
+
+      // Thrown baseball arriving at fielder's glove
+      drawPitchBaseball(ballX, ballY, 8.5, gameState === 'REVEALED');
     }
 
-    // FAIR OR FOUL OVERLAY ON THE SAME STADIUM FIELD
+    // FAIR OR FOUL OVERLAY ON THE SAME STADIUM FIELD WITH THE SAME PLAYER
     function drawFairFoulOverlay() {
       let guideAlpha = 0.7;
       if (difficulty === 'MEDIUM') {
@@ -1920,16 +1941,20 @@
     }
 
     function drawScene() {
-      drawBaseStadiumField(gameState === 'REVEALED' && !lastCallCorrect);
+      const isOverturned = (gameState === 'REVEALED' && !lastCallCorrect);
 
       if (section === 'PITCHING') {
+        drawBaseStadiumField(true, isOverturned);
         drawStrikeZone(getPitchZoneOpacity());
         if (gameState === 'REVEALED') {
           drawPitchBaseball(currentPlay.endX, currentPlay.endY, BALL_RADIUS, true);
         }
       } else if (section === 'SAFE_OUT') {
+        // Hide the static batter box figure so the same player sprite acts as runner & fielder
+        drawBaseStadiumField(false, false);
         drawSafeOutOverlay();
       } else if (section === 'FAIR_FOUL') {
+        drawBaseStadiumField(true, isOverturned);
         drawFairFoulOverlay();
       }
     }
