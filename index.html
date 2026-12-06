@@ -26,6 +26,81 @@
       padding: 12px;
     }
 
+    /* LOADING SCREEN OVERLAY */
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      z-index: 9999;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .loading-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loading-logo-box {
+      max-width: 340px;
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 4px solid #d98d06;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loading-logo-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .loading-title {
+      font-family: 'Titan One', cursive;
+      font-size: 1.55rem;
+      color: #fde047;
+      letter-spacing: 1px;
+      text-shadow: 2px 2px 0px #78350f;
+      text-align: center;
+    }
+
+    .loading-bar-wrap {
+      width: 260px;
+      max-width: 85vw;
+      height: 10px;
+      background: #1e293b;
+      border: 2px solid #475569;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .loading-bar-fill {
+      height: 100%;
+      width: 35%;
+      background: linear-gradient(90deg, #d98d06, #fde047);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .loading-subtext {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
     .game-container {
       width: 100%;
       max-width: 760px;
@@ -820,6 +895,18 @@
 </head>
 <body>
 
+  <!-- LOADING SCREEN -->
+  <div id="loadingScreen" class="loading-screen">
+    <div class="loading-logo-box">
+      <img id="loadingScreenImg" src="https://i.postimg.cc/3RWR32C6/IMG-7135.png" alt="Protect The Plate Loading Screen" />
+    </div>
+    <div class="loading-title">PROTECT THE PLATE</div>
+    <div class="loading-bar-wrap">
+      <div id="loadingBarFill" class="loading-bar-fill"></div>
+    </div>
+    <div id="loadingSubtext" class="loading-subtext">LOADING STADIUM &amp; UMPIRE CREW...</div>
+  </div>
+
   <div class="game-container">
     <div class="header">
       <div class="title" onclick="showView('MENU')">PROTECT THE PLATE</div>
@@ -1031,6 +1118,53 @@
     let countdownIntervalId = null;
     let countdownDeadline = 0;
 
+    function runLoadingScreen() {
+      const screen = document.getElementById('loadingScreen');
+      const fill = document.getElementById('loadingBarFill');
+      const subtext = document.getElementById('loadingSubtext');
+      const img = document.getElementById('loadingScreenImg');
+
+      let imgLoaded = img.complete;
+      let progress = 35;
+      fill.style.width = progress + '%';
+
+      const finishLoading = () => {
+        fill.style.width = '100%';
+        subtext.textContent = 'READY TO PLAY!';
+        setTimeout(() => {
+          screen.classList.add('hidden');
+        }, 220);
+      };
+
+      const stepInterval = setInterval(() => {
+        progress = Math.min(92, progress + 18);
+        fill.style.width = progress + '%';
+        if (imgLoaded && progress >= 90) {
+          clearInterval(stepInterval);
+          finishLoading();
+        }
+      }, 140);
+
+      img.addEventListener('load', () => {
+        imgLoaded = true;
+        if (progress >= 70) {
+          clearInterval(stepInterval);
+          finishLoading();
+        }
+      });
+
+      img.addEventListener('error', () => {
+        imgLoaded = true;
+        clearInterval(stepInterval);
+        finishLoading();
+      });
+
+      setTimeout(() => {
+        clearInterval(stepInterval);
+        finishLoading();
+      }, 1500);
+    }
+
     function formatDateKey(year, monthIndex, day) {
       const m = String(monthIndex + 1).padStart(2, '0');
       const d = String(day).padStart(2, '0');
@@ -1053,7 +1187,7 @@
     }
 
     function getDailyStorageKey(dateStr, sec, mode) {
-      return `ptp_daily_v6_${dateStr}_${sec}_${mode}`;
+      return `ptp_daily_v7_${dateStr}_${sec}_${mode}`;
     }
 
     function getDailyRecord(dateStr, sec, mode) {
@@ -1083,7 +1217,7 @@
       let latest = null;
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && key.startsWith('ptp_daily_v6_')) {
+        if (key && key.startsWith('ptp_daily_v7_')) {
           try {
             const data = JSON.parse(localStorage.getItem(key));
             if (
@@ -1477,19 +1611,19 @@
       if (difficulty === 'CHALLENGE' || difficulty === 'HARD') {
         const gap = 0.04 + rng() * 0.06;
         if (isSafe) {
-          runnerArrival = 0.88;
+          runnerArrival = 0.90;
           ballArrival = Math.min(1.0, runnerArrival + gap);
         } else {
-          ballArrival = 0.88;
+          ballArrival = 0.90;
           runnerArrival = Math.min(1.0, ballArrival + gap);
         }
       } else {
-        const gap = 0.10 + rng() * 0.14;
+        const gap = 0.11 + rng() * 0.14;
         if (isSafe) {
-          runnerArrival = 0.84;
+          runnerArrival = 0.85;
           ballArrival = Math.min(1.0, runnerArrival + gap);
         } else {
-          ballArrival = 0.84;
+          ballArrival = 0.85;
           runnerArrival = Math.min(1.0, ballArrival + gap);
         }
       }
@@ -1647,9 +1781,18 @@
     }
 
     // =========================================================================
-    // REUSABLE PLAYER SPRITE FROM BALLS & STRIKES
+    // REUSABLE PLAYER SPRITE WITH MOVEMENT & BAT SWING SUPPORT
     // =========================================================================
-    function drawPlayerFigure(footX, footY, scale = 1.0, facing = 1, hasBat = true, isChallenging = false) {
+    function drawPlayerFigure(footX, footY, options = {}) {
+      const {
+        scale = 1.0,
+        facing = 1,
+        hasBat = true,
+        swingProgress = null, // 0..1 when swinging bat
+        stridePhase = 0,     // animated leg stride when moving
+        isChallenging = false
+      } = options;
+
       ctx.save();
       ctx.translate(footX, footY);
       ctx.scale(scale * facing, scale);
@@ -1658,9 +1801,24 @@
       ctx.strokeStyle = '#334155';
       ctx.lineWidth = 2;
 
-      // Legs (relative to footX=255, footY=490 in original coordinates)
-      ctx.fillRect(-30, -95, 18, 95);
-      ctx.fillRect(0, -95, 18, 95);
+      // Animated running stride offset
+      const legSwing = Math.sin(stridePhase) * 14;
+      const bodyBob = Math.abs(Math.cos(stridePhase)) * -4;
+
+      ctx.translate(0, bodyBob);
+
+      // Left & Right Legs
+      ctx.save();
+      ctx.translate(-21, -95);
+      ctx.rotate((legSwing * Math.PI) / 180);
+      ctx.fillRect(-9, 0, 18, 95);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(9, -95);
+      ctx.rotate((-legSwing * Math.PI) / 180);
+      ctx.fillRect(-9, 0, 18, 95);
+      ctx.restore();
 
       // Torso
       ctx.fillRect(-33, -195, 54, 105);
@@ -1672,7 +1830,6 @@
       ctx.fillRect(0, -228, 32, 7); // Helmet brim
 
       if (isChallenging) {
-        // Challenge gesture (tapping top of helmet with yellow headset/waves)
         ctx.strokeStyle = '#facc15';
         ctx.lineWidth = 4;
         ctx.beginPath();
@@ -1682,9 +1839,32 @@
         ctx.arc(0, -256, 24, Math.PI * 1.1, -Math.PI * 0.1);
         ctx.stroke();
 
-        // Raised arm
         ctx.fillStyle = '#0f172a';
         ctx.fillRect(13, -235, 14, 55);
+      } else if (swingProgress !== null) {
+        // Bat swinging forward across the plate (from -125 deg back cock to +42 deg follow-through)
+        const swingAngle = (-125 + swingProgress * 175) * (Math.PI / 180);
+        ctx.save();
+        ctx.translate(16, -178);
+        ctx.rotate(swingAngle);
+
+        // Arms swinging with bat
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(24, -6);
+        ctx.stroke();
+
+        // Baseball bat
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(16, -4);
+        ctx.lineTo(74, -10);
+        ctx.stroke();
+        ctx.restore();
       } else if (hasBat) {
         // Bat held up ready
         ctx.strokeStyle = '#d97706';
@@ -1696,13 +1876,18 @@
         ctx.stroke();
       } else {
         // Running / Fielding arms
+        const armSwing = Math.sin(stridePhase) * 26 * (Math.PI / 180);
+        ctx.save();
+        ctx.translate(6, -182);
+        ctx.rotate(armSwing);
         ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 11;
+        ctx.lineWidth = 10;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(15, -180);
-        ctx.lineTo(36, -145);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(14, 34);
         ctx.stroke();
+        ctx.restore();
       }
 
       ctx.restore();
@@ -1711,7 +1896,14 @@
     // =========================================================================
     // UNIFIED BALLS & STRIKES FIELD DESIGN ACROSS ALL SECTIONS
     // =========================================================================
-    function drawBaseStadiumField(showHomeBatter = true, batterChallenging = false) {
+    function drawBaseStadiumField(batterOptions = {}) {
+      const {
+        showHomeBatter = true,
+        hasBat = true,
+        swingProgress = null,
+        isChallenging = false
+      } = batterOptions;
+
       // Sky / Outfield Wall
       ctx.fillStyle = '#064e3b';
       ctx.fillRect(0, 0, canvas.width, 220);
@@ -1772,7 +1964,13 @@
 
       // Batter Silhouette in left box (exact same coordinates: footX=255, footY=490)
       if (showHomeBatter) {
-        drawPlayerFigure(255, 490, 1.0, 1, true, batterChallenging);
+        drawPlayerFigure(255, 490, {
+          scale: 1.0,
+          facing: 1,
+          hasBat,
+          swingProgress,
+          isChallenging
+        });
       }
     }
 
@@ -1821,7 +2019,12 @@
       if (isFinalReveal) {
         ctx.beginPath();
         ctx.arc(x, y, radius + 6, 0, Math.PI * 2);
-        ctx.fillStyle = currentPlay.actualAnswer === 'STRIKE' ? 'rgba(220, 38, 38, 0.55)' : 'rgba(37, 99, 235, 0.55)';
+        const col = section === 'PITCHING'
+          ? (currentPlay.actualAnswer === 'STRIKE' ? 'rgba(220, 38, 38, 0.55)' : 'rgba(37, 99, 235, 0.55)')
+          : (currentPlay.actualAnswer === 'FAIR' || currentPlay.actualAnswer === 'SAFE'
+              ? 'rgba(34, 197, 94, 0.55)'
+              : 'rgba(239, 68, 68, 0.55)');
+        ctx.fillStyle = col;
         ctx.fill();
       }
       ctx.beginPath();
@@ -1829,7 +2032,7 @@
       ctx.fillStyle = '#ffffff';
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = isFinalReveal ? (currentPlay.actualAnswer === 'STRIKE' ? '#dc2626' : '#2563eb') : '#374151';
+      ctx.strokeStyle = '#374151';
       ctx.stroke();
 
       ctx.strokeStyle = '#dc2626';
@@ -1843,11 +2046,13 @@
       ctx.restore();
     }
 
-    // SAFE OR OUT OVERLAY USING THE EXACT SAME PLAYER SPRITE
+    // SAFE OR OUT OVERLAY WITH MOVING RUNNER AND MOVING FIELDER
     function drawSafeOutOverlay() {
       const isContact = currentPlay.subType === 'CONTACT';
-      const startPos = isContact ? { x: 255, y: 505 } : { x: 590, y: 445 };
-      const bagPos = isContact ? { x: 655, y: 430 } : { x: 495, y: 365 };
+      const startPos = isContact ? { x: 240, y: 515 } : { x: 560, y: 465 };
+      const bagPos = isContact ? { x: 660, y: 430 } : { x: 495, y: 365 };
+      const fielderStart = isContact ? { x: 705, y: 385 } : { x: 545, y: 325 };
+      const fielderEnd = isContact ? { x: 678, y: 426 } : { x: 512, y: 362 };
       const throwOrigin = isContact ? { x: 470, y: 265 } : { x: 345, y: 465 };
 
       // White base bag on the infield dirt
@@ -1870,27 +2075,45 @@
 
       const rProg = Math.min(1, animProgress / currentPlay.runnerArrival);
       const bProg = Math.min(1, animProgress / currentPlay.ballArrival);
+      const fProg = Math.min(1, animProgress / Math.max(0.5, currentPlay.ballArrival));
 
-      const runnerX = startPos.x + (bagPos.x - startPos.x) * rProg;
-      const runnerY = startPos.y + (bagPos.y - startPos.y) * rProg;
+      const runnerX = startPos.x + (bagPos.x - 12 - startPos.x) * rProg;
+      const runnerY = startPos.y + (bagPos.y + 8 - startPos.y) * rProg;
 
-      const ballX = throwOrigin.x + (bagPos.x - 16 - throwOrigin.x) * bProg;
-      const ballY = (throwOrigin.y - 65) + (bagPos.y - 68 - (throwOrigin.y - 65)) * bProg;
+      const fielderX = fielderStart.x + (fielderEnd.x - fielderStart.x) * fProg;
+      const fielderY = fielderStart.y + (fielderEnd.y - fielderStart.y) * fProg;
+
+      const ballX = throwOrigin.x + (fielderX - 10 - throwOrigin.x) * bProg;
+      const ballY = (throwOrigin.y - 65) + (fielderY - 95 - (throwOrigin.y - 65)) * bProg;
 
       const isChallenging = (gameState === 'REVEALED' && !lastCallCorrect);
+      const runnerMoving = gameState === 'ANIMATING' && rProg < 1;
+      const fielderMoving = gameState === 'ANIMATING' && fProg < 1;
 
-      // Fielder covering the bag using the exact same player character (facing left toward runner)
-      drawPlayerFigure(bagPos.x + 22, bagPos.y, 0.68, -1, false, isChallenging && currentPlay.actualAnswer === 'SAFE');
+      // Fielder moving to cover the bag
+      drawPlayerFigure(fielderX, fielderY, {
+        scale: 0.68,
+        facing: -1,
+        hasBat: false,
+        stridePhase: fielderMoving ? animProgress * 36 : 0,
+        isChallenging: isChallenging && currentPlay.actualAnswer === 'SAFE'
+      });
 
-      // Base runner using the exact same player character (running toward bag)
+      // Runner sprinting toward the bag
       const runnerFacing = bagPos.x >= startPos.x ? 1 : -1;
-      drawPlayerFigure(runnerX, runnerY, 0.68, runnerFacing, false, isChallenging && currentPlay.actualAnswer === 'OUT');
+      drawPlayerFigure(runnerX, runnerY, {
+        scale: 0.68,
+        facing: runnerFacing,
+        hasBat: false,
+        stridePhase: runnerMoving ? animProgress * 44 : 0,
+        isChallenging: isChallenging && currentPlay.actualAnswer === 'OUT'
+      });
 
-      // Thrown baseball arriving at fielder's glove
+      // Thrown baseball
       drawPitchBaseball(ballX, ballY, 8.5, gameState === 'REVEALED');
     }
 
-    // FAIR OR FOUL OVERLAY ON THE SAME STADIUM FIELD WITH THE SAME PLAYER
+    // FAIR OR FOUL OVERLAY WITH BATTER SWINGING AT BALL
     function drawFairFoulOverlay() {
       let guideAlpha = 0.7;
       if (difficulty === 'MEDIUM') {
@@ -1920,18 +2143,30 @@
         ctx.restore();
       }
 
+      // First 22% of animation: pitch approaches home plate. After 22%: ball is hit!
+      const hitStart = 0.22;
+      if (animProgress < hitStart) {
+        const pT = animProgress / hitStart;
+        const pX = 400 + (395 - 400) * pT;
+        const pY = 230 + (450 - 230) * pT;
+        const pR = 5 + 7 * pT;
+        drawPitchBaseball(pX, pY, pR, false);
+        return;
+      }
+
+      const flightT = (animProgress - hitStart) / (1 - hitStart);
       const isLeft = currentPlay.side === 'LEFT_LINE';
       const isHR = currentPlay.hitKind === 'HOME_RUN';
       const maxReach = isHR ? 1.0 : 0.72;
-      const distT = animProgress * maxReach;
+      const distT = flightT * maxReach;
 
       const linePt = isLeft ? leftTarget : rightTarget;
       const baseLineX = home.x + (linePt.x - home.x) * distT;
       const baseLineY = home.y + (linePt.y - home.y) * distT;
 
       const inwardSign = isLeft ? 1 : -1;
-      const lateralShift = currentPlay.finalT * 145 * animProgress * inwardSign;
-      const arcLift = isHR ? Math.sin(animProgress * Math.PI) * 65 : Math.sin(animProgress * Math.PI) * 16;
+      const lateralShift = currentPlay.finalT * 145 * flightT * inwardSign;
+      const arcLift = isHR ? Math.sin(flightT * Math.PI) * 65 : Math.sin(flightT * Math.PI) * 16;
 
       const ballX = baseLineX + lateralShift;
       const ballY = baseLineY - arcLift;
@@ -1944,17 +2179,34 @@
       const isOverturned = (gameState === 'REVEALED' && !lastCallCorrect);
 
       if (section === 'PITCHING') {
-        drawBaseStadiumField(true, isOverturned);
+        drawBaseStadiumField({
+          showHomeBatter: true,
+          hasBat: true,
+          swingProgress: null,
+          isChallenging: isOverturned
+        });
         drawStrikeZone(getPitchZoneOpacity());
         if (gameState === 'REVEALED') {
           drawPitchBaseball(currentPlay.endX, currentPlay.endY, BALL_RADIUS, true);
         }
       } else if (section === 'SAFE_OUT') {
-        // Hide the static batter box figure so the same player sprite acts as runner & fielder
-        drawBaseStadiumField(false, false);
+        drawBaseStadiumField({ showHomeBatter: false });
         drawSafeOutOverlay();
       } else if (section === 'FAIR_FOUL') {
-        drawBaseStadiumField(true, isOverturned);
+        const hitStart = 0.22;
+        let swingProg = null;
+        if (animProgress >= hitStart) {
+          swingProg = Math.min(1, (animProgress - hitStart) / 0.28);
+        } else {
+          swingProg = Math.max(0, (animProgress / hitStart) * 0.25);
+        }
+
+        drawBaseStadiumField({
+          showHomeBatter: true,
+          hasBat: true,
+          swingProgress: swingProg,
+          isChallenging: isOverturned
+        });
         drawFairFoulOverlay();
       }
     }
@@ -1962,7 +2214,7 @@
     function animatePlay() {
       const speedStep = section === 'PITCHING'
         ? (currentPlay.speed / 95) * 0.032
-        : (difficulty === 'CHALLENGE' ? 0.026 : 0.021);
+        : (difficulty === 'CHALLENGE' ? 0.024 : 0.019);
 
       animProgress += speedStep;
 
@@ -2009,12 +2261,10 @@
         promptText.textContent = "Watch the pitch...";
       } else if (section === 'SAFE_OUT') {
         promptText.textContent = currentPlay.subType === 'CONTACT'
-          ? "Batter makes contact—watch the play at 1st!"
-          : "Runner breaks on a steal—watch the tag at 2nd!";
+          ? "Runner sprints to 1st—watch the race & throw!"
+          : "Runner takes off for 2nd—watch the steal & tag!";
       } else {
-        promptText.textContent = currentPlay.hitKind === 'HOME_RUN'
-          ? "Deep drive—watch if it stays fair or goes foul!"
-          : "Hit down the line—watch if it lands fair or foul!";
+        promptText.textContent = "Batter swings—watch if the hit stays fair or goes foul!";
       }
 
       animatePlay();
@@ -2123,6 +2373,7 @@
 
     renderFreeDifficultyCards();
     refreshMenuResumeBanner();
+    runLoadingScreen();
   </script>
 </body>
-</html>
+</html> 
