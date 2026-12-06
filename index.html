@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Protect The Plate - Umpire Challenge</title>
   <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Inter:wght@600;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/3RWR32C6/IMG-7135.png">
   <style>
     * {
       box-sizing: border-box;
@@ -987,20 +988,19 @@
         CHALLENGE: "No strike zone shown unless your call is wrong."
       },
       SAFE_OUT: {
-        EASY: "Clear runner & throw sightlines on contact and steals.",
+        EASY: "Clear runner & throw cues on contact and steals.",
         MEDIUM: "Timing cues fade before the tag or bag arrival.",
         HARD: "Fast close plays—judge foot vs. tag at full speed.",
         CHALLENGE: "Tightest bang-bang contact & steal plays with zero hints."
       },
       FAIR_FOUL: {
-        EASY: "Foul lines & pole stand out clearly on hits and HRs.",
+        EASY: "Foul line markers stand out clearly on hits and HRs.",
         MEDIUM: "Foul line markers fade slightly as the ball travels.",
-        HARD: "Foul lines dim during flight—track trajectory closely.",
-        CHALLENGE: "No foul guide lines during flight—judge line & pole pure."
+        HARD: "Foul line markers dim during flight—track path closely.",
+        CHALLENGE: "No foul line markers during flight—judge line pure."
       }
     };
 
-    // First Daily Game is 01/01/2027; all daily games remain locked until their day arrives
     const FIRST_DAILY_YEAR = 2027;
     const FIRST_DAILY_MONTH = 0; // January
     const FIRST_DAILY_DATE_STR = '2027-01-01';
@@ -1047,14 +1047,13 @@
       return formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
     }
 
-    // Strict gate: locked until the date arrives AND >= 2027-01-01
     function isDateUnlocked(dateStr) {
       const todayStr = getRealTodayDateStr();
       return dateStr >= FIRST_DAILY_DATE_STR && dateStr <= todayStr;
     }
 
     function getDailyStorageKey(dateStr, sec, mode) {
-      return `ptp_daily_v4_${dateStr}_${sec}_${mode}`;
+      return `ptp_daily_v5_${dateStr}_${sec}_${mode}`;
     }
 
     function getDailyRecord(dateStr, sec, mode) {
@@ -1084,7 +1083,7 @@
       let latest = null;
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && key.startsWith('ptp_daily_v4_')) {
+        if (key && key.startsWith('ptp_daily_v5_')) {
           try {
             const data = JSON.parse(localStorage.getItem(key));
             if (
@@ -1647,52 +1646,55 @@
       startPlay();
     }
 
-    function drawScene() {
-      if (section === 'PITCHING') {
-        drawPitchingField();
-        drawStrikeZone(getPitchZoneOpacity());
-        if (gameState === 'REVEALED') {
-          drawPitchBaseball(currentPlay.endX, currentPlay.endY, BALL_RADIUS, true);
-        }
-      } else if (section === 'SAFE_OUT') {
-        drawDiamondScene();
-      } else if (section === 'FAIR_FOUL') {
-        drawFairFoulScene();
-      }
-    }
-
-    function drawPitchingField() {
+    // =========================================================================
+    // UNIFIED BALLS & STRIKES FIELD DESIGN ACROSS ALL SECTIONS
+    // =========================================================================
+    function drawBaseStadiumField(isChallenging = false) {
+      // Sky / Outfield Wall
       ctx.fillStyle = '#064e3b';
       ctx.fillRect(0, 0, canvas.width, 220);
 
+      // Stadium crowd silhouettes
       ctx.fillStyle = '#022c22';
       ctx.fillRect(0, 145, canvas.width, 75);
 
+      // Outfield Grass
       ctx.fillStyle = '#15803d';
       ctx.fillRect(0, 220, canvas.width, 130);
 
+      // Infield Dirt
       ctx.fillStyle = '#92400e';
-      ctx.fillRect(0, 310, canvas.width, 290);
+      ctx.beginPath();
+      ctx.moveTo(0, 310);
+      ctx.lineTo(800, 310);
+      ctx.lineTo(800, 600);
+      ctx.lineTo(0, 600);
+      ctx.fill();
 
+      // Pitcher's Mound
       ctx.fillStyle = '#b45309';
       ctx.beginPath();
       ctx.ellipse(400, 250, 75, 22, 0, 0, Math.PI * 2);
       ctx.fill();
 
+      // Pitcher's Rubber
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(382, 245, 36, 5);
 
+      // Pitcher Silhouette
       ctx.fillStyle = '#1e293b';
       ctx.beginPath();
       ctx.arc(400, 200, 11, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillRect(388, 212, 24, 34);
 
+      // Batter's Boxes (White Chalk)
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
       ctx.lineWidth = 4;
       ctx.strokeRect(180, 440, 110, 130);
       ctx.strokeRect(510, 440, 110, 130);
 
+      // Home Plate (5-sided polygon)
       ctx.fillStyle = '#ffffff';
       ctx.strokeStyle = '#1f2937';
       ctx.lineWidth = 3;
@@ -1706,15 +1708,20 @@
       ctx.fill();
       ctx.stroke();
 
-      drawPitchBatter(gameState === 'REVEALED' && !lastCallCorrect);
+      // Batter Silhouette on left side
+      drawPitchBatter(isChallenging);
     }
 
     function drawPitchBatter(isChallenging) {
       ctx.save();
       ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+
       ctx.fillRect(225, 395, 18, 95);
       ctx.fillRect(255, 395, 18, 95);
       ctx.fillRect(222, 295, 54, 105);
+
       ctx.beginPath();
       ctx.arc(255, 268, 22, 0, Math.PI * 2);
       ctx.fill();
@@ -1729,6 +1736,7 @@
         ctx.beginPath();
         ctx.arc(255, 234, 24, Math.PI * 1.1, -Math.PI * 0.1);
         ctx.stroke();
+        ctx.fillStyle = '#0f172a';
         ctx.fillRect(268, 255, 14, 55);
       } else {
         ctx.strokeStyle = '#d97706';
@@ -1809,90 +1817,46 @@
       ctx.restore();
     }
 
-    function drawDiamondScene() {
-      ctx.fillStyle = '#15803d';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      const home = { x: 400, y: 495 };
-      const first = { x: 610, y: 335 };
-      const second = { x: 400, y: 195 };
-      const third = { x: 190, y: 335 };
-
-      ctx.fillStyle = '#b45309';
-      ctx.beginPath();
-      ctx.moveTo(home.x, home.y + 24);
-      ctx.lineTo(first.x + 36, first.y);
-      ctx.lineTo(second.x, second.y - 28);
-      ctx.lineTo(third.x - 36, third.y);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = '#16a34a';
-      ctx.beginPath();
-      ctx.moveTo(home.x, home.y - 25);
-      ctx.lineTo(first.x - 28, first.y);
-      ctx.lineTo(second.x, second.y + 25);
-      ctx.lineTo(third.x + 28, third.y);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(home.x, home.y);
-      ctx.lineTo(760, 220);
-      ctx.moveTo(home.x, home.y);
-      ctx.lineTo(40, 220);
-      ctx.stroke();
-
-      const drawBag = (pt, size = 14) => {
-        ctx.save();
-        ctx.translate(pt.x, pt.y);
-        ctx.rotate(Math.PI / 4);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(-size / 2, -size / 2, size, size);
-        ctx.restore();
-      };
-      drawBag(first, 15);
-      drawBag(second, 14);
-      drawBag(third, 14);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.moveTo(home.x - 10, home.y - 6);
-      ctx.lineTo(home.x + 10, home.y - 6);
-      ctx.lineTo(home.x + 10, home.y + 4);
-      ctx.lineTo(home.x, home.y + 12);
-      ctx.lineTo(home.x - 10, home.y + 4);
-      ctx.closePath();
-      ctx.fill();
-
+    // SAFE OR OUT OVERLAY ON THE SAME STADIUM FIELD
+    function drawSafeOutOverlay() {
       const isContact = currentPlay.subType === 'CONTACT';
-      const runnerStart = isContact ? home : first;
-      const targetBag = isContact ? first : second;
-      const fielderOrigin = isContact ? { x: 470, y: 270 } : { x: 345, y: 455 };
+      // Runner & throw race across the infield perspective from home/1B toward target bag
+      const startPos = isContact ? { x: 270, y: 470 } : { x: 560, y: 375 };
+      const bagPos = isContact ? { x: 635, y: 365 } : { x: 485, y: 285 };
+      const throwOrigin = isContact ? { x: 470, y: 265 } : { x: 345, y: 465 };
+
+      // Target bag marker on dirt
+      ctx.save();
+      ctx.translate(bagPos.x, bagPos.y);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-10, -10, 20, 20);
+      ctx.restore();
+
+      if (gameState === 'REVEALED') {
+        ctx.beginPath();
+        ctx.arc(bagPos.x, bagPos.y, 24, 0, Math.PI * 2);
+        ctx.fillStyle = currentPlay.actualAnswer === 'SAFE' ? 'rgba(34, 197, 94, 0.4)' : 'rgba(239, 68, 68, 0.4)';
+        ctx.fill();
+      }
 
       const rProg = Math.min(1, animProgress / currentPlay.runnerArrival);
       const bProg = Math.min(1, animProgress / currentPlay.ballArrival);
 
-      const runnerX = runnerStart.x + (targetBag.x - runnerStart.x) * rProg;
-      const runnerY = runnerStart.y + (targetBag.y - runnerStart.y) * rProg;
+      const runnerX = startPos.x + (bagPos.x - startPos.x) * rProg;
+      const runnerY = startPos.y + (bagPos.y - startPos.y) * rProg;
 
-      const ballX = fielderOrigin.x + (targetBag.x - fielderOrigin.x) * bProg;
-      const ballY = fielderOrigin.y + (targetBag.y - fielderOrigin.y) * bProg;
+      const ballX = throwOrigin.x + (bagPos.x - throwOrigin.x) * bProg;
+      const ballY = throwOrigin.y + (bagPos.y - throwOrigin.y) * bProg;
 
-      if (gameState === 'REVEALED') {
-        ctx.beginPath();
-        ctx.arc(targetBag.x, targetBag.y, 24, 0, Math.PI * 2);
-        ctx.fillStyle = currentPlay.actualAnswer === 'SAFE' ? 'rgba(34, 197, 94, 0.35)' : 'rgba(239, 68, 68, 0.35)';
-        ctx.fill();
-      }
-
+      // Fielder covering bag
       ctx.fillStyle = '#1e293b';
       ctx.beginPath();
-      ctx.arc(targetBag.x + 12, targetBag.y - 12, 11, 0, Math.PI * 2);
+      ctx.arc(bagPos.x + 14, bagPos.y - 14, 11, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillRect(bagPos.x + 4, bagPos.y - 4, 20, 24);
 
+      // Runner
       ctx.fillStyle = '#facc15';
       ctx.strokeStyle = '#0f172a';
       ctx.lineWidth = 2.5;
@@ -1901,109 +1865,73 @@
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#dc2626';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(ballX, ballY, 6.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      // Thrown baseball
+      drawPitchBaseball(ballX, ballY, 8, gameState === 'REVEALED');
     }
 
-    function drawFairFoulScene() {
-      ctx.fillStyle = '#15803d';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.strokeStyle = '#a16207';
-      ctx.lineWidth = 14;
-      ctx.beginPath();
-      ctx.moveTo(60, 165);
-      ctx.quadraticCurveTo(400, 45, 740, 165);
-      ctx.stroke();
-
-      ctx.strokeStyle = '#064e3b';
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.moveTo(60, 165);
-      ctx.quadraticCurveTo(400, 45, 740, 165);
-      ctx.stroke();
-
-      ctx.fillStyle = '#b45309';
-      ctx.beginPath();
-      ctx.moveTo(400, 540);
-      ctx.lineTo(575, 390);
-      ctx.lineTo(400, 270);
-      ctx.lineTo(225, 390);
-      ctx.closePath();
-      ctx.fill();
-
-      let lineOpacity = 0.85;
+    // FAIR OR FOUL OVERLAY ON THE SAME STADIUM FIELD
+    function drawFairFoulOverlay() {
+      let guideAlpha = 0.7;
       if (difficulty === 'MEDIUM') {
-        lineOpacity = gameState === 'ANIMATING' ? Math.max(0.25, 0.85 - animProgress * 0.6) : 0.35;
+        guideAlpha = gameState === 'ANIMATING' ? Math.max(0.2, 0.7 - animProgress * 0.5) : 0.25;
       } else if (difficulty === 'HARD') {
-        lineOpacity = gameState === 'REVEALED' ? 0.95 : Math.max(0.08, 0.75 - animProgress * 0.7);
+        guideAlpha = gameState === 'REVEALED' ? 0.85 : Math.max(0.05, 0.65 - animProgress * 0.6);
       } else if (difficulty === 'CHALLENGE') {
-        lineOpacity = gameState === 'REVEALED' ? 0.95 : 0.05;
+        guideAlpha = gameState === 'REVEALED' ? 0.85 : 0.0;
       }
 
-      const home = { x: 400, y: 525 };
-      const leftPole = { x: 75, y: 155 };
-      const rightPole = { x: 725, y: 155 };
+      const home = { x: 400, y: 515 };
+      const leftTarget = { x: 110, y: 210 };
+      const rightTarget = { x: 690, y: 210 };
 
-      ctx.save();
-      ctx.globalAlpha = lineOpacity;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(home.x, home.y);
-      ctx.lineTo(leftPole.x, leftPole.y);
-      ctx.moveTo(home.x, home.y);
-      ctx.lineTo(rightPole.x, rightPole.y);
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(leftPole.x, leftPole.y + 12);
-      ctx.lineTo(leftPole.x, leftPole.y - 35);
-      ctx.moveTo(rightPole.x, rightPole.y + 12);
-      ctx.lineTo(rightPole.x, rightPole.y - 35);
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(home.x, home.y, 8, 0, Math.PI * 2);
-      ctx.fill();
+      if (guideAlpha > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = guideAlpha;
+        ctx.setLineDash([8, 8]);
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(home.x, home.y);
+        ctx.lineTo(leftTarget.x, leftTarget.y);
+        ctx.moveTo(home.x, home.y);
+        ctx.lineTo(rightTarget.x, rightTarget.y);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       const isLeft = currentPlay.side === 'LEFT_LINE';
       const isHR = currentPlay.hitKind === 'HOME_RUN';
-      const maxDist = isHR ? 1.0 : 0.62;
-      const distT = animProgress * maxDist;
+      const maxReach = isHR ? 1.0 : 0.72;
+      const distT = animProgress * maxReach;
 
-      const lineTarget = isLeft ? leftPole : rightPole;
-      const baseLineX = home.x + (lineTarget.x - home.x) * distT;
-      const baseLineY = home.y + (lineTarget.y - home.y) * distT;
+      const linePt = isLeft ? leftTarget : rightTarget;
+      const baseLineX = home.x + (linePt.x - home.x) * distT;
+      const baseLineY = home.y + (linePt.y - home.y) * distT;
 
       const inwardSign = isLeft ? 1 : -1;
-      const lateralShift = currentPlay.finalT * 135 * animProgress * inwardSign;
-      const arcLift = isHR ? Math.sin(animProgress * Math.PI) * 55 : Math.sin(animProgress * Math.PI) * 14;
+      const lateralShift = currentPlay.finalT * 145 * animProgress * inwardSign;
+      const arcLift = isHR ? Math.sin(animProgress * Math.PI) * 65 : Math.sin(animProgress * Math.PI) * 16;
 
       const ballX = baseLineX + lateralShift;
       const ballY = baseLineY - arcLift;
+      const ballRadius = 6 + (BALL_RADIUS - 6) * (1 - distT * 0.35);
 
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
-      ctx.beginPath();
-      ctx.ellipse(ballX, baseLineY, 7, 4, 0, 0, Math.PI * 2);
-      ctx.fill();
+      drawPitchBaseball(ballX, ballY, ballRadius, gameState === 'REVEALED');
+    }
 
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = gameState === 'REVEALED' ? (currentPlay.actualAnswer === 'FAIR' ? '#16a34a' : '#dc2626') : '#0f172a';
-      ctx.lineWidth = gameState === 'REVEALED' ? 3 : 2;
-      ctx.beginPath();
-      ctx.arc(ballX, ballY, 8.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+    function drawScene() {
+      drawBaseStadiumField(gameState === 'REVEALED' && !lastCallCorrect);
+
+      if (section === 'PITCHING') {
+        drawStrikeZone(getPitchZoneOpacity());
+        if (gameState === 'REVEALED') {
+          drawPitchBaseball(currentPlay.endX, currentPlay.endY, BALL_RADIUS, true);
+        }
+      } else if (section === 'SAFE_OUT') {
+        drawSafeOutOverlay();
+      } else if (section === 'FAIR_FOUL') {
+        drawFairFoulOverlay();
+      }
     }
 
     function animatePlay() {
