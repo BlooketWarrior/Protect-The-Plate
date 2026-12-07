@@ -1406,6 +1406,78 @@
 
   <script>
     const GOOGLE_CLIENT_ID = "281461594707-shb4iadtbtev48ue1bo2ltbv7bpk9um4.apps.googleusercontent.com";
+    const FIREBASE_DB_URL = "https://protect-the-plate-ca932-default-rtdb.firebaseio.com";
+
+    function getUserCloudKey(user) {
+      const rawId = (user && (user.sub || user.email)) ? String(user.sub || user.email).toLowerCase() : "";
+      return rawId.replace(/[.#$\[\]]/g, "_");
+    }
+
+    function mergeStatsObjects(localObj, cloudObj) {
+      if (!cloudObj || typeof cloudObj !== "object") return localObj;
+      const mergedDailySeconds = { ...(cloudObj.dailySeconds || {}) };
+      for (const [dayKey, secVal] of Object.entries(localObj.dailySeconds || {})) {
+        mergedDailySeconds[dayKey] = Math.max(mergedDailySeconds[dayKey] || 0, Number(secVal) || 0);
+      }
+      const sections = ["PITCHING", "SAFE_OUT", "FAIR_FOUL"];
+      const mergedBySection = {};
+      for (const sec of sections) {
+        const lSec = (localObj.bySection && localObj.bySection[sec]) || { calls: 0, correct: 0 };
+        const cSec = (cloudObj.bySection && cloudObj.bySection[sec]) || { calls: 0, correct: 0 };
+        mergedBySection[sec] = {
+          calls: Math.max(Number(lSec.calls) || 0, Number(cSec.calls) || 0),
+          correct: Math.max(Number(lSec.correct) || 0, Number(cSec.correct) || 0)
+        };
+      }
+      return {
+        freePitches: Math.max(Number(localObj.freePitches) || 0, Number(cloudObj.freePitches) || 0),
+        dailyPitches: Math.max(Number(localObj.dailyPitches) || 0, Number(cloudObj.dailyPitches) || 0),
+        totalCalls: Math.max(Number(localObj.totalCalls) || 0, Number(cloudObj.totalCalls) || 0),
+        correctCalls: Math.max(Number(localObj.correctCalls) || 0, Number(cloudObj.correctCalls) || 0),
+        wrongCalls: Math.max(Number(localObj.wrongCalls) || 0, Number(cloudObj.wrongCalls) || 0),
+        bestStreak: Math.max(Number(localObj.bestStreak) || 0, Number(cloudObj.bestStreak) || 0),
+        currentStreak: Number(cloudObj.currentStreak) || Number(localObj.currentStreak) || 0,
+        totalSecondsPlayed: Math.max(Number(localObj.totalSecondsPlayed) || 0, Number(cloudObj.totalSecondsPlayed) || 0),
+        dailySeconds: mergedDailySeconds,
+        bySection: mergedBySection
+      };
+    }
+
+    async function pushStatsToCloud() {
+      if (!FIREBASE_DB_URL || !googleUser || !googleUser.email) return;
+      const key = getUserCloudKey(googleUser);
+      if (!key) return;
+      const baseUrl = FIREBASE_DB_URL.replace(/\/+$/, "");
+      try {
+        await fetch(`${baseUrl}/ptp_users/${encodeURIComponent(key)}/stats.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...statsData, updatedAt: Date.now(), email: googleUser.email })
+        });
+      } catch (err) {
+        console.warn("Cloud stats push skipped:", err);
+      }
+    }
+
+    async function pullAndMergeCloudStats() {
+      if (!FIREBASE_DB_URL || !googleUser || !googleUser.email) return;
+      const key = getUserCloudKey(googleUser);
+      if (!key) return;
+      const baseUrl = FIREBASE_DB_URL.replace(/\/+$/, "");
+      try {
+        const res = await fetch(`${baseUrl}/ptp_users/${encodeURIComponent(key)}/stats.json`);
+        if (!res.ok) return;
+        const cloudStats = await res.json();
+        if (cloudStats) {
+          statsData = mergeStatsObjects(statsData, cloudStats);
+          localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(statsData));
+          renderStatsView();
+        }
+        await pushStatsToCloud();
+      } catch (err) {
+        console.warn("Cloud stats pull skipped:", err);
+      }
+    }
 
     const canvas = document.getElementById('fieldCanvas');
     const ctx = canvas.getContext('2d');
@@ -1596,6 +1668,7 @@
         googleUser = null;
       }
       syncAuthUI();
+      pullAndMergeCloudStats();
     }
 
     function loadStatsData() {
@@ -1636,6 +1709,7 @@
 
     function persistStats() {
       localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(statsData));
+      pushStatsToCloud();
     }
 
     function recordPlayTimeSeconds(sec) {
@@ -1734,6 +1808,7 @@
       syncAuthUI();
       showView('STATS');
       initGoogleIdentityButton();
+      pullAndMergeCloudStats();
     }
 
     function renderStatsView() {
@@ -1811,6 +1886,7 @@
         setTimeout(() => {
           screen.classList.add('hidden');
           initGoogleIdentityButton();
+          pullAndMergeCloudStats();
         }, 220);
       };
 
@@ -2002,6 +2078,7 @@
         headerBackBtn.textContent = 'MAIN MENU';
         renderStatsView();
         initGoogleIdentityButton();
+        pullAndMergeCloudStats();
       } else if (viewName === 'CALENDAR') {
         document.getElementById('viewCalendar').classList.add('active');
         headerBackBtn.style.display = 'block';
@@ -3327,6 +3404,7 @@
 
     window.onload = function() {
       initGoogleIdentityButton();
+      pullAndMergeCloudStats();
     };
 
     syncAuthUI();
