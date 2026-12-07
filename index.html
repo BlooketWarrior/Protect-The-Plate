@@ -1052,20 +1052,6 @@
     };
     const BALL_RADIUS = 12.5;
 
-    // Full Baseball Diamond coordinates (Home Plate at bottom, 1B on Right-Field line, 2B top, 3B on Left-Field line)
-    const DIAMOND = {
-      home:   { x: 400, y: 525 },
-      first:  { x: 615, y: 390 },
-      second: { x: 400, y: 270 },
-      third:  { x: 185, y: 390 },
-      mound:  { x: 400, y: 395 }
-    };
-
-    const FOUL_POLES = {
-      left:  { x: 36,  y: 282, topY: 96 },
-      right: { x: 764, y: 282, topY: 96 }
-    };
-
     const PITCH_TYPES = [
       { name: "4-Seam Fastball", mph: [94, 99], breakX: 0, breakY: -6 },
       { name: "12-6 Curveball", mph: [78, 83], breakX: 6, breakY: 46 },
@@ -1089,16 +1075,16 @@
         CHALLENGE: "No strike zone shown unless your call is wrong."
       },
       SAFE_OUT: {
-        EASY: "Clear runner & throw cues on single, double & triple plays.",
-        MEDIUM: "Timing cues fade before the final throw reaches the bag.",
-        HARD: "Fast infield relays—judge runner vs. throw at full speed.",
-        CHALLENGE: "Tightest bang-bang plays on 1B, 2B & 3B with zero hints."
+        EASY: "Clear runner & throw cues on contact and steals.",
+        MEDIUM: "Timing cues fade before the tag or bag arrival.",
+        HARD: "Fast close plays—judge foot vs. tag at full speed.",
+        CHALLENGE: "Tightest bang-bang contact & steal plays with zero hints."
       },
       FAIR_FOUL: {
-        EASY: "Foul lines & foul poles stand out clearly.",
+        EASY: "Foul line markers stand out clearly on hits and HRs.",
         MEDIUM: "Foul line markers fade slightly as the ball travels.",
-        HARD: "Foul line markers dim during flight—track path to the pole.",
-        CHALLENGE: "No foul line markers during flight—judge line & pole pure."
+        HARD: "Foul lines & foul line markers are hidden—track path closely.",
+        CHALLENGE: "Foul lines & foul line markers are hidden—judge line pure."
       }
     };
 
@@ -1618,74 +1604,30 @@
     }
 
     function createSafeOutPlay(rng) {
-      const roll = rng();
-      let playKind;
-      if (roll < 0.44) playKind = 'SINGLE_OUT';
-      else if (roll < 0.78) playKind = 'DOUBLE_PLAY';
-      else playKind = 'TRIPLE_PLAY';
-
+      const isContact = rng() < 0.55;
       const isSafe = rng() < 0.5;
       const isTight = (difficulty === 'HARD' || difficulty === 'CHALLENGE');
-      const gap = isTight ? (0.035 + rng() * 0.045) : (0.095 + rng() * 0.11);
+      const gap = isTight ? (0.04 + rng() * 0.05) : (0.11 + rng() * 0.12);
 
-      let finalRunnerArrival, finalThrowArrival;
+      let runnerArrival, ballArrival;
       if (isSafe) {
-        finalRunnerArrival = 0.88;
-        finalThrowArrival = Math.min(1.0, finalRunnerArrival + gap);
+        runnerArrival = 0.85;
+        ballArrival = Math.min(1.0, runnerArrival + gap);
       } else {
-        finalThrowArrival = 0.88;
-        finalRunnerArrival = Math.min(1.0, finalThrowArrival + gap);
+        ballArrival = 0.85;
+        runnerArrival = Math.min(1.0, ballArrival + gap);
       }
 
-      let fielderRole, fielderStart, detailLabel, promptLabel, targetBaseKey;
-
-      if (playKind === 'SINGLE_OUT') {
-        targetBaseKey = 'first';
-        const fielderOptions = [
-          { role: 'SS', pos: { x: 315, y: 295 }, desc: 'Grounder to Shortstop -> Throw to 1B' },
-          { role: '3B', pos: { x: 225, y: 345 }, desc: 'Grounder to 3rd Baseman -> Throw to 1B' },
-          { role: '2B', pos: { x: 485, y: 295 }, desc: 'Grounder to 2nd Baseman -> Throw to 1B' }
-        ];
-        const chosen = fielderOptions[Math.floor(rng() * fielderOptions.length)];
-        fielderRole = chosen.role;
-        fielderStart = chosen.pos;
-        detailLabel = `Regular Play (0 On) • ${chosen.desc}`;
-        promptLabel = `Ball hit to ${chosen.role}—watch the throw to 1st Base!`;
-      } else if (playKind === 'DOUBLE_PLAY') {
-        targetBaseKey = 'first';
-        const dpOptions = [
-          { role: 'SS', pos: { x: 310, y: 292 }, desc: '6-4-3 Double Play Attempt (Runner on 1B)' },
-          { role: '2B', pos: { x: 488, y: 292 }, desc: '4-6-3 Double Play Attempt (Runner on 1B)' },
-          { role: '3B', pos: { x: 220, y: 342 }, desc: '5-4-3 Double Play Attempt (Runner on 1B)' }
-        ];
-        const chosen = dpOptions[Math.floor(rng() * dpOptions.length)];
-        fielderRole = chosen.role;
-        fielderStart = chosen.pos;
-        detailLabel = `Double Play • ${chosen.desc}`;
-        promptLabel = `Runner on 1st! Grounder to ${chosen.role}—watch 2B to 1B relay!`;
-      } else {
-        targetBaseKey = 'first';
-        const tpOptions = [
-          { role: '3B', pos: { x: 212, y: 355 }, desc: '5-4-3 Triple Play Attempt (Runners on 1B & 2B)' },
-          { role: 'SS', pos: { x: 295, y: 302 }, desc: '6-5-4-3 Triple Play Attempt (Runners on 1B & 2B)' }
-        ];
-        const chosen = tpOptions[Math.floor(rng() * tpOptions.length)];
-        fielderRole = chosen.role;
-        fielderStart = chosen.pos;
-        detailLabel = `Triple Play • ${chosen.desc}`;
-        promptLabel = `Runners on 1st & 2nd! Grounder to ${chosen.role}—watch 3B -> 2B -> 1B!`;
-      }
+      const detailLabel = isContact
+        ? "Grounder to Infield -> Throw to 1st Base"
+        : "Runner Stealing 2nd -> Catcher Throw to 2B";
 
       return {
         section: 'SAFE_OUT',
-        playKind,
-        fielderRole,
-        fielderStart,
-        targetBaseKey,
+        subType: isContact ? 'CONTACT' : 'STEAL',
         detailLabel,
-        promptLabel,
-        finalRunnerArrival,
-        finalThrowArrival,
+        runnerArrival,
+        ballArrival,
         actualAnswer: isSafe ? 'SAFE' : 'OUT'
       };
     }
@@ -1826,9 +1768,6 @@
       startPlay();
     }
 
-    // =========================================================================
-    // IDENTICAL PLAYER SPRITE USED FOR BATTER, ALL BASERUNNERS & PITCHER
-    // =========================================================================
     function drawPlayerFigure(footX, footY, options = {}) {
       const {
         scale = 1.0,
@@ -1852,7 +1791,6 @@
 
       ctx.translate(0, bodyBob);
 
-      // Left & Right Legs
       ctx.save();
       ctx.translate(-21, -95);
       ctx.rotate((legSwing * Math.PI) / 180);
@@ -1865,10 +1803,8 @@
       ctx.fillRect(-9, 0, 18, 95);
       ctx.restore();
 
-      // Torso
       ctx.fillRect(-33, -195, 54, 105);
 
-      // Head & Helmet
       ctx.beginPath();
       ctx.arc(0, -222, 22, 0, Math.PI * 2);
       ctx.fill();
@@ -1933,477 +1869,90 @@
       ctx.restore();
     }
 
-    // =========================================================================
-    // FULL BASEBALL FIELD & FOUL POLES
-    // =========================================================================
-    function drawFullBaseballDiamond(options = {}) {
-      const {
-        showPitcher = true,
-        showBases = true,
-        showFoulPoles = false
-      } = options;
-
-      // Sky & Outfield Wall
-      ctx.fillStyle = '#064e3b';
-      ctx.fillRect(0, 0, canvas.width, 165);
-
-      // Stadium crowd silhouettes
-      ctx.fillStyle = '#022c22';
-      ctx.fillRect(0, 105, canvas.width, 60);
-
-      // Outfield Grass
-      ctx.fillStyle = '#15803d';
-      ctx.fillRect(0, 165, canvas.width, 435);
-
-      const leftFoulEnd = { x: FOUL_POLES.left.x, y: FOUL_POLES.left.y };
-      const rightFoulEnd = { x: FOUL_POLES.right.x, y: FOUL_POLES.right.y };
-
-      // Infield Dirt Cutout
-      ctx.fillStyle = '#92400e';
-      ctx.beginPath();
-      ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y + 42);
-      ctx.lineTo(DIAMOND.first.x + 56, DIAMOND.first.y + 6);
-      ctx.quadraticCurveTo(DIAMOND.second.x, DIAMOND.second.y - 68, DIAMOND.third.x - 56, DIAMOND.third.y + 6);
-      ctx.closePath();
-      ctx.fill();
-
-      // Inner Infield Grass Diamond
-      ctx.fillStyle = '#16a34a';
-      ctx.beginPath();
-      ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y - 28);
-      ctx.lineTo(DIAMOND.first.x - 28, DIAMOND.first.y);
-      ctx.lineTo(DIAMOND.second.x, DIAMOND.second.y + 22);
-      ctx.lineTo(DIAMOND.third.x + 28, DIAMOND.third.y);
-      ctx.closePath();
-      ctx.fill();
-
-      // White Chalk Foul Lines (3B Left-Field Line & 1B Right-Field Line)
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y);
-      ctx.lineTo(leftFoulEnd.x, leftFoulEnd.y);
-      ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y);
-      ctx.lineTo(rightFoulEnd.x, rightFoulEnd.y);
-      ctx.stroke();
-
-      if (showBases) {
-        // Subtle Basepath Chalk Lines (1B-2B and 2B-3B)
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(DIAMOND.first.x, DIAMOND.first.y);
-        ctx.lineTo(DIAMOND.second.x, DIAMOND.second.y);
-        ctx.lineTo(DIAMOND.third.x, DIAMOND.third.y);
-        ctx.stroke();
-      }
-
-      // Pitcher's Mound & Rubber
-      ctx.fillStyle = '#b45309';
-      ctx.beginPath();
-      ctx.ellipse(DIAMOND.mound.x, DIAMOND.mound.y, 34, 14, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(DIAMOND.mound.x - 10, DIAMOND.mound.y - 2, 20, 4);
-
-      if (showPitcher) {
-        drawPlayerFigure(DIAMOND.mound.x, DIAMOND.mound.y - 2, {
-          scale: 0.24,
-          facing: 1,
-          hasBat: false
-        });
-      }
-
-      if (showBases) {
-        function drawBaseBag(pos, label) {
-          ctx.save();
-          ctx.translate(pos.x, pos.y);
-          ctx.rotate(Math.PI / 4);
-          ctx.fillStyle = '#ffffff';
-          ctx.strokeStyle = '#1f2937';
-          ctx.lineWidth = 2;
-          ctx.fillRect(-10, -10, 20, 20);
-          ctx.strokeRect(-10, -10, 20, 20);
-          ctx.restore();
-
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-          ctx.font = '800 11px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          const labelOffsetY = label === '2B' ? -16 : 22;
-          ctx.fillText(label, pos.x, pos.y + labelOffsetY);
-        }
-
-        drawBaseBag(DIAMOND.first, '1B');
-        drawBaseBag(DIAMOND.second, '2B');
-        drawBaseBag(DIAMOND.third, '3B');
-      }
-
-      // Batter's Boxes
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(346, 502, 30, 44);
-      ctx.strokeRect(424, 502, 30, 44);
-
-      // Home Plate (5-sided polygon)
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#1f2937';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(386, 515);
-      ctx.lineTo(414, 515);
-      ctx.lineTo(414, 527);
-      ctx.lineTo(400, 536);
-      ctx.lineTo(386, 527);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      if (showFoulPoles) {
-        drawFoulPoles();
-      }
-    }
-
-    function drawSingleFoulPole(pole, isLeft) {
-      ctx.save();
-
-      const screenDir = isLeft ? 1 : -1;
-      ctx.fillStyle = 'rgba(250, 204, 21, 0.24)';
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(pole.x, pole.topY + 8);
-      ctx.lineTo(pole.x + screenDir * 22, pole.topY + 14);
-      ctx.lineTo(pole.x + screenDir * 22, pole.y - 26);
-      ctx.lineTo(pole.x, pole.y - 22);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 6;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(pole.x, pole.y);
-      ctx.lineTo(pole.x, pole.topY);
-      ctx.stroke();
-
-      ctx.strokeStyle = '#78350f';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(pole.x, pole.y);
-      ctx.lineTo(pole.x, pole.topY);
-      ctx.stroke();
-
-      ctx.fillStyle = '#f97316';
-      ctx.beginPath();
-      ctx.arc(pole.x, pole.topY, 5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(pole.x - 7, pole.y - 4, 14, 7);
-
-      ctx.restore();
-    }
-
-    function drawFoulPoles() {
-      drawSingleFoulPole(FOUL_POLES.left, true);
-      drawSingleFoulPole(FOUL_POLES.right, false);
-    }
-
-    // =========================================================================
-    // SAFE OR OUT ANIMATION: HIT TO FIELDER -> SINGLE / DOUBLE / TRIPLE PLAY
-    // =========================================================================
-    function drawSafeOutDiamondPlay() {
-      drawFullBaseballDiamond({ showPitcher: true, showBases: true, showFoulPoles: false });
-
-      const p = currentPlay;
-      const hitStart = 0.14;
-      const fieldDone = 0.36;
-
-      const fScale = 0.25;
-      const rScale = 0.25;
-
-      const firstBaseman = { x: DIAMOND.first.x - 10, y: DIAMOND.first.y - 4 };
-      const secondBaseman = { x: DIAMOND.second.x + 12, y: DIAMOND.second.y - 2 };
-      const thirdBaseman = { x: DIAMOND.third.x + 10, y: DIAMOND.third.y - 4 };
-
-      const batterBoxPos = { x: 365, y: 525 };
-
-      if (animProgress < hitStart) {
-        const swingProg = (animProgress / hitStart) * 0.35;
-        drawPlayerFigure(batterBoxPos.x, batterBoxPos.y, {
-          scale: rScale,
-          facing: 1,
-          hasBat: true,
-          swingProgress: swingProg
-        });
-      } else if (animProgress < hitStart + 0.08) {
-        const swingProg = 0.35 + ((animProgress - hitStart) / 0.08) * 0.65;
-        drawPlayerFigure(batterBoxPos.x, batterBoxPos.y, {
-          scale: rScale,
-          facing: 1,
-          hasBat: true,
-          swingProgress: Math.min(1, swingProg)
-        });
-      } else {
-        const runStart = hitStart + 0.08;
-        const r1Prog = Math.min(1, Math.max(0, (animProgress - runStart) / (p.finalRunnerArrival - runStart)));
-        const bRunX = batterBoxPos.x + (DIAMOND.first.x - 6 - batterBoxPos.x) * r1Prog;
-        const bRunY = batterBoxPos.y + (DIAMOND.first.y + 4 - batterBoxPos.y) * r1Prog;
-        const isMoving = gameState === 'ANIMATING' && r1Prog < 1;
-
-        drawPlayerFigure(bRunX, bRunY, {
-          scale: rScale,
-          facing: 1,
-          hasBat: false,
-          stridePhase: isMoving ? animProgress * 55 : 0,
-          isChallenging: (gameState === 'REVEALED' && !lastCallCorrect && p.actualAnswer === 'OUT')
-        });
-      }
-
-      if (p.playKind === 'DOUBLE_PLAY' || p.playKind === 'TRIPLE_PLAY') {
-        const r2Start = hitStart;
-        const r2End = p.playKind === 'DOUBLE_PLAY' ? 0.64 : 0.72;
-        const r2Prog = Math.min(1, Math.max(0, (animProgress - r2Start) / (r2End - r2Start)));
-        const r1to2X = DIAMOND.first.x + (DIAMOND.second.x + 8 - DIAMOND.first.x) * r2Prog;
-        const r1to2Y = DIAMOND.first.y + (DIAMOND.second.y + 4 - DIAMOND.first.y) * r2Prog;
-        const r1Moving = gameState === 'ANIMATING' && r2Prog < 1;
-
-        drawPlayerFigure(r1to2X, r1to2Y, {
-          scale: rScale,
-          facing: -1,
-          hasBat: false,
-          stridePhase: r1Moving ? animProgress * 55 : 0
-        });
-      }
-
-      if (p.playKind === 'TRIPLE_PLAY') {
-        const r3Start = hitStart;
-        const r3End = 0.54;
-        const r3Prog = Math.min(1, Math.max(0, (animProgress - r3Start) / (r3End - r3Start)));
-        const r2to3X = DIAMOND.second.x + (DIAMOND.third.x + 8 - DIAMOND.second.x) * r3Prog;
-        const r2to3Y = DIAMOND.second.y + (DIAMOND.third.y + 4 - DIAMOND.second.y) * r3Prog;
-        const r2Moving = gameState === 'ANIMATING' && r3Prog < 1;
-
-        drawPlayerFigure(r2to3X, r2to3Y, {
-          scale: rScale,
-          facing: -1,
-          hasBat: false,
-          stridePhase: r2Moving ? animProgress * 55 : 0
-        });
-      }
-
-      const fMoveProg = Math.min(1, Math.max(0, (animProgress - hitStart) / (fieldDone - hitStart)));
-      const fielderX = p.fielderStart.x + (fMoveProg * 8);
-      const fielderY = p.fielderStart.y + (fMoveProg * 4);
-      drawPlayerFigure(fielderX, fielderY, {
-        scale: fScale,
-        facing: fielderX > 400 ? -1 : 1,
-        hasBat: false,
-        stridePhase: (gameState === 'ANIMATING' && fMoveProg < 1) ? animProgress * 45 : 0
-      });
-
-      drawPlayerFigure(firstBaseman.x, firstBaseman.y, {
-        scale: fScale,
-        facing: -1,
-        hasBat: false,
-        isChallenging: (gameState === 'REVEALED' && !lastCallCorrect && p.actualAnswer === 'SAFE')
-      });
-
-      if (p.playKind === 'DOUBLE_PLAY' || p.playKind === 'TRIPLE_PLAY') {
-        drawPlayerFigure(secondBaseman.x, secondBaseman.y, {
-          scale: fScale,
-          facing: -1,
-          hasBat: false
-        });
-      }
-
-      if (p.playKind === 'TRIPLE_PLAY' && p.fielderRole !== '3B') {
-        drawPlayerFigure(thirdBaseman.x, thirdBaseman.y, {
-          scale: fScale,
-          facing: 1,
-          hasBat: false
-        });
-      }
-
-      if (gameState === 'REVEALED') {
-        ctx.beginPath();
-        ctx.arc(DIAMOND.first.x, DIAMOND.first.y, 24, 0, Math.PI * 2);
-        ctx.fillStyle = p.actualAnswer === 'SAFE' ? 'rgba(34, 197, 94, 0.45)' : 'rgba(239, 68, 68, 0.45)';
-        ctx.fill();
-      }
-
-      let ballX, ballY, ballR = 6.5;
-
-      if (animProgress < hitStart) {
-        const t = animProgress / hitStart;
-        ballX = DIAMOND.mound.x + (DIAMOND.home.x - DIAMOND.mound.x) * t;
-        ballY = DIAMOND.mound.y + (DIAMOND.home.y - DIAMOND.mound.y) * t;
-      } else if (animProgress < fieldDone) {
-        const t = (animProgress - hitStart) / (fieldDone - hitStart);
-        ballX = DIAMOND.home.x + (fielderX - DIAMOND.home.x) * t;
-        ballY = DIAMOND.home.y + (fielderY - 14 - DIAMOND.home.y) * t;
-      } else if (p.playKind === 'SINGLE_OUT') {
-        const t = Math.min(1, (animProgress - fieldDone) / (p.finalThrowArrival - fieldDone));
-        ballX = fielderX + (firstBaseman.x - fielderX) * t;
-        ballY = (fielderY - 18) + ((firstBaseman.y - 18) - (fielderY - 18)) * t;
-      } else if (p.playKind === 'DOUBLE_PLAY') {
-        const midTime = 0.64;
-        if (animProgress < midTime) {
-          const t = (animProgress - fieldDone) / (midTime - fieldDone);
-          ballX = fielderX + (secondBaseman.x - fielderX) * t;
-          ballY = (fielderY - 18) + ((secondBaseman.y - 18) - (fielderY - 18)) * t;
-        } else {
-          const t = Math.min(1, (animProgress - midTime) / (p.finalThrowArrival - midTime));
-          ballX = secondBaseman.x + (firstBaseman.x - secondBaseman.x) * t;
-          ballY = (secondBaseman.y - 18) + ((firstBaseman.y - 18) - (secondBaseman.y - 18)) * t;
-        }
-      } else {
-        const t1End = 0.52;
-        const t2End = 0.72;
-        if (animProgress < t1End) {
-          const t = (animProgress - fieldDone) / (t1End - fieldDone);
-          ballX = fielderX + (thirdBaseman.x - fielderX) * t;
-          ballY = (fielderY - 18) + ((thirdBaseman.y - 18) - (fielderY - 18)) * t;
-        } else if (animProgress < t2End) {
-          const t = (animProgress - t1End) / (t2End - t1End);
-          ballX = thirdBaseman.x + (secondBaseman.x - thirdBaseman.x) * t;
-          ballY = (thirdBaseman.y - 18) + ((secondBaseman.y - 18) - (thirdBaseman.y - 18)) * t;
-        } else {
-          const t = Math.min(1, (animProgress - t2End) / (p.finalThrowArrival - t2End));
-          ballX = secondBaseman.x + (firstBaseman.x - secondBaseman.x) * t;
-          ballY = (secondBaseman.y - 18) + ((firstBaseman.y - 18) - (secondBaseman.y - 18)) * t;
-        }
-      }
-
-      drawPitchBaseball(ballX, ballY, ballR, gameState === 'REVEALED');
-    }
-
-    // =========================================================================
-    // FAIR OR FOUL: ONLY BATTER, PITCHER, FOUL POLES & FOUL LINES (NO PLAYS)
-    // =========================================================================
-    function drawFairFoulFullField(swingProg, isChallenging) {
-      drawFullBaseballDiamond({
-        showPitcher: true,
-        showBases: false,
-        showFoulPoles: true
-      });
-
-      const batterBoxPos = { x: 365, y: 525 };
-      drawPlayerFigure(batterBoxPos.x, batterBoxPos.y, {
-        scale: 0.25,
-        facing: 1,
-        hasBat: true,
-        swingProgress: swingProg,
-        isChallenging
-      });
-
-      let guideAlpha = 0.72;
-      if (difficulty === 'MEDIUM') {
-        guideAlpha = gameState === 'ANIMATING' ? Math.max(0.2, 0.72 - animProgress * 0.52) : 0.25;
-      } else if (difficulty === 'HARD') {
-        guideAlpha = gameState === 'REVEALED' ? 0.85 : Math.max(0.05, 0.65 - animProgress * 0.6);
-      } else if (difficulty === 'CHALLENGE') {
-        guideAlpha = gameState === 'REVEALED' ? 0.85 : 0.0;
-      }
-
-      const home = { x: DIAMOND.home.x, y: DIAMOND.home.y };
-      const leftPoleBase = { x: FOUL_POLES.left.x, y: FOUL_POLES.left.y };
-      const rightPoleBase = { x: FOUL_POLES.right.x, y: FOUL_POLES.right.y };
-
-      if (guideAlpha > 0.01) {
-        ctx.save();
-        ctx.globalAlpha = guideAlpha;
-        ctx.setLineDash([8, 8]);
-        ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(home.x, home.y);
-        ctx.lineTo(leftPoleBase.x, leftPoleBase.y);
-        ctx.moveTo(home.x, home.y);
-        ctx.lineTo(rightPoleBase.x, rightPoleBase.y);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      const hitStart = 0.22;
-      if (animProgress < hitStart) {
-        const pT = animProgress / hitStart;
-        const pX = DIAMOND.mound.x + (home.x - DIAMOND.mound.x) * pT;
-        const pY = DIAMOND.mound.y + (home.y - 10 - DIAMOND.mound.y) * pT;
-        const pR = 4.5 + 2.5 * pT;
-        drawPitchBaseball(pX, pY, pR, false);
-        return;
-      }
-
-      const flightT = (animProgress - hitStart) / (1 - hitStart);
-      const isLeft = currentPlay.side === 'LEFT_LINE';
-      const isHR = currentPlay.hitKind === 'HOME_RUN';
-      const maxReach = isHR ? 1.0 : 0.72;
-      const distT = flightT * maxReach;
-
-      const linePt = isLeft ? leftPoleBase : rightPoleBase;
-      const baseLineX = home.x + (linePt.x - home.x) * distT;
-      const baseLineY = home.y + (linePt.y - home.y) * distT;
-
-      const inwardSign = isLeft ? 1 : -1;
-      const lateralShift = currentPlay.finalT * 135 * flightT * inwardSign;
-      const arcLift = isHR ? Math.sin(flightT * Math.PI) * 78 : Math.sin(flightT * Math.PI) * 18;
-
-      const ballX = baseLineX + lateralShift;
-      const ballY = baseLineY - arcLift;
-      const ballRadius = 6.5 - distT * 1.5;
-
-      drawPitchBaseball(ballX, ballY, ballRadius, gameState === 'REVEALED');
-    }
-
-    // =========================================================================
-    // HOME PLATE VIEW (FOR BALLS & STRIKES)
-    // =========================================================================
     function drawBaseStadiumField(batterOptions = {}) {
       const {
         showHomeBatter = true,
         hasBat = true,
         swingProgress = null,
-        isChallenging = false
+        isChallenging = false,
+        showFoulLines = true
       } = batterOptions;
 
-      ctx.fillStyle = '#064e3b';
-      ctx.fillRect(0, 0, canvas.width, 220);
+      // Stadium Stands / Sky Backdrop
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, canvas.width, 138);
 
-      ctx.fillStyle = '#022c22';
-      ctx.fillRect(0, 145, canvas.width, 75);
+      // Stadium crowd silhouettes
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, 88, canvas.width, 50);
 
+      // Outfield Wall (with yellow top padding)
+      ctx.fillStyle = '#065f46';
+      ctx.fillRect(0, 138, canvas.width, 32);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(0, 136, canvas.width, 5);
+      ctx.strokeStyle = '#064e3b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(0, 138, canvas.width, 32);
+
+      // Outfield Grass
       ctx.fillStyle = '#15803d';
-      ctx.fillRect(0, 220, canvas.width, 130);
+      ctx.fillRect(0, 170, canvas.width, 125);
 
+      // Full Infield Dirt & 2B Cutout Area
       ctx.fillStyle = '#92400e';
       ctx.beginPath();
-      ctx.moveTo(0, 310);
-      ctx.lineTo(800, 310);
+      ctx.moveTo(0, 282);
+      ctx.quadraticCurveTo(400, 266, 800, 282);
       ctx.lineTo(800, 600);
       ctx.lineTo(0, 600);
+      ctx.closePath();
       ctx.fill();
 
+      // Rich dirt around 2B / middle infield
+      ctx.fillStyle = '#b45309';
+      ctx.beginPath();
+      ctx.ellipse(400, 286, 170, 28, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Foul Lines (hidden in FAIR_FOUL on HARD and CHALLENGE)
+      if (showFoulLines) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(400, 515);
+        ctx.lineTo(28, 170);
+        ctx.moveTo(400, 515);
+        ctx.lineTo(772, 170);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Pitcher's Mound
       ctx.fillStyle = '#b45309';
       ctx.beginPath();
       ctx.ellipse(400, 250, 75, 22, 0, 0, Math.PI * 2);
       ctx.fill();
 
+      // Pitcher's Rubber
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(382, 245, 36, 5);
 
+      // Pitcher Silhouette
       ctx.fillStyle = '#1e293b';
       ctx.beginPath();
       ctx.arc(400, 200, 11, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillRect(388, 212, 24, 34);
 
+      // Batter's Boxes (White Chalk)
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
       ctx.lineWidth = 4;
       ctx.strokeRect(180, 440, 110, 130);
       ctx.strokeRect(510, 440, 110, 130);
 
+      // Home Plate (5-sided polygon)
       ctx.fillStyle = '#ffffff';
       ctx.strokeStyle = '#1f2937';
       ctx.lineWidth = 3;
@@ -2500,6 +2049,126 @@
       ctx.restore();
     }
 
+    function drawSafeOutOverlay() {
+      const isContact = currentPlay.subType === 'CONTACT';
+      const startPos = isContact ? { x: 240, y: 515 } : { x: 560, y: 465 };
+      const bagPos = isContact ? { x: 660, y: 430 } : { x: 495, y: 365 };
+      const fielderStart = isContact ? { x: 705, y: 385 } : { x: 545, y: 325 };
+      const fielderEnd = isContact ? { x: 678, y: 426 } : { x: 512, y: 362 };
+      const throwOrigin = isContact ? { x: 470, y: 265 } : { x: 345, y: 465 };
+
+      ctx.save();
+      ctx.translate(bagPos.x, bagPos.y);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#1f2937';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-13, -13, 26, 26);
+      ctx.strokeRect(-13, -13, 26, 26);
+      ctx.restore();
+
+      if (gameState === 'REVEALED') {
+        ctx.beginPath();
+        ctx.arc(bagPos.x, bagPos.y, 28, 0, Math.PI * 2);
+        ctx.fillStyle = currentPlay.actualAnswer === 'SAFE' ? 'rgba(34, 197, 94, 0.42)' : 'rgba(239, 68, 68, 0.42)';
+        ctx.fill();
+      }
+
+      const rProg = Math.min(1, animProgress / currentPlay.runnerArrival);
+      const bProg = Math.min(1, animProgress / currentPlay.ballArrival);
+      const fProg = Math.min(1, animProgress / Math.max(0.5, currentPlay.ballArrival));
+
+      const runnerX = startPos.x + (bagPos.x - 12 - startPos.x) * rProg;
+      const runnerY = startPos.y + (bagPos.y + 8 - startPos.y) * rProg;
+
+      const fielderX = fielderStart.x + (fielderEnd.x - fielderStart.x) * fProg;
+      const fielderY = fielderStart.y + (fielderEnd.y - fielderStart.y) * fProg;
+
+      const ballX = throwOrigin.x + (fielderX - 10 - throwOrigin.x) * bProg;
+      const ballY = (throwOrigin.y - 65) + (fielderY - 95 - (throwOrigin.y - 65)) * bProg;
+
+      const isChallenging = (gameState === 'REVEALED' && !lastCallCorrect);
+      const runnerMoving = gameState === 'ANIMATING' && rProg < 1;
+      const fielderMoving = gameState === 'ANIMATING' && fProg < 1;
+
+      drawPlayerFigure(fielderX, fielderY, {
+        scale: 0.68,
+        facing: -1,
+        hasBat: false,
+        stridePhase: fielderMoving ? animProgress * 36 : 0,
+        isChallenging: isChallenging && currentPlay.actualAnswer === 'SAFE'
+      });
+
+      const runnerFacing = bagPos.x >= startPos.x ? 1 : -1;
+      drawPlayerFigure(runnerX, runnerY, {
+        scale: 0.68,
+        facing: runnerFacing,
+        hasBat: false,
+        stridePhase: runnerMoving ? animProgress * 44 : 0,
+        isChallenging: isChallenging && currentPlay.actualAnswer === 'OUT'
+      });
+
+      drawPitchBaseball(ballX, ballY, 8.5, gameState === 'REVEALED');
+    }
+
+    function drawFairFoulOverlay() {
+      let guideAlpha = 0.7;
+      if (difficulty === 'MEDIUM') {
+        guideAlpha = gameState === 'ANIMATING' ? Math.max(0.2, 0.7 - animProgress * 0.5) : 0.25;
+      } else if (difficulty === 'HARD' || difficulty === 'CHALLENGE') {
+        guideAlpha = gameState === 'REVEALED' ? 0.85 : 0.0;
+      }
+
+      const home = { x: 400, y: 515 };
+      const leftTarget = { x: 110, y: 210 };
+      const rightTarget = { x: 690, y: 210 };
+
+      if (guideAlpha > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = guideAlpha;
+        ctx.setLineDash([8, 8]);
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(home.x, home.y);
+        ctx.lineTo(leftTarget.x, leftTarget.y);
+        ctx.moveTo(home.x, home.y);
+        ctx.lineTo(rightTarget.x, rightTarget.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const hitStart = 0.22;
+      if (animProgress < hitStart) {
+        const pT = animProgress / hitStart;
+        const pX = 400 + (395 - 400) * pT;
+        const pY = 230 + (450 - 230) * pT;
+        const pR = 5 + 7 * pT;
+        drawPitchBaseball(pX, pY, pR, false);
+        return;
+      }
+
+      const flightT = (animProgress - hitStart) / (1 - hitStart);
+      const isLeft = currentPlay.side === 'LEFT_LINE';
+      const isHR = currentPlay.hitKind === 'HOME_RUN';
+      const maxReach = isHR ? 1.0 : 0.72;
+      const distT = flightT * maxReach;
+
+      const linePt = isLeft ? leftTarget : rightTarget;
+      const baseLineX = home.x + (linePt.x - home.x) * distT;
+      const baseLineY = home.y + (linePt.y - home.y) * distT;
+
+      const inwardSign = isLeft ? 1 : -1;
+      const lateralShift = currentPlay.finalT * 145 * flightT * inwardSign;
+      const arcLift = isHR ? Math.sin(flightT * Math.PI) * 65 : Math.sin(flightT * Math.PI) * 16;
+
+      const ballX = baseLineX + lateralShift;
+      const ballY = baseLineY - arcLift;
+      const ballRadius = 6 + (BALL_RADIUS - 6) * (1 - distT * 0.35);
+
+      drawPitchBaseball(ballX, ballY, ballRadius, gameState === 'REVEALED');
+    }
+
     function drawScene() {
       const isOverturned = (gameState === 'REVEALED' && !lastCallCorrect);
 
@@ -2515,7 +2184,8 @@
           drawPitchBaseball(currentPlay.endX, currentPlay.endY, BALL_RADIUS, true);
         }
       } else if (section === 'SAFE_OUT') {
-        drawSafeOutDiamondPlay();
+        drawBaseStadiumField({ showHomeBatter: false });
+        drawSafeOutOverlay();
       } else if (section === 'FAIR_FOUL') {
         const hitStart = 0.22;
         let swingProg = null;
@@ -2524,20 +2194,23 @@
         } else {
           swingProg = Math.max(0, (animProgress / hitStart) * 0.25);
         }
-        drawFairFoulFullField(swingProg, isOverturned);
+
+        const hideFoulLines = (difficulty === 'HARD' || difficulty === 'CHALLENGE') && gameState !== 'REVEALED';
+        drawBaseStadiumField({
+          showHomeBatter: true,
+          hasBat: true,
+          swingProgress: swingProg,
+          isChallenging: isOverturned,
+          showFoulLines: !hideFoulLines
+        });
+        drawFairFoulOverlay();
       }
     }
 
     function animatePlay() {
-      let speedStep;
-      if (section === 'PITCHING') {
-        speedStep = (currentPlay.speed / 95) * 0.032;
-      } else if (section === 'SAFE_OUT') {
-        const baseStep = currentPlay.playKind === 'SINGLE_OUT' ? 0.015 : 0.012;
-        speedStep = difficulty === 'CHALLENGE' ? baseStep * 1.25 : baseStep;
-      } else {
-        speedStep = difficulty === 'CHALLENGE' ? 0.022 : 0.017;
-      }
+      const speedStep = section === 'PITCHING'
+        ? (currentPlay.speed / 95) * 0.032
+        : (difficulty === 'CHALLENGE' ? 0.024 : 0.019);
 
       animProgress += speedStep;
 
@@ -2583,9 +2256,11 @@
       if (section === 'PITCHING') {
         promptText.textContent = "Watch the pitch...";
       } else if (section === 'SAFE_OUT') {
-        promptText.textContent = currentPlay.promptLabel;
+        promptText.textContent = currentPlay.subType === 'CONTACT'
+          ? "Runner sprints to 1st—watch the race & throw!"
+          : "Runner takes off for 2nd—watch the steal & tag!";
       } else {
-        promptText.textContent = "Batter swings—watch the ball toward the foul line & pole!";
+        promptText.textContent = "Batter swings—watch if the hit stays fair or goes foul!";
       }
 
       animatePlay();
@@ -2637,7 +2312,7 @@
       if (section === 'PITCHING') {
         playInfoEl.textContent = `${currentPlay.name} • ${currentPlay.speed} MPH`;
       } else if (section === 'SAFE_OUT') {
-        playInfoEl.textContent = currentPlay.detailLabel;
+        playInfoEl.textContent = `${currentPlay.subType === 'CONTACT' ? 'Contact Play' : 'Steal Play'} • ${currentPlay.detailLabel}`;
       } else {
         playInfoEl.textContent = `${currentPlay.hitKind === 'HOME_RUN' ? 'Home Run' : 'Base Hit'} • ${currentPlay.detailLabel}`;
       }
