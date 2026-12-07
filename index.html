@@ -1198,7 +1198,7 @@
       <div class="header-actions">
         <div id="headerAuthChip" class="auth-chip" style="display:none;">
           <img id="headerAuthAvatar" src="" alt="" style="display:none;" />
-          <span id="headerAuthText">Google Account</span>
+          <span id="headerAuthText"></span>
         </div>
         <button id="headerBackBtn" class="menu-nav-btn" style="display:none;" onclick="goBack()">MAIN MENU</button>
       </div>
@@ -1263,7 +1263,7 @@
       <div class="stats-view">
         <div id="statsLoginGate" class="google-gate-box">
           <h2>GOOGLE SIGN-IN REQUIRED</h2>
-          <p>Log in with Google to continue and view your Umpire Stats—daily play time, free play pitches, daily pitches, accuracy, and streaks.</p>
+          <p>Log in with your Google account to continue and view your Umpire Stats—daily play time, free play pitches, daily pitches, accuracy, and streaks.</p>
           <div class="gsi-btn-wrap">
             <div id="g_id_signin"></div>
           </div>
@@ -1273,7 +1273,7 @@
           <div class="stats-top-bar">
             <div id="statsUserLabel" class="stats-user-label">
               <img id="statsUserAvatar" src="" alt="" style="display:none;" />
-              <span id="statsUserText">Signed in with Google</span>
+              <span id="statsUserText"></span>
             </div>
             <button class="signout-btn" onclick="signOutGoogle()">Sign Out</button>
           </div>
@@ -1513,7 +1513,7 @@
     let countdownIntervalId = null;
     let countdownDeadline = 0;
 
-    const AUTH_STORAGE_KEY = 'ptp_google_user_v2';
+    const AUTH_STORAGE_KEY = 'ptp_google_user_v3';
     const STATS_STORAGE_KEY = 'ptp_umpire_stats_v1';
 
     let googleUser = loadGoogleUser();
@@ -1521,14 +1521,28 @@
     let activePlayTickStart = null;
     let gsiInitialized = false;
 
+    function decodeJwtPayload(token) {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+      const jsonStr = decodeURIComponent(
+        atob(padded)
+          .split('')
+          .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      );
+      return JSON.parse(jsonStr);
+    }
+
     function handleCredentialResponse(response) {
       if (!response || !response.credential) return;
       try {
-        const user = JSON.parse(atob(response.credential.split('.')[1]));
+        const user = decodeJwtPayload(response.credential);
+        if (!user.email) return;
         saveGoogleUser({
           sub: user.sub || '',
-          name: user.name || 'Google Player',
-          email: user.email || '',
+          name: user.name || user.email,
+          email: user.email,
           picture: user.picture || ''
         });
       } catch (err) {
@@ -1561,19 +1575,26 @@
     function loadGoogleUser() {
       try {
         const raw = localStorage.getItem(AUTH_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : null;
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.email || parsed.email.toLowerCase() === 'umpire@gmail.com') {
+          localStorage.removeItem(AUTH_STORAGE_KEY);
+          return null;
+        }
+        return parsed;
       } catch {
         return null;
       }
     }
 
     function saveGoogleUser(user) {
-      if (user) {
+      if (user && user.email) {
         localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+        googleUser = user;
       } else {
         localStorage.removeItem(AUTH_STORAGE_KEY);
+        googleUser = null;
       }
-      googleUser = user;
       syncAuthUI();
     }
 
@@ -1667,9 +1688,9 @@
       const userAvatarEl = document.getElementById('statsUserAvatar');
       const userTextEl = document.getElementById('statsUserText');
 
-      if (googleUser) {
+      if (googleUser && googleUser.email) {
         headerAuthChip.style.display = 'inline-flex';
-        headerAuthText.textContent = googleUser.name || googleUser.email || 'Google Account';
+        headerAuthText.textContent = googleUser.email;
         if (googleUser.picture) {
           headerAuthAvatar.src = googleUser.picture;
           headerAuthAvatar.style.display = 'block';
@@ -1678,7 +1699,7 @@
         }
 
         if (userTextEl) {
-          userTextEl.textContent = `Signed in with Google • ${googleUser.name || 'Google Player'}${googleUser.email ? ` (${googleUser.email})` : ''}`;
+          userTextEl.textContent = `${googleUser.name} • ${googleUser.email}`;
         }
         if (userAvatarEl) {
           if (googleUser.picture) {
@@ -1691,7 +1712,9 @@
         if (lockBadge) lockBadge.textContent = '✓ UNLOCKED';
       } else {
         headerAuthChip.style.display = 'none';
+        headerAuthText.textContent = '';
         headerAuthAvatar.style.display = 'none';
+        if (userTextEl) userTextEl.textContent = '';
         if (userAvatarEl) userAvatarEl.style.display = 'none';
         if (lockBadge) lockBadge.textContent = '🔒 GOOGLE LOGIN';
         initGoogleIdentityButton();
@@ -1704,6 +1727,7 @@
         google.accounts.id.disableAutoSelect();
       }
       saveGoogleUser(null);
+      initGoogleIdentityButton();
     }
 
     function openStatsView() {
@@ -1717,7 +1741,7 @@
       const dash = document.getElementById('statsDashboard');
       if (!gate || !dash) return;
 
-      if (!googleUser) {
+      if (!googleUser || !googleUser.email) {
         gate.style.display = 'block';
         dash.style.display = 'none';
         return;
