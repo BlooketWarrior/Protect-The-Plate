@@ -6,7 +6,7 @@
   <title>Protect The Plate - Umpire Challenge</title>
   <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Inter:wght@600;800;900&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="https://i.postimg.cc/3RWR32C6/IMG-7135.png">
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script id="gsiScript" src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     * {
       box-sizing: border-box;
@@ -229,11 +229,15 @@
     .google-gate-box h2 { font-family: 'Titan One', cursive; font-size: 1.5rem; color: #fde047; margin-bottom: 8px; }
     .google-gate-box p { font-size: 0.9rem; color: #cbd5e1; line-height: 1.45; margin-bottom: 18px; }
     .gsi-btn-wrap { display: flex; justify-content: center; align-items: center; min-height: 46px; }
+    .gsi-status-msg { margin-top: 12px; font-size: 0.78rem; font-weight: 700; color: #94a3b8; line-height: 1.4; }
+    .gsi-status-msg.error { color: #fca5a5; }
 
     .stats-top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; }
     .stats-user-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.9rem; color: #fde047; }
     .stats-user-label img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+    .stats-actions-row { display: flex; align-items: center; gap: 8px; }
     .signout-btn { background: #334155; color: #f8fafc; border: none; border-radius: 8px; padding: 7px 12px; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
+    .signout-btn:hover { background: #475569; }
 
     .stats-section-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     @media (max-width: 540px) { .stats-section-tabs { grid-template-columns: 1fr; } }
@@ -449,12 +453,16 @@
           <h2>GOOGLE SIGN-IN REQUIRED</h2>
           <p>Log in with your Google account to continue and view your Umpire Stats—Free Play &amp; Daily strike zone plots, Safe/Out &amp; Fair/Foul consistency graphs, accuracy, and streaks.</p>
           <div class="gsi-btn-wrap"><div id="g_id_signin"></div></div>
+          <div id="gsiStatusMsg" class="gsi-status-msg"></div>
         </div>
 
         <div id="statsDashboard" style="display:none;">
           <div class="stats-top-bar">
             <div id="statsUserLabel" class="stats-user-label"><img id="statsUserAvatar" src="" alt="" style="display:none;" /><span id="statsUserText"></span></div>
-            <button class="signout-btn" onclick="signOutGoogle()">Sign Out</button>
+            <div class="stats-actions-row">
+              <button class="signout-btn" onclick="pullAndMergeCloudStats(true)">Sync Cloud</button>
+              <button class="signout-btn" onclick="signOutGoogle()">Sign Out</button>
+            </div>
           </div>
 
           <div class="stats-section-tabs">
@@ -737,141 +745,82 @@
     const GOOGLE_CLIENT_ID = "281461594707-shb4iadtbtev48ue1bo2ltbv7bpk9um4.apps.googleusercontent.com";
     const FIREBASE_DB_URL = "https://protect-the-plate-ca932-default-rtdb.firebaseio.com";
 
-    function getSanitizedEmailKey(email) {
-      return String(email || '').trim().toLowerCase().replace(/[.#$\[\]]/g, '_');
-    }
-
     function getUserCloudKey(user) {
       const rawId = (user && (user.sub || user.email)) ? String(user.sub || user.email).toLowerCase() : "";
       return rawId.replace(/[.#$\[\]]/g, "_");
     }
 
-    function mergeStatsObjects(localStats, cloudStats) {
-      if (!cloudStats || typeof cloudStats !== 'object') return localStats;
-      const merged = {
-        ...localStats,
-        freePitches: Math.max(localStats.freePitches || 0, cloudStats.freePitches || 0),
-        dailyPitches: Math.max(localStats.dailyPitches || 0, cloudStats.dailyPitches || 0),
-        totalCalls: Math.max(localStats.totalCalls || 0, cloudStats.totalCalls || 0),
-        correctCalls: Math.max(localStats.correctCalls || 0, cloudStats.correctCalls || 0),
-        wrongCalls: Math.max(localStats.wrongCalls || 0, cloudStats.wrongCalls || 0),
-        bestStreak: Math.max(localStats.bestStreak || 0, cloudStats.bestStreak || 0),
-        currentStreak: (cloudStats.updatedAt || 0) > (localStats.updatedAt || 0) ? (cloudStats.currentStreak || 0) : (localStats.currentStreak || 0),
-        totalSecondsPlayed: Math.max(localStats.totalSecondsPlayed || 0, cloudStats.totalSecondsPlayed || 0),
-        dailySeconds: { ...(cloudStats.dailySeconds || {}), ...(localStats.dailySeconds || {}) },
-        bySection: {
-          PITCHING: {
-            calls: Math.max(localStats.bySection?.PITCHING?.calls || 0, cloudStats.bySection?.PITCHING?.calls || 0),
-            correct: Math.max(localStats.bySection?.PITCHING?.correct || 0, cloudStats.bySection?.PITCHING?.correct || 0)
-          },
-          SAFE_OUT: {
-            calls: Math.max(localStats.bySection?.SAFE_OUT?.calls || 0, cloudStats.bySection?.SAFE_OUT?.calls || 0),
-            correct: Math.max(localStats.bySection?.SAFE_OUT?.correct || 0, cloudStats.bySection?.SAFE_OUT?.correct || 0)
-          },
-          FAIR_FOUL: {
-            calls: Math.max(localStats.bySection?.FAIR_FOUL?.calls || 0, cloudStats.bySection?.FAIR_FOUL?.calls || 0),
-            correct: Math.max(localStats.bySection?.FAIR_FOUL?.correct || 0, cloudStats.bySection?.FAIR_FOUL?.correct || 0)
-          }
-        }
+    function mergeStatsObjects(localObj, cloudObj) {
+      if (!cloudObj || typeof cloudObj !== "object") return localObj;
+      const mergedDailySeconds = { ...(cloudObj.dailySeconds || {}) };
+      for (const [dayKey, secVal] of Object.entries(localObj.dailySeconds || {})) mergedDailySeconds[dayKey] = Math.max(mergedDailySeconds[dayKey] || 0, Number(secVal) || 0);
+      const mergedBySection = {};
+      ["PITCHING", "SAFE_OUT", "FAIR_FOUL"].forEach(sec => {
+        const lSec = (localObj.bySection && localObj.bySection[sec]) || { calls: 0, correct: 0 };
+        const cSec = (cloudObj.bySection && cloudObj.bySection[sec]) || { calls: 0, correct: 0 };
+        mergedBySection[sec] = { calls: Math.max(Number(lSec.calls) || 0, Number(cSec.calls) || 0), correct: Math.max(Number(lSec.correct) || 0, Number(cSec.correct) || 0) };
+      });
+      const seen = new Set();
+      const mergedHistory = [...(localObj.pitchHistory || []), ...(cloudObj.pitchHistory || [])].filter(item => item && item.id && !seen.has(item.id) && seen.add(item.id)).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 300);
+
+      const mergedDailyZonesByYear = { ...(cloudObj.dailyZonesByYear || {}) };
+      for (const [yr, arr] of Object.entries(localObj.dailyZonesByYear || {})) {
+        const cArr = Array.isArray(mergedDailyZonesByYear[yr]) ? mergedDailyZonesByYear[yr] : [];
+        const lArr = Array.isArray(arr) ? arr : [];
+        const s = new Set();
+        mergedDailyZonesByYear[yr] = [...lArr, ...cArr].filter(p => p && p.id && !s.has(p.id) && s.add(p.id)).slice(-300);
+      }
+
+      const seenFree = new Set();
+      const mergedFreeZones = [...(localObj.freeZonePitches || []), ...(cloudObj.freeZonePitches || [])].filter(p => p && p.id && !seenFree.has(p.id) && seenFree.add(p.id)).slice(-300);
+
+      return {
+        freePitches: Math.max(Number(localObj.freePitches) || 0, Number(cloudObj.freePitches) || 0),
+        dailyPitches: Math.max(Number(localObj.dailyPitches) || 0, Number(cloudObj.dailyPitches) || 0),
+        totalCalls: Math.max(Number(localObj.totalCalls) || 0, Number(cloudObj.totalCalls) || 0),
+        correctCalls: Math.max(Number(localObj.correctCalls) || 0, Number(cloudObj.correctCalls) || 0),
+        wrongCalls: Math.max(Number(localObj.wrongCalls) || 0, Number(cloudObj.wrongCalls) || 0),
+        bestStreak: Math.max(Number(localObj.bestStreak) || 0, Number(cloudObj.bestStreak) || 0),
+        currentStreak: Number(cloudObj.currentStreak) || Number(localObj.currentStreak) || 0,
+        totalSecondsPlayed: Math.max(Number(localObj.totalSecondsPlayed) || 0, Number(cloudObj.totalSecondsPlayed) || 0),
+        dailySeconds: mergedDailySeconds,
+        bySection: mergedBySection,
+        pitchHistory: mergedHistory,
+        freeZonePitches: mergedFreeZones,
+        dailyZonesByYear: mergedDailyZonesByYear
       };
-
-      Object.keys(cloudStats.dailySeconds || {}).forEach(day => {
-        merged.dailySeconds[day] = Math.max(localStats.dailySeconds?.[day] || 0, cloudStats.dailySeconds[day] || 0);
-      });
-
-      const byId = new Map();
-      [...(cloudStats.pitchHistory || []), ...(localStats.pitchHistory || [])].forEach(item => {
-        if (item && item.id) byId.set(item.id, item);
-      });
-      merged.pitchHistory = Array.from(byId.values()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 300);
-
-      const freeZoneById = new Map();
-      [...(cloudStats.freeZonePitches || []), ...(localStats.freeZonePitches || [])].forEach(item => {
-        if (item && item.id) freeZoneById.set(item.id, item);
-      });
-      merged.freeZonePitches = Array.from(freeZoneById.values()).slice(-300);
-
-      const years = new Set([
-        ...Object.keys(cloudStats.dailyZonesByYear || {}),
-        ...Object.keys(localStats.dailyZonesByYear || {})
-      ]);
-      merged.dailyZonesByYear = {};
-      years.forEach(yr => {
-        const zMap = new Map();
-        [...((cloudStats.dailyZonesByYear || {})[yr] || []), ...((localStats.dailyZonesByYear || {})[yr] || [])].forEach(item => {
-          if (item && item.id) zMap.set(item.id, item);
-        });
-        merged.dailyZonesByYear[yr] = Array.from(zMap.values()).slice(-300);
-      });
-
-      return merged;
     }
 
     async function pushStatsToCloud() {
       if (!FIREBASE_DB_URL || !googleUser || !googleUser.email) return;
-      const base = FIREBASE_DB_URL.replace(/\/+$/, "");
-      const payload = JSON.stringify({ ...statsData, updatedAt: Date.now(), email: googleUser.email });
-      const key = getUserCloudKey(googleUser);
-      const emailKey = getSanitizedEmailKey(googleUser.email);
-      const writes = [];
-      if (key) writes.push(fetch(`${base}/ptp_users/${encodeURIComponent(key)}/stats.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: payload }).catch(err => console.warn('Cloud push (sub) failed:', err)));
-      if (emailKey) writes.push(fetch(`${base}/ptp_users_by_email/${encodeURIComponent(emailKey)}/stats.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: payload }).catch(err => console.warn('Cloud push (email) failed:', err)));
-      await Promise.all(writes);
+      const key = getUserCloudKey(googleUser); if (!key) return;
+      try {
+        await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, "")}/ptp_users/${encodeURIComponent(key)}/stats.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...statsData, updatedAt: Date.now(), email: googleUser.email })
+        });
+      } catch {}
     }
 
-    async function pullAndMergeCloudStats() {
+    async function pullAndMergeCloudStats(showFeedback = false) {
       if (!FIREBASE_DB_URL || !googleUser || !googleUser.email) return;
-      const base = FIREBASE_DB_URL.replace(/\/+$/, "");
-      const key = getUserCloudKey(googleUser);
-      const emailKey = getSanitizedEmailKey(googleUser.email);
+      const key = getUserCloudKey(googleUser); if (!key) return;
       try {
-        let cloudStats = null;
-        if (emailKey) {
-          const r1 = await fetch(`${base}/ptp_users_by_email/${encodeURIComponent(emailKey)}/stats.json`);
-          if (r1.ok) cloudStats = await r1.json();
-        }
-        if (!cloudStats && key) {
-          const r2 = await fetch(`${base}/ptp_users/${encodeURIComponent(key)}/stats.json`);
-          if (r2.ok) cloudStats = await r2.json();
-        }
+        const res = await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, "")}/ptp_users/${encodeURIComponent(key)}/stats.json`);
+        if (!res.ok) return;
+        const cloudStats = await res.json();
         if (cloudStats) {
           statsData = mergeStatsObjects(statsData, cloudStats);
           localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(statsData));
           renderStatsView();
           renderMiniConsistencyVisual();
+          updateHudTags();
         }
         await pushStatsToCloud();
-      } catch (err) {
-        console.warn('Cloud pull/merge failed:', err);
-      }
-    }
-
-    function collectLocalDailySummary() {
-      const entries = {};
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (!k || !k.startsWith('ptp_daily_v10_')) continue;
-        try {
-          const d = JSON.parse(localStorage.getItem(k));
-          if (!d || !d.dateStr) continue;
-          const arr = Array.isArray(d.results) ? d.results : [];
-          entries[`${d.dateStr}_${d.section}_${d.mode}`] = {
-            dateStr: d.dateStr, section: d.section, mode: d.mode,
-            answered: arr.length, total: TOTAL_PLAYS, correct: arr.filter(Boolean).length,
-            completed: Boolean(d.completed || arr.length >= TOTAL_PLAYS), updatedAt: d.updatedAt || Date.now()
-          };
-        } catch {}
-      }
-      return entries;
-    }
-
-    async function pushDailySyncToCloud() {
-      if (!FIREBASE_DB_URL) return;
-      const payload = { firstDailyDate: FIRST_DAILY_DATE_STR, todayDate: getRealTodayDateStr(), updatedAt: Date.now(), entries: collectLocalDailySummary() };
-      try {
-        await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, '')}/ptp_daily_sync.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      } catch (err) {
-        console.warn('Daily sync failed:', err);
+        if (showFeedback) setGsiStatus('Cloud stats synced.', false);
+      } catch {
+        if (showFeedback) setGsiStatus('Could not sync cloud stats right now.', true);
       }
     }
 
@@ -917,131 +866,137 @@
 
     const AUTH_STORAGE_KEY = 'ptp_google_user_v3', STATS_STORAGE_KEY = 'ptp_umpire_stats_v1';
     let googleUser = loadGoogleUser(), statsData = loadStatsData(), activePlayTickStart = null;
-    let gsiInitialized = false, gsiRenderedForCurrentGate = false, gsiRetryTimerId = null;
+    let gsiInitialized = false, gsiRetryTimer = null, gsiRetryCount = 0;
 
     function getCurrentSeasonYear() { return String(new Date().getFullYear()); }
     function isYearEndPhotoWindow() { const now = new Date(); return now.getMonth() === 11 && now.getDate() >= 26; }
     function getDailyZonePitchesForYear(yr) { const byYr = statsData.dailyZonesByYear || {}; return Array.isArray(byYr[yr]) ? byYr[yr] : []; }
 
-    function setAuthStatusMessage(msg, isError = false) {
-      let el = document.getElementById('gsiStatusMsg');
-      if (!el) {
-        const gate = document.getElementById('statsLoginGate');
-        if (!gate) return;
-        el = document.createElement('div');
-        el.id = 'gsiStatusMsg';
-        el.style.cssText = 'margin-top:12px;font-size:0.8rem;font-weight:700;line-height:1.35;';
-        gate.appendChild(el);
-      }
+    function setGsiStatus(msg, isError = false) {
+      const el = document.getElementById('gsiStatusMsg');
+      if (!el) return;
       el.textContent = msg || '';
-      el.style.color = isError ? '#fca5a5' : '#94a3b8';
+      el.classList.toggle('error', Boolean(isError));
     }
 
     function decodeJwtPayload(token) {
-      if (typeof token !== 'string') throw new Error('Missing JWT credential');
+      if (!token || typeof token !== 'string') throw new Error('Missing ID token');
       const parts = token.split('.');
-      if (parts.length !== 3) throw new Error('Malformed JWT credential');
-      const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-      const padded = b64.padEnd(b64.length + ((4 - (b64.length % 4)) % 4), '=');
-      return JSON.parse(decodeURIComponent(atob(padded).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+      if (parts.length < 2) throw new Error('Malformed ID token');
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+      const binary = atob(padded);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const jsonStr = new TextDecoder().decode(bytes);
+      return JSON.parse(jsonStr);
     }
 
     function handleCredentialResponse(response) {
       if (!response || !response.credential) {
-        setAuthStatusMessage('Google did not return a sign-in credential. Please try again.', true);
+        setGsiStatus('Google Sign-In did not return a credential.', true);
         return;
       }
       try {
         const payload = decodeJwtPayload(response.credential);
-        if (!payload.email) throw new Error('Missing email in token');
+        if (!payload || !payload.email) {
+          setGsiStatus('Google account email was missing from token.', true);
+          return;
+        }
+        setGsiStatus('');
         saveGoogleUser({
           sub: payload.sub || '',
           name: payload.name || payload.email,
           email: payload.email,
           picture: payload.picture || ''
         });
-        setAuthStatusMessage('');
       } catch (err) {
-        console.error('GIS credential decode failed:', err);
-        setAuthStatusMessage('Sign-in succeeded at Google, but reading your profile failed.', true);
+        setGsiStatus('Could not verify Google account credentials. Please try again.', true);
       }
     }
 
-    function initGoogleIdentityButton(forceRender = false) {
-      const container = document.getElementById('g_id_signin');
-      if (!container) return;
+    function initGoogleIdentityButton(forcePrompt = false) {
+      const el = document.getElementById('g_id_signin');
+      if (!el) return;
 
-      if (googleUser?.email) {
-        setAuthStatusMessage('');
+      if (window.location.protocol === 'file:') {
+        setGsiStatus('Google Sign-In requires http:// or https:// (not file://). Serve this file on a local/hosted origin authorized in Google Cloud Console.', true);
         return;
       }
 
-      if (location.protocol === 'file:') {
-        setAuthStatusMessage('Google Sign-In cannot run from file://. Serve over http://localhost or HTTPS.', true);
-        return;
-      }
-
-      const gisId = window.google?.accounts?.id;
-      if (!gisId) {
-        setAuthStatusMessage('Loading Google Sign-In... if this persists, check blockers or Authorized JavaScript origins.');
-        if (!gsiRetryTimerId) {
-          let attempts = 0;
-          gsiRetryTimerId = setInterval(() => {
-            attempts += 1;
-            if (window.google?.accounts?.id) {
-              clearInterval(gsiRetryTimerId);
-              gsiRetryTimerId = null;
-              initGoogleIdentityButton(true);
-            } else if (attempts >= 20) {
-              clearInterval(gsiRetryTimerId);
-              gsiRetryTimerId = null;
-              setAuthStatusMessage('Google Sign-In script did not load. Verify network/ad-blocker and origin settings.', true);
-            }
-          }, 250);
+      const gsiReady = Boolean(window.google && window.google.accounts && window.google.accounts.id);
+      if (!gsiReady) {
+        if (gsiRetryCount < 25) {
+          gsiRetryCount += 1;
+          setGsiStatus('Loading Google Sign-In...', false);
+          clearTimeout(gsiRetryTimer);
+          gsiRetryTimer = setTimeout(() => initGoogleIdentityButton(forcePrompt), 250);
+        } else {
+          setGsiStatus('Google Sign-In script failed to load. Check ad blockers or authorized JavaScript origins.', true);
         }
         return;
       }
 
-      if (!gsiInitialized) {
-        gisId.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: handleCredentialResponse,
-          use_fedcm_for_button: true,
-          auto_select: false
-        });
-        gsiInitialized = true;
-      }
+      try {
+        if (!gsiInitialized) {
+          window.google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: handleCredentialResponse,
+            auto_select: false,
+            cancel_on_tap_outside: false,
+            use_fedcm_for_prompt: true
+          });
+          gsiInitialized = true;
+        }
 
-      const statsVisible = document.getElementById('viewStats')?.classList.contains('active');
-      if (statsVisible && (forceRender || !gsiRenderedForCurrentGate || container.childElementCount === 0)) {
-        container.innerHTML = '';
-        gisId.renderButton(container, {
+        el.innerHTML = '';
+        window.google.accounts.id.renderButton(el, {
           theme: 'outline',
           size: 'large',
           text: 'signin_with',
-          shape: 'pill'
+          shape: 'pill',
+          width: 280
         });
-        gsiRenderedForCurrentGate = true;
-        setAuthStatusMessage('');
+        setGsiStatus('');
+
+        if (!googleUser && forcePrompt) {
+          window.google.accounts.id.prompt((notification) => {
+            if (notification && notification.isNotDisplayed && notification.isNotDisplayed()) {
+              const reason = notification.getNotDisplayedReason ? notification.getNotDisplayedReason() : 'suppressed';
+              if (reason === 'opt_out_or_no_session') return;
+            }
+          });
+        }
+      } catch (err) {
+        setGsiStatus('Unable to initialize Google Sign-In for this origin.', true);
       }
     }
 
     function loadGoogleUser() {
-      try { const p = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY)); if (!p?.email || p.email.toLowerCase() === 'umpire@gmail.com') { localStorage.removeItem(AUTH_STORAGE_KEY); return null; } return p; } catch { return null; }
+      try {
+        const p = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY));
+        if (!p || !p.email || p.email.toLowerCase() === 'umpire@gmail.com') {
+          localStorage.removeItem(AUTH_STORAGE_KEY);
+          return null;
+        }
+        return p;
+      } catch {
+        return null;
+      }
     }
 
     function saveGoogleUser(u) {
-      if (u?.email) {
+      if (u && u.email) {
         localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(u));
         googleUser = u;
-        gsiRenderedForCurrentGate = false;
+        syncAuthUI();
+        pullAndMergeCloudStats(false);
       } else {
         localStorage.removeItem(AUTH_STORAGE_KEY);
         googleUser = null;
-        gsiRenderedForCurrentGate = false;
+        selectedPitchForPlot = null;
+        syncAuthUI();
       }
-      syncAuthUI();
-      if (googleUser?.email) pullAndMergeCloudStats();
     }
 
     function loadStatsData() {
@@ -1084,43 +1039,60 @@
     function formatDuration(s) { const n = Math.max(0, Math.floor(s)), h = Math.floor(n / 3600), m = Math.floor((n % 3600) / 60), sec = n % 60; return h > 0 ? `${h}h ${m}m ${sec}s` : `${m}m ${sec}s`; }
 
     function syncAuthUI() {
-      const lockBadge = document.getElementById('menuStatsLockBadge'), userAvatarEl = document.getElementById('statsUserAvatar'), userTextEl = document.getElementById('statsUserText');
-      if (googleUser?.email) {
-        headerAuthChip.style.display = 'inline-flex'; headerAuthText.textContent = googleUser.email;
-        if (googleUser.picture) { headerAuthAvatar.src = googleUser.picture; headerAuthAvatar.style.display = 'block'; }
-        if (userTextEl) userTextEl.textContent = `${googleUser.name} • ${googleUser.email}`;
-        if (userAvatarEl && googleUser.picture) { userAvatarEl.src = googleUser.picture; userAvatarEl.style.display = 'block'; }
+      const lockBadge = document.getElementById('menuStatsLockBadge');
+      const userAvatarEl = document.getElementById('statsUserAvatar');
+      const userTextEl = document.getElementById('statsUserText');
+
+      if (googleUser && googleUser.email) {
+        headerAuthChip.style.display = 'inline-flex';
+        headerAuthText.textContent = googleUser.email;
+        if (googleUser.picture) {
+          headerAuthAvatar.src = googleUser.picture;
+          headerAuthAvatar.style.display = 'block';
+        } else {
+          headerAuthAvatar.removeAttribute('src');
+          headerAuthAvatar.style.display = 'none';
+        }
+        if (userTextEl) userTextEl.textContent = `${googleUser.name || googleUser.email} • ${googleUser.email}`;
+        if (userAvatarEl) {
+          if (googleUser.picture) {
+            userAvatarEl.src = googleUser.picture;
+            userAvatarEl.style.display = 'block';
+          } else {
+            userAvatarEl.removeAttribute('src');
+            userAvatarEl.style.display = 'none';
+          }
+        }
         if (lockBadge) lockBadge.textContent = '✓ UNLOCKED';
       } else {
         headerAuthChip.style.display = 'none';
+        headerAuthText.textContent = '';
+        headerAuthAvatar.removeAttribute('src');
         headerAuthAvatar.style.display = 'none';
-        if (userAvatarEl) userAvatarEl.style.display = 'none';
+        if (userTextEl) userTextEl.textContent = '';
+        if (userAvatarEl) {
+          userAvatarEl.removeAttribute('src');
+          userAvatarEl.style.display = 'none';
+        }
         if (lockBadge) lockBadge.textContent = '🔒 GOOGLE LOGIN';
+        initGoogleIdentityButton(false);
       }
       renderStatsView();
-      if (currentView === 'STATS' && !googleUser?.email) initGoogleIdentityButton(true);
     }
 
     function signOutGoogle() {
-      const emailToRevoke = googleUser?.email;
-      gsiRenderedForCurrentGate = false;
-      if (window.google?.accounts?.id) {
-        try {
-          window.google.accounts.id.disableAutoSelect();
-          if (emailToRevoke) window.google.accounts.id.revoke(emailToRevoke, () => {});
-        } catch (err) {
-          console.warn('GIS sign-out warning:', err);
-        }
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        try { window.google.accounts.id.disableAutoSelect(); } catch {}
       }
       saveGoogleUser(null);
-      initGoogleIdentityButton(true);
+      initGoogleIdentityButton(false);
     }
 
     function openStatsView() {
-      showView('STATS');
       syncAuthUI();
-      initGoogleIdentityButton(true);
-      pullAndMergeCloudStats();
+      showView('STATS');
+      initGoogleIdentityButton(!googleUser);
+      if (googleUser) pullAndMergeCloudStats(false);
     }
 
     /* STRIKE ZONE (PITCHING ONLY) */
@@ -1326,7 +1298,7 @@
     function renderStatsView() {
       const gate = document.getElementById('statsLoginGate'), dash = document.getElementById('statsDashboard');
       if (!gate || !dash) return;
-      if (!googleUser?.email) { gate.style.display = 'block'; dash.style.display = 'none'; return; }
+      if (!googleUser || !googleUser.email) { gate.style.display = 'block'; dash.style.display = 'none'; return; }
       gate.style.display = 'none'; dash.style.display = 'block';
       const todayKey = getRealTodayDateStr(), todaySec = statsData.dailySeconds[todayKey] || 0, acc = statsData.totalCalls > 0 ? Math.round((statsData.correctCalls / statsData.totalCalls) * 100) : 0;
       document.getElementById('statFreePitches').textContent = statsData.freePitches; document.getElementById('statDailyPitches').textContent = statsData.dailyPitches;
@@ -1390,15 +1362,7 @@
     function runLoadingScreen() {
       const screen = document.getElementById('loadingScreen'), fill = document.getElementById('loadingBarFill'), subtext = document.getElementById('loadingSubtext'), img = document.getElementById('loadingScreenImg');
       let imgLoaded = img.complete, progress = 35; fill.style.width = progress + '%';
-      const finish = () => {
-        fill.style.width = '100%';
-        subtext.textContent = 'READY TO PLAY!';
-        setTimeout(() => {
-          screen.classList.add('hidden');
-          initGoogleIdentityButton();
-          if (googleUser?.email) pullAndMergeCloudStats();
-        }, 220);
-      };
+      const finish = () => { fill.style.width = '100%'; subtext.textContent = 'READY TO PLAY!'; setTimeout(() => { screen.classList.add('hidden'); initGoogleIdentityButton(false); if (googleUser) pullAndMergeCloudStats(false); }, 220); };
       const step = setInterval(() => { progress = Math.min(92, progress + 18); fill.style.width = progress + '%'; if (imgLoaded && progress >= 90) { clearInterval(step); finish(); } }, 140);
       img.addEventListener('load', () => { imgLoaded = true; if (progress >= 70) { clearInterval(step); finish(); } });
       img.addEventListener('error', () => { imgLoaded = true; clearInterval(step); finish(); });
@@ -1411,7 +1375,7 @@
     function isDateUnlocked(s) { return s >= FIRST_DAILY_DATE_STR && s <= getRealTodayDateStr(); }
     function getDailyStorageKey(s, sec, m) { return `ptp_daily_v10_${s}_${sec}_${m}`; }
     function getDailyRecord(s, sec, m) { try { return JSON.parse(localStorage.getItem(getDailyStorageKey(s, sec, m))); } catch { return null; } }
-    function saveDailyProgress(s, sec, m, res) { localStorage.setItem(getDailyStorageKey(s, sec, m), JSON.stringify({ dateStr: s, section: sec, mode: m, results: res, completed: res.length >= TOTAL_PLAYS, updatedAt: Date.now() })); pushDailySyncToCloud(); }
+    function saveDailyProgress(s, sec, m, res) { localStorage.setItem(getDailyStorageKey(s, sec, m), JSON.stringify({ dateStr: s, section: sec, mode: m, results: res, completed: res.length >= TOTAL_PLAYS, updatedAt: Date.now() })); }
 
     function findMostRecentInProgressDaily() {
       let latest = null;
@@ -1454,7 +1418,7 @@
     function showView(v) {
       stopAllTimers(); currentView = v; document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
       if (v === 'MENU') { document.getElementById('viewMenu').classList.add('active'); headerBackBtn.style.display = 'none'; refreshMenuResumeBanner(); syncAuthUI(); }
-      else if (v === 'STATS') { document.getElementById('viewStats').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; renderStatsView(); initGoogleIdentityButton(true); pullAndMergeCloudStats(); }
+      else if (v === 'STATS') { document.getElementById('viewStats').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; renderStatsView(); initGoogleIdentityButton(!googleUser); if (googleUser) pullAndMergeCloudStats(false); }
       else if (v === 'CALENDAR') { document.getElementById('viewCalendar').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; }
       else { document.getElementById('viewGame').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = gameType === 'DAILY' ? 'CALENDAR' : 'MAIN MENU'; updateHudTags(); renderMiniConsistencyVisual(); }
     }
@@ -1675,7 +1639,6 @@
 
       const entry = { id: `${Date.now()}_${currentPlayIndex}_${Math.random().toString(36).slice(2, 7)}`, playNum: currentPlayIndex + 1, section, gameType, userCall: timedOut ? 'TIMEOUT' : playerAnswer, actualAnswer, correct: lastCallCorrect, speed: currentPlay.speed || null, endX: currentPlay.endX, endY: currentPlay.endY, label: currentPlay.name || currentPlay.detailLabel || actualAnswer, timestamp: Date.now() };
       sessionPitches.push(entry); selectedPitchForPlot = entry; replayZoneBtn.disabled = false;
-      window.dispatchEvent(new CustomEvent('ptp:call-recorded', { detail: { entry, state: window.PTPGameBridge ? window.PTPGameBridge.getState() : null } }));
       recordPitchAttempt(gameType, section, lastCallCorrect, entry);
       if (gameType === 'DAILY') saveDailyProgress(selectedDailyDateStr, section, difficulty, results);
 
@@ -1706,49 +1669,18 @@
 
     function handleEndPrimary() { if (gameType === 'DAILY') openDailyCalendar(section); else initGameplay(); }
 
+    const gsiScriptEl = document.getElementById('gsiScript');
+    if (gsiScriptEl) {
+      gsiScriptEl.addEventListener('load', () => { gsiRetryCount = 0; initGoogleIdentityButton(false); });
+      gsiScriptEl.addEventListener('error', () => setGsiStatus('Google Sign-In script could not be reached.', true));
+    }
+
     window.onload = function() {
       initExternalAudioIfConfigured();
-      initGoogleIdentityButton();
-      if (googleUser?.email) pullAndMergeCloudStats();
-      pushDailySyncToCloud();
+      initGoogleIdentityButton(false);
+      if (googleUser) pullAndMergeCloudStats(false);
     };
     updateSfxButton(); syncAuthUI(); updateHudTags(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); renderMiniConsistencyVisual(); runLoadingScreen();
-
-    window.PTPGameBridge = {
-      getConfig: () => ({
-        firebaseDbUrl: FIREBASE_DB_URL,
-        firstDailyDate: FIRST_DAILY_DATE_STR,
-        totalPlays: TOTAL_PLAYS,
-        callTimeLimitMs: CALL_TIME_LIMIT_MS
-      }),
-      getState: () => ({
-        currentView,
-        gameType,
-        section,
-        calSection,
-        statsSection,
-        difficulty,
-        selectedDailyDateStr,
-        currentPlayIndex,
-        gameState,
-        lastCallCorrect,
-        results: [...results],
-        sessionPitches: [...sessionPitches],
-        currentPlay: currentPlay ? { ...currentPlay } : null
-      }),
-      getStats: () => JSON.parse(JSON.stringify(statsData)),
-      getUser: () => (googleUser ? { ...googleUser } : null),
-      getDailySummary: () => collectLocalDailySummary(),
-      syncNow: async () => {
-        await Promise.all([pushStatsToCloud(), pushDailySyncToCloud()]);
-      },
-      onCallRecorded(callback) {
-        if (typeof callback !== 'function') return () => {};
-        const handler = (ev) => callback(ev.detail);
-        window.addEventListener('ptp:call-recorded', handler);
-        return () => window.removeEventListener('ptp:call-recorded', handler);
-      }
-    };
   </script>
 </body>
 </html>
