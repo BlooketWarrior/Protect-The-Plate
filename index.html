@@ -595,18 +595,35 @@
   </div>
 
   <script>
-    /* CROWD SFX (DIRECT MP3 SLOTS + RELIABLE WEB AUDIO STADIUM SYNTH, ALL MODES INCLUDING DAILY) */
+    /* CROWD SFX (GITHUB CDN MP3s + TIMESTAMPS + WEB AUDIO FALLBACK, ALL MODES INCLUDING DAILY) */
     const SFX_MUTE_KEY = 'ptp_sfx_muted_v1';
-    // Paste direct .mp3/.ogg URLs here once downloaded from Pixabay (HTML page URLs cannot play in <audio>).
-    const CHEER_MP3_URL = '';
-    const BOO_MP3_URL = '';
-    const BOO_START_OFFSET_SEC = 2.6;
+    const CHEER_MP3_URL = 'https://cdn.jsdelivr.net/gh/BlooketWarrior/Protect-The-Plate@ea519f900b7f38ecfa8dd318408f54b525db4ee1/vishiv-crowd-cheering-in-stadium-435357.mp3';
+    const BOO_MP3_URL = 'https://cdn.jsdelivr.net/gh/BlooketWarrior/Protect-The-Plate@ea519f900b7f38ecfa8dd318408f54b525db4ee1/freesound_community-crowd-large-outrage-then-booing-reaction-hockey-game-2011-25915.mp3';
+
+    const CHEER_START_SEC = 24; // 0:24
+    const CHEER_END_SEC = 30;   // 0:30
+    const BOO_START_SEC = 17;   // 0:17
+    const BOO_END_SEC = 20;     // 0:20
 
     let sfxMuted = localStorage.getItem(SFX_MUTE_KEY) === 'true';
     let audioCtx = null, noiseBuffer = null;
     let cheerAudioEl = null, booAudioEl = null;
+    let cheerStopHandler = null, booStopHandler = null;
     let sfxSourceMode = 'SYNTH';
     let sfxTestToggle = false;
+
+    function attachClipWindow(audioEl, startSec, endSec, storeRef) {
+      if (storeRef.handler) {
+        audioEl.removeEventListener('timeupdate', storeRef.handler);
+      }
+      storeRef.handler = () => {
+        if (audioEl.currentTime >= endSec) {
+          audioEl.pause();
+          audioEl.currentTime = startSec;
+        }
+      };
+      audioEl.addEventListener('timeupdate', storeRef.handler);
+    }
 
     function initExternalAudioIfConfigured() {
       if (CHEER_MP3_URL && !cheerAudioEl) {
@@ -664,18 +681,12 @@
       roarFilter.frequency.setValueAtTime(900, now); roarFilter.frequency.exponentialRampToValueAtTime(1950, now + 0.35); roarFilter.Q.value = 0.65;
       const roarGain = ctxAudio.createGain(); roarGain.gain.setValueAtTime(0.01, now); roarGain.gain.linearRampToValueAtTime(0.55, now + 0.14); roarGain.gain.exponentialRampToValueAtTime(0.005, now + 1.6);
       roar.connect(roarFilter); roarFilter.connect(roarGain); roarGain.connect(ctxAudio.destination); roar.start(now); roar.stop(now + 1.65);
-
-      const clap = ctxAudio.createBufferSource(); clap.buffer = noiseBuffer;
-      const clapFilter = ctxAudio.createBiquadFilter(); clapFilter.type = 'highpass'; clapFilter.frequency.value = 2200;
-      const clapGain = ctxAudio.createGain(); clapGain.gain.setValueAtTime(0.01, now); clapGain.gain.linearRampToValueAtTime(0.28, now + 0.08); clapGain.gain.exponentialRampToValueAtTime(0.005, now + 1.2);
-      clap.connect(clapFilter); clapFilter.connect(clapGain); clapGain.connect(ctxAudio.destination); clap.start(now); clap.stop(now + 1.25);
     }
 
     function playFallbackBoo() {
       const ctxAudio = ensureAudioContext();
       if (!ctxAudio || !noiseBuffer) return;
       const now = ctxAudio.currentTime;
-      // Starts directly in the booing swell (no sharp outrage pop at t=0)
       const boo = ctxAudio.createBufferSource(); boo.buffer = noiseBuffer;
       const booFilter = ctxAudio.createBiquadFilter(); booFilter.type = 'bandpass';
       booFilter.frequency.setValueAtTime(360, now); booFilter.frequency.linearRampToValueAtTime(240, now + 1.35); booFilter.Q.value = 2.1;
@@ -683,41 +694,43 @@
       boo.connect(booFilter); booFilter.connect(booGain); booGain.connect(ctxAudio.destination); boo.start(now); boo.stop(now + 1.7);
     }
 
+    function playClipWindow(audioEl, startSec, endSec, storeRef, fallbackFn) {
+      initExternalAudioIfConfigured();
+      if (!audioEl) { fallbackFn(); return; }
+      try {
+        if (booAudioEl && booAudioEl !== audioEl) booAudioEl.pause();
+        if (cheerAudioEl && cheerAudioEl !== audioEl) cheerAudioEl.pause();
+        audioEl.pause();
+        attachClipWindow(audioEl, startSec, endSec, storeRef);
+        const seekAndPlay = () => {
+          const maxSeek = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? Math.min(startSec, Math.max(0, audioEl.duration - 0.5)) : startSec;
+          audioEl.currentTime = maxSeek;
+          audioEl.volume = 0.92;
+          const p = audioEl.play();
+          if (p && typeof p.catch === 'function') p.catch(() => fallbackFn());
+        };
+        if (audioEl.readyState >= 1) seekAndPlay();
+        else audioEl.addEventListener('loadedmetadata', seekAndPlay, { once: true });
+      } catch {
+        fallbackFn();
+      }
+    }
+
     function playCrowdCheerSfx() {
       if (sfxMuted) return;
-      initExternalAudioIfConfigured();
-      if (cheerAudioEl && CHEER_MP3_URL) {
-        try {
-          cheerAudioEl.pause(); cheerAudioEl.currentTime = 0; cheerAudioEl.volume = 0.9;
-          const p = cheerAudioEl.play();
-          if (p && typeof p.catch === 'function') p.catch(() => playFallbackCheer());
-          return;
-        } catch {}
-      }
-      playFallbackCheer();
+      playClipWindow(cheerAudioEl, CHEER_START_SEC, CHEER_END_SEC, { get handler() { return cheerStopHandler; }, set handler(v) { cheerStopHandler = v; } }, playFallbackCheer);
     }
 
     function playCrowdBooSfx() {
       if (sfxMuted) return;
-      initExternalAudioIfConfigured();
-      if (booAudioEl && BOO_MP3_URL) {
-        try {
-          booAudioEl.pause();
-          const targetOffset = (Number.isFinite(booAudioEl.duration) && booAudioEl.duration > BOO_START_OFFSET_SEC + 1) ? BOO_START_OFFSET_SEC : 0;
-          booAudioEl.currentTime = targetOffset; booAudioEl.volume = 0.9;
-          const p = booAudioEl.play();
-          if (p && typeof p.catch === 'function') p.catch(() => playFallbackBoo());
-          return;
-        } catch {}
-      }
-      playFallbackBoo();
+      playClipWindow(booAudioEl, BOO_START_SEC, BOO_END_SEC, { get handler() { return booStopHandler; }, set handler(v) { booStopHandler = v; } }, playFallbackBoo);
     }
 
     function testCrowdSfx() {
       if (sfxMuted) { sfxMuted = false; localStorage.setItem(SFX_MUTE_KEY, 'false'); updateSfxButton(); }
       sfxTestToggle = !sfxTestToggle;
-      if (sfxTestToggle) { playCrowdCheerSfx(); promptText.textContent = 'Testing crowd CHEER sound effect...'; }
-      else { playCrowdBooSfx(); promptText.textContent = 'Testing crowd BOO sound effect...'; }
+      if (sfxTestToggle) { playCrowdCheerSfx(); promptText.textContent = 'Testing crowd CHEER (0:24 - 0:30)...'; }
+      else { playCrowdBooSfx(); promptText.textContent = 'Testing crowd BOO (0:17 - 0:20)...'; }
     }
 
     const GOOGLE_CLIENT_ID = "281461594707-shb4iadtbtev48ue1bo2ltbv7bpk9um4.apps.googleusercontent.com";
