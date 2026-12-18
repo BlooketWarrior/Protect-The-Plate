@@ -746,47 +746,6 @@
       return rawId.replace(/[.#$\[\]]/g, "_");
     }
 
-    function mergeStatsObjects(localObj, cloudObj) {
-      if (!cloudObj || typeof cloudObj !== "object") return localObj;
-      const mergedDailySeconds = { ...(cloudObj.dailySeconds || {}) };
-      for (const [dayKey, secVal] of Object.entries(localObj.dailySeconds || {})) mergedDailySeconds[dayKey] = Math.max(mergedDailySeconds[dayKey] || 0, Number(secVal) || 0);
-      const mergedBySection = {};
-      ["PITCHING", "SAFE_OUT", "FAIR_FOUL"].forEach(sec => {
-        const lSec = (localObj.bySection && localObj.bySection[sec]) || { calls: 0, correct: 0 };
-        const cSec = (cloudObj.bySection && cloudObj.bySection[sec]) || { calls: 0, correct: 0 };
-        mergedBySection[sec] = { calls: Math.max(Number(lSec.calls) || 0, Number(cSec.calls) || 0), correct: Math.max(Number(lSec.correct) || 0, Number(cSec.correct) || 0) };
-      });
-      const seen = new Set();
-      const mergedHistory = [...(localObj.pitchHistory || []), ...(cloudObj.pitchHistory || [])].filter(item => item && item.id && !seen.has(item.id) && seen.add(item.id)).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 300);
-
-      const mergedDailyZonesByYear = { ...(cloudObj.dailyZonesByYear || {}) };
-      for (const [yr, arr] of Object.entries(localObj.dailyZonesByYear || {})) {
-        const cArr = Array.isArray(mergedDailyZonesByYear[yr]) ? mergedDailyZonesByYear[yr] : [];
-        const lArr = Array.isArray(arr) ? arr : [];
-        const s = new Set();
-        mergedDailyZonesByYear[yr] = [...lArr, ...cArr].filter(p => p && p.id && !s.has(p.id) && s.add(p.id)).slice(-300);
-      }
-
-      const seenFree = new Set();
-      const mergedFreeZones = [...(localObj.freeZonePitches || []), ...(cloudObj.freeZonePitches || [])].filter(p => p && p.id && !seenFree.has(p.id) && seenFree.add(p.id)).slice(-300);
-
-      return {
-        freePitches: Math.max(Number(localObj.freePitches) || 0, Number(cloudObj.freePitches) || 0),
-        dailyPitches: Math.max(Number(localObj.dailyPitches) || 0, Number(cloudObj.dailyPitches) || 0),
-        totalCalls: Math.max(Number(localObj.totalCalls) || 0, Number(cloudObj.totalCalls) || 0),
-        correctCalls: Math.max(Number(localObj.correctCalls) || 0, Number(cloudObj.correctCalls) || 0),
-        wrongCalls: Math.max(Number(localObj.wrongCalls) || 0, Number(cloudObj.wrongCalls) || 0),
-        bestStreak: Math.max(Number(localObj.bestStreak) || 0, Number(cloudObj.bestStreak) || 0),
-        currentStreak: Number(cloudObj.currentStreak) || Number(localObj.currentStreak) || 0,
-        totalSecondsPlayed: Math.max(Number(localObj.totalSecondsPlayed) || 0, Number(cloudObj.totalSecondsPlayed) || 0),
-        dailySeconds: mergedDailySeconds,
-        bySection: mergedBySection,
-        pitchHistory: mergedHistory,
-        freeZonePitches: mergedFreeZones,
-        dailyZonesByYear: mergedDailyZonesByYear
-      };
-    }
-
     async function pushStatsToCloud() {
       if (!FIREBASE_DB_URL || !googleUser || !googleUser.email) return;
       const base = FIREBASE_DB_URL.replace(/\/+$/, "");
@@ -829,14 +788,9 @@
           if (!d || !d.dateStr) continue;
           const arr = Array.isArray(d.results) ? d.results : [];
           entries[`${d.dateStr}_${d.section}_${d.mode}`] = {
-            dateStr: d.dateStr,
-            section: d.section,
-            mode: d.mode,
-            answered: arr.length,
-            total: TOTAL_PLAYS,
-            correct: arr.filter(Boolean).length,
-            completed: Boolean(d.completed || arr.length >= TOTAL_PLAYS),
-            updatedAt: d.updatedAt || Date.now()
+            dateStr: d.dateStr, section: d.section, mode: d.mode,
+            answered: arr.length, total: TOTAL_PLAYS, correct: arr.filter(Boolean).length,
+            completed: Boolean(d.completed || arr.length >= TOTAL_PLAYS), updatedAt: d.updatedAt || Date.now()
           };
         } catch {}
       }
@@ -845,19 +799,8 @@
 
     async function pushDailySyncToCloud() {
       if (!FIREBASE_DB_URL) return;
-      const payload = {
-        firstDailyDate: FIRST_DAILY_DATE_STR,
-        todayDate: getRealTodayDateStr(),
-        updatedAt: Date.now(),
-        entries: collectLocalDailySummary()
-      };
-      try {
-        await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, '')}/ptp_daily_sync.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-      } catch {}
+      const payload = { firstDailyDate: FIRST_DAILY_DATE_STR, todayDate: getRealTodayDateStr(), updatedAt: Date.now(), entries: collectLocalDailySummary() };
+      try { await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, '')}/ptp_daily_sync.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); } catch {}
     }
 
     const canvas = document.getElementById('fieldCanvas'), ctx = canvas.getContext('2d');
@@ -1034,6 +977,7 @@
       const plotW = Math.max(20, w - padL - padR);
       const plotH = Math.max(20, h - padT - padB);
 
+      // Horizontal 50% & 100% guides
       targetCtx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
       targetCtx.lineWidth = 1;
       [0, 0.5, 1].forEach(ratio => {
@@ -1058,6 +1002,7 @@
       const slotW = plotW / list.length;
       const barW = Math.max(3, slotW * 0.58);
 
+      // Bars for each call (Right = tall green, Wrong = short red)
       slice.forEach((item, idx) => {
         const x = padL + idx * slotW + (slotW - barW) * 0.5;
         const val = item.correct ? 1 : 0.22;
@@ -1067,6 +1012,7 @@
         targetCtx.fillRect(x, y, barW, bh);
       });
 
+      // Rolling accuracy consistency line
       let cumCorrect = 0;
       const pts = slice.map((item, idx) => {
         if (item.correct) cumCorrect += 1;
@@ -1256,7 +1202,7 @@
     function runLoadingScreen() {
       const screen = document.getElementById('loadingScreen'), fill = document.getElementById('loadingBarFill'), subtext = document.getElementById('loadingSubtext'), img = document.getElementById('loadingScreenImg');
       let imgLoaded = img.complete, progress = 35; fill.style.width = progress + '%';
-      const finish = () => { fill.style.width = '100%'; subtext.textContent = 'READY TO PLAY!'; setTimeout(() => { screen.classList.add('hidden'); initGoogleIdentityButton(); pullAndMergeCloudStats(); pushDailySyncToCloud(); }, 220); };
+      const finish = () => { fill.style.width = '100%'; subtext.textContent = 'READY TO PLAY!'; setTimeout(() => { screen.classList.add('hidden'); initGoogleIdentityButton(); pullAndMergeCloudStats(); }, 220); };
       const step = setInterval(() => { progress = Math.min(92, progress + 18); fill.style.width = progress + '%'; if (imgLoaded && progress >= 90) { clearInterval(step); finish(); } }, 140);
       img.addEventListener('load', () => { imgLoaded = true; if (progress >= 70) { clearInterval(step); finish(); } });
       img.addEventListener('error', () => { imgLoaded = true; clearInterval(step); finish(); });
