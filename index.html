@@ -7,8 +7,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Inter:wght@600;800;900&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="https://i.postimg.cc/3RWR32C6/IMG-7135.png">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -530,38 +528,6 @@
       height: 26px;
       border-radius: 50%;
       object-fit: cover;
-    }
-
-    .signin-header-btn {
-      font-family: 'Titan One', cursive;
-      font-size: 0.82rem;
-      padding: 7px 13px;
-      border-radius: 10px;
-      border: 2px solid #fef3c7;
-      background: #0f172a;
-      color: #fde047;
-      cursor: pointer;
-      letter-spacing: 0.4px;
-      white-space: nowrap;
-    }
-
-    .signin-header-btn:hover {
-      background: #1e293b;
-    }
-
-    .gsi-fallback-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #ffffff;
-      color: #0f172a;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-weight: 800;
-      font-size: 0.88rem;
-      cursor: pointer;
-      margin-top: 10px;
     }
 
     .signout-btn {
@@ -1230,7 +1196,6 @@
     <div class="header">
       <div class="title" onclick="showView('MENU')">PROTECT THE PLATE</div>
       <div class="header-actions">
-        <button id="headerSignInBtn" class="signin-header-btn" onclick="triggerGoogleSignIn()">SIGN IN</button>
         <div id="headerAuthChip" class="auth-chip" style="display:none;">
           <img id="headerAuthAvatar" src="" alt="" style="display:none;" />
           <span id="headerAuthText"></span>
@@ -1302,10 +1267,6 @@
           <div class="gsi-btn-wrap">
             <div id="g_id_signin"></div>
           </div>
-          <button id="googlePopupFallbackBtn" class="gsi-fallback-btn" type="button" onclick="triggerGoogleSignIn()">
-            Continue with Google (Popup)
-          </button>
-          <div id="authStatusMsg" style="margin-top:10px;font-size:0.78rem;color:#94a3b8;font-weight:700;"></div>
         </div>
 
         <div id="statsDashboard" style="display:none;">
@@ -1445,7 +1406,6 @@
 
   <script>
     const GOOGLE_CLIENT_ID = "281461594707-shb4iadtbtev48ue1bo2ltbv7bpk9um4.apps.googleusercontent.com";
-    const FIREBASE_API_KEY = ""; // Optional: paste Web API Key from Firebase Console to enable Firebase Auth Google credential sign-in
     const FIREBASE_DB_URL = "https://protect-the-plate-ca932-default-rtdb.firebaseio.com";
 
     function getUserCloudKey(user) {
@@ -1646,139 +1606,41 @@
       return JSON.parse(jsonStr);
     }
 
-    let firebaseAuthReady = false;
-    let googleTokenClient = null;
-
-    function setAuthStatus(msg) {
-      const el = document.getElementById('authStatusMsg');
-      if (el) el.textContent = msg || '';
-    }
-
-    function initFirebaseAuthBridge() {
-      if (!window.firebase || !FIREBASE_DB_URL || !FIREBASE_API_KEY) return;
-      try {
-        const projectId = FIREBASE_DB_URL.replace(/^https?:\/\//, '').split('.')[0].replace('-default-rtdb', '');
-        if (!firebase.apps.length) {
-          firebase.initializeApp({
-            apiKey: FIREBASE_API_KEY,
-            authDomain: `${projectId}.firebaseapp.com`,
-            databaseURL: FIREBASE_DB_URL,
-            projectId
-          });
-        }
-        firebaseAuthReady = true;
-      } catch (err) {
-        console.warn('Firebase Auth init skipped:', err);
-      }
-    }
-
-    async function handleCredentialResponse(response) {
+    function handleCredentialResponse(response) {
       if (!response || !response.credential) return;
       try {
         const user = decodeJwtPayload(response.credential);
         if (!user.email) return;
-
-        if (firebaseAuthReady && window.firebase && firebase.auth) {
-          try {
-            const credential = firebase.auth.GoogleAuthProvider.credential(response.credential);
-            await firebase.auth().signInWithCredential(credential);
-          } catch (fbErr) {
-            console.warn('Firebase signInWithCredential fallback:', fbErr);
-          }
-        }
-
         saveGoogleUser({
           sub: user.sub || '',
           name: user.name || user.email,
           email: user.email,
           picture: user.picture || ''
         });
-        setAuthStatus('Signed in with Google.');
       } catch (err) {
         console.error('Failed to decode Google credential:', err);
-        setAuthStatus('Google sign-in could not be verified.');
       }
-    }
-
-    function triggerGoogleSignIn() {
-      initFirebaseAuthBridge();
-      if (window.google && window.google.accounts && window.google.accounts.id) {
-        if (!gsiInitialized) {
-          google.accounts.id.initialize({
-            client_id: GOOGLE_CLIENT_ID,
-            callback: handleCredentialResponse,
-            ux_mode: 'popup'
-          });
-          gsiInitialized = true;
-        }
-        google.accounts.id.prompt((notification) => {
-          if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-            triggerGoogleOAuthPopup();
-          }
-        });
-      } else {
-        triggerGoogleOAuthPopup();
-      }
-    }
-
-    function triggerGoogleOAuthPopup() {
-      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
-        setAuthStatus('Google Identity Services is still loading. Try again in a moment.');
-        return;
-      }
-      if (!googleTokenClient) {
-        googleTokenClient = google.accounts.oauth2.initTokenClient({
-          client_id: GOOGLE_CLIENT_ID,
-          scope: 'openid email profile',
-          callback: async (tokenResp) => {
-            if (!tokenResp || !tokenResp.access_token) {
-              setAuthStatus('Sign-in cancelled or blocked.');
-              return;
-            }
-            try {
-              const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                headers: { Authorization: `Bearer ${tokenResp.access_token}` }
-              });
-              const profile = await res.json();
-              if (profile && profile.email) {
-                saveGoogleUser({
-                  sub: profile.sub || '',
-                  name: profile.name || profile.email,
-                  email: profile.email,
-                  picture: profile.picture || ''
-                });
-                setAuthStatus('Signed in with Google.');
-              }
-            } catch (err) {
-              console.error('Failed to fetch Google userinfo:', err);
-              setAuthStatus('Could not load Google profile.');
-            }
-          }
-        });
-      }
-      googleTokenClient.requestAccessToken({ prompt: 'select_account' });
     }
 
     function initGoogleIdentityButton() {
-      initFirebaseAuthBridge();
       const btnContainer = document.getElementById('g_id_signin');
       if (!btnContainer) return;
       if (window.google && window.google.accounts && window.google.accounts.id) {
         if (!gsiInitialized) {
           google.accounts.id.initialize({
             client_id: GOOGLE_CLIENT_ID,
-            callback: handleCredentialResponse,
-            ux_mode: 'popup'
+            callback: handleCredentialResponse
           });
           gsiInitialized = true;
         }
         btnContainer.innerHTML = '';
         google.accounts.id.renderButton(btnContainer, {
           theme: 'outline',
-          size: 'large',
-          text: 'signin_with',
-          shape: 'pill'
+          size: 'large'
         });
+        if (!googleUser) {
+          google.accounts.id.prompt();
+        }
       }
     }
 
@@ -1900,9 +1762,7 @@
       const userAvatarEl = document.getElementById('statsUserAvatar');
       const userTextEl = document.getElementById('statsUserText');
 
-      const signInBtn = document.getElementById('headerSignInBtn');
       if (googleUser && googleUser.email) {
-        if (signInBtn) signInBtn.style.display = 'none';
         headerAuthChip.style.display = 'inline-flex';
         headerAuthText.textContent = googleUser.email;
         if (googleUser.picture) {
@@ -1925,7 +1785,6 @@
         }
         if (lockBadge) lockBadge.textContent = '✓ UNLOCKED';
       } else {
-        if (signInBtn) signInBtn.style.display = 'inline-block';
         headerAuthChip.style.display = 'none';
         headerAuthText.textContent = '';
         headerAuthAvatar.style.display = 'none';
@@ -1941,11 +1800,7 @@
       if (window.google && window.google.accounts && window.google.accounts.id) {
         google.accounts.id.disableAutoSelect();
       }
-      if (firebaseAuthReady && window.firebase && firebase.auth) {
-        firebase.auth().signOut().catch(() => {});
-      }
       saveGoogleUser(null);
-      setAuthStatus('Signed out.');
       initGoogleIdentityButton();
     }
 
