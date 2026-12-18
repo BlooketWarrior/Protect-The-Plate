@@ -16,7 +16,7 @@
     }
 
     body {
-      background: radial-gradient(circle at top, #172554 0%, #090d16 65%);
+      background: radial-gradient(circle at top, #1e293b 0%, #070b14 70%);
       color: #ffffff;
       font-family: 'Inter', sans-serif;
       display: flex;
@@ -53,7 +53,7 @@
       width: 100%;
       border-radius: 20px;
       overflow: hidden;
-      border: 4px solid #f59e0b;
+      border: 4px solid #d98d06;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
       background: #1e293b;
       display: flex;
@@ -61,11 +61,7 @@
       justify-content: center;
     }
 
-    .loading-logo-box img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
+    .loading-logo-box img { width: 100%; height: auto; display: block; }
 
     .loading-title {
       font-family: 'Titan One', cursive;
@@ -77,49 +73,40 @@
     }
 
     .loading-bar-wrap {
-      width: 260px;
-      max-width: 85vw;
-      height: 10px;
-      background: #1e293b;
-      border: 2px solid #475569;
-      border-radius: 999px;
-      overflow: hidden;
+      width: 260px; max-width: 85vw; height: 10px;
+      background: #1e293b; border: 2px solid #475569; border-radius: 999px; overflow: hidden;
     }
 
     .loading-bar-fill {
-      height: 100%;
-      width: 35%;
+      height: 100%; width: 35%;
       background: linear-gradient(90deg, #d98d06, #fde047);
-      border-radius: 999px;
-      transition: width 0.25s ease;
+      border-radius: 999px; transition: width 0.25s ease;
     }
 
     .loading-subtext {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: #94a3b8;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
+      font-size: 0.82rem; font-weight: 800; color: #94a3b8;
+      letter-spacing: 0.6px; text-transform: uppercase;
     }
 
     .game-container {
       width: 100%;
-      max-width: 840px;
-      background: #0f172a;
-      border: 3px solid #334155;
-      border-radius: 22px;
+      max-width: 780px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid rgba(253, 224, 71, 0.28);
+      border-radius: 24px;
       overflow: hidden;
-      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(10px);
     }
 
     .header {
-      background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+      background: linear-gradient(135deg, #eab308 0%, #d98d06 52%, #9a5b04 100%);
       padding: 13px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      border-bottom: 4px solid #78350f;
+      border-bottom: 3px solid #78350f;
     }
 
     .title {
@@ -130,52 +117,29 @@
       cursor: pointer;
     }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .auth-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.76rem;
-      font-weight: 800;
-      background: rgba(15, 23, 42, 0.6);
-      border: 1.5px solid #fef3c7;
-      color: #fef9c3;
-      padding: 5px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.76rem; font-weight: 800;
+      background: rgba(15, 23, 42, 0.62); border: 1.5px solid #fef3c7;
+      color: #fef9c3; padding: 5px 10px; border-radius: 999px; white-space: nowrap;
     }
 
-    .auth-chip img {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
+    .auth-chip img { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
 
     .menu-nav-btn {
-      font-family: 'Titan One', cursive;
-      font-size: 0.85rem;
-      padding: 8px 15px;
-      border-radius: 10px;
-      border: 2px solid #fef3c7;
-      background: rgba(15, 23, 42, 0.5);
-      color: #ffffff;
-      cursor: pointer;
-      letter-spacing: 0.5px;
-      transition: transform 0.1s, background 0.15s;
+      font-family: 'Titan One', cursive; font-size: 0.84rem;
+      padding: 7px 14px; border-radius: 11px;
+      border: 2px solid rgba(254, 243, 199, 0.85);
+      background: rgba(15, 23, 42, 0.42); color: #ffffff;
+      cursor: pointer; letter-spacing: 0.5px; transition: transform 0.1s, background 0.15s;
     }
 
-    .menu-nav-btn:hover { background: rgba(15, 23, 42, 0.78); }
+    .menu-nav-btn:hover { background: rgba(15, 23, 42, 0.7); }
     .menu-nav-btn:active { transform: scale(0.96); }
     .menu-nav-btn.muted { opacity: 0.72; border-color: #cbd5e1; }
 
-    /* VIEWS */
     .view-section { display: none; }
     .view-section.active { display: block; }
 
@@ -183,64 +147,35 @@
     .main-menu {
       padding: 24px 20px 30px;
       text-align: center;
-      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      background: radial-gradient(circle at top, rgba(51, 65, 85, 0.55) 0%, rgba(15, 23, 42, 0.96) 72%);
     }
 
     .menu-subtitle {
-      color: #fde047;
-      font-weight: 800;
-      font-size: 0.9rem;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      margin-bottom: 18px;
+      color: #fde047; font-weight: 800; font-size: 0.88rem;
+      letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 18px;
     }
 
     .resume-banner {
-      max-width: 720px;
-      margin: 0 auto 18px;
+      max-width: 660px; margin: 0 auto 18px;
       background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-      border: 3px solid #86efac;
-      border-radius: 16px;
-      padding: 13px 18px;
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      text-align: left;
-      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.35);
+      border: 2px solid #86efac; border-radius: 16px; padding: 13px 18px;
+      display: none; justify-content: space-between; align-items: center; gap: 12px;
+      text-align: left; box-shadow: 0 10px 24px rgba(22, 163, 74, 0.3);
     }
 
     .resume-banner-info strong { font-family: 'Titan One', cursive; font-size: 1rem; display: block; letter-spacing: 0.5px; }
     .resume-banner-info span { font-size: 0.8rem; font-weight: 700; color: #dcfce7; }
-    .resume-banner button {
-      font-family: 'Titan One', cursive;
-      background: #ffffff;
-      color: #14532d;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 15px;
-      font-size: 0.88rem;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
-    }
+    .resume-banner button { font-family: 'Titan One', cursive; background: #ffffff; color: #14532d; border: none; border-radius: 10px; padding: 10px 15px; font-size: 0.88rem; cursor: pointer; white-space: nowrap; }
 
-    .menu-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 720px; margin: 0 auto 16px; }
+    .menu-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 660px; margin: 0 auto 16px; }
     .daily-column { display: flex; flex-direction: column; gap: 12px; }
 
     .stats-sub-btn {
-      background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
-      border: 3px solid #93c5fd;
-      border-radius: 16px;
-      padding: 14px 16px;
-      color: #ffffff;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%);
+      border: 2px solid rgba(147, 197, 253, 0.85); border-radius: 16px; padding: 14px 16px;
+      color: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
       transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
-      box-shadow: 0 8px 18px rgba(29, 78, 216, 0.25);
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.25);
     }
 
     .stats-sub-btn:hover { transform: translateY(-2px); border-color: #fde047; }
@@ -248,10 +183,7 @@
     .stats-sub-btn .sb-icon { font-size: 1.45rem; }
     .stats-sub-btn .sb-title { font-family: 'Titan One', cursive; font-size: 1.1rem; letter-spacing: 0.5px; display: block; }
     .stats-sub-btn .sb-sub { font-size: 0.74rem; font-weight: 700; color: #dbeafe; display: block; }
-    .stats-sub-btn .sb-lock {
-      font-size: 0.75rem; font-weight: 900; background: rgba(15, 23, 42, 0.55);
-      border: 1.5px solid rgba(255, 255, 255, 0.35); padding: 5px 9px; border-radius: 8px; white-space: nowrap;
-    }
+    .stats-sub-btn .sb-lock { font-size: 0.75rem; font-weight: 900; background: rgba(15, 23, 42, 0.55); border: 1.5px solid rgba(255, 255, 255, 0.35); padding: 5px 9px; border-radius: 8px; white-space: nowrap; }
 
     @media (max-width: 560px) {
       .menu-cards { grid-template-columns: 1fr; }
@@ -259,27 +191,24 @@
     }
 
     .menu-card {
-      background: #1e293b; border: 3px solid #334155; border-radius: 18px; padding: 20px 16px;
+      background: linear-gradient(180deg, #1e293b 0%, #162032 100%);
+      border: 2px solid #334155; border-radius: 18px; padding: 20px 16px;
       cursor: pointer; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
       display: flex; flex-direction: column; align-items: center; gap: 8px;
     }
 
-    .menu-card:hover { transform: translateY(-4px); border-color: #fde047; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4); }
+    .menu-card:hover { transform: translateY(-3px); border-color: #fde047; box-shadow: 0 14px 26px rgba(0, 0, 0, 0.42); }
     .menu-card-icon { font-size: 2.2rem; }
     .menu-card h2 { font-family: 'Titan One', cursive; font-size: 1.35rem; color: #ffffff; letter-spacing: 0.5px; }
     .menu-card p { font-size: 0.83rem; color: #94a3b8; line-height: 1.38; }
 
-    /* FREE PLAY SECTION + DIFFICULTY PANEL */
-    .mode-select-panel { max-width: 720px; margin: 0 auto; background: #1e293b; border: 3px solid #334155; border-radius: 18px; padding: 18px; display: none; }
+    .mode-select-panel { max-width: 660px; margin: 0 auto; background: #1e293b; border: 2px solid #334155; border-radius: 18px; padding: 18px; display: none; }
     .mode-select-panel.open { display: block; }
     .panel-step-label { font-family: 'Titan One', cursive; color: #fde047; font-size: 1.05rem; margin-bottom: 10px; letter-spacing: 0.5px; text-align: left; }
     .section-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
     @media (max-width: 540px) { .section-pills { grid-template-columns: 1fr; } }
 
-    .section-pill-btn {
-      font-family: 'Titan One', cursive; font-size: 0.92rem; padding: 10px 12px;
-      border-radius: 11px; border: 2px solid #475569; background: #0f172a; color: #cbd5e1; cursor: pointer; transition: all 0.15s;
-    }
+    .section-pill-btn { font-family: 'Titan One', cursive; font-size: 0.92rem; padding: 10px 12px; border-radius: 11px; border: 2px solid #475569; background: #0f172a; color: #cbd5e1; cursor: pointer; transition: all 0.15s; }
     .section-pill-btn.active { background: #d98d06; border-color: #fef08a; color: #ffffff; }
     .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 500px) { .mode-grid { grid-template-columns: 1fr; } }
@@ -296,7 +225,7 @@
 
     /* STATS VIEW */
     .stats-view { padding: 20px; background: #0f172a; }
-    .google-gate-box { background: #1e293b; border: 3px solid #334155; border-radius: 18px; padding: 28px 20px; text-align: center; max-width: 520px; margin: 12px auto; }
+    .google-gate-box { background: #1e293b; border: 2px solid #334155; border-radius: 18px; padding: 28px 20px; text-align: center; max-width: 520px; margin: 12px auto; }
     .google-gate-box h2 { font-family: 'Titan One', cursive; font-size: 1.5rem; color: #fde047; margin-bottom: 8px; }
     .google-gate-box p { font-size: 0.9rem; color: #cbd5e1; line-height: 1.45; margin-bottom: 18px; }
     .gsi-btn-wrap { display: flex; justify-content: center; align-items: center; min-height: 46px; }
@@ -315,7 +244,7 @@
     .stat-card .sc-sub { font-size: 0.74rem; color: #cbd5e1; font-weight: 700; margin-top: 2px; }
 
     .stats-panels-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-    @media (max-width: 640px) { .stats-panels-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 620px) { .stats-panels-grid { grid-template-columns: 1fr; } }
 
     .stats-panel { background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 14px; }
     .stats-panel h3 { font-family: 'Titan One', cursive; font-size: 1rem; color: #fde047; margin-bottom: 10px; letter-spacing: 0.4px; }
@@ -348,11 +277,7 @@
     .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: 800; font-size: 0.76rem; color: #94a3b8; margin-bottom: 6px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 16px; }
 
-    .cal-day {
-      aspect-ratio: 1 / 1; border-radius: 10px; background: #1e293b; border: 2px solid #334155;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 0.92rem; color: #f8fafc; cursor: pointer; position: relative; transition: transform 0.1s, border-color 0.15s;
-    }
+    .cal-day { aspect-ratio: 1 / 1; border-radius: 10px; background: #1e293b; border: 2px solid #334155; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 0.92rem; color: #f8fafc; cursor: pointer; position: relative; transition: transform 0.1s, border-color 0.15s; }
     .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
     .cal-day.disabled { background: #0b1120; border-color: #1e293b; color: #475569; cursor: not-allowed; }
     .cal-day:not(.empty):not(.disabled):hover { border-color: #fde047; transform: scale(1.04); }
@@ -378,11 +303,11 @@
     /* GAMEPLAY VIEW */
     .tracker-bar { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); padding: 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; border-bottom: 2px solid #334155; }
     .tracker-top-row { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .session-badge { font-size: 0.78rem; font-weight: 800; color: #fde047; letter-spacing: 0.5px; text-transform: uppercase; }
-    .hud-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .hud-pill { font-size: 0.75rem; font-weight: 900; background: #0f172a; border: 1.5px solid #475569; color: #e2e8f0; padding: 4px 10px; border-radius: 999px; }
-    .hud-pill.good { border-color: #22c55e; color: #86efac; }
-    .hud-pill.streak { border-color: #f59e0b; color: #fde047; }
+    .session-badge { font-size: 0.8rem; font-weight: 800; color: #fde047; letter-spacing: 0.5px; text-transform: uppercase; }
+    .hud-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hud-tag { font-size: 0.74rem; font-weight: 900; background: #0f172a; border: 1.5px solid #475569; color: #e2e8f0; padding: 3px 9px; border-radius: 999px; }
+    .hud-tag.ok { border-color: #22c55e; color: #86efac; }
+    .hud-tag.streak { border-color: #f59e0b; color: #fde047; }
 
     .timer-badge { font-family: 'Titan One', cursive; font-size: 0.9rem; background: #0f172a; border: 2px solid #475569; color: #38bdf8; padding: 4px 12px; border-radius: 999px; min-width: 92px; text-align: center; }
     .timer-badge.urgent { color: #f87171; border-color: #ef4444; animation: pulseTimer 0.5s infinite alternate; }
@@ -391,39 +316,23 @@
     .timer-bar-fill.urgent { background: #ef4444; }
     .circles-row { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; }
 
-    .call-circle {
-      width: 32px; height: 32px; border-radius: 50%; background: #0f172a; border: 3px solid #475569;
-      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1rem; color: transparent; transition: all 0.2s ease;
-    }
+    .call-circle { width: 32px; height: 32px; border-radius: 50%; background: #0f172a; border: 3px solid #475569; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1rem; color: transparent; transition: all 0.2s ease; }
     .call-circle.current { border-color: #fde047; box-shadow: 0 0 10px rgba(253, 224, 71, 0.55); transform: scale(1.1); }
     .call-circle.correct { background: #16a34a; border-color: #bbf7d0; color: #ffffff; }
     .call-circle.wrong { background: #dc2626; border-color: #fecaca; color: #ffffff; }
 
-    .game-stage-grid { display: grid; grid-template-columns: 1fr 236px; background: #0b1120; }
-    @media (max-width: 760px) { .game-stage-grid { grid-template-columns: 1fr; } }
-
     .canvas-wrapper { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #14532d; }
     canvas { width: 100%; height: 100%; display: block; }
 
-    .zone-sidebar { background: #0f172a; border-left: 2px solid #334155; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    @media (max-width: 760px) { .zone-sidebar { border-left: none; border-top: 2px solid #334155; flex-direction: row; flex-wrap: wrap; align-items: flex-start; } }
-
-    .zone-card-header { display: flex; justify-content: space-between; align-items: center; width: 100%; }
-    .zone-card-title { font-family: 'Titan One', cursive; font-size: 0.85rem; color: #fde047; letter-spacing: 0.5px; }
-    .zone-legend { display: flex; gap: 8px; font-size: 0.68rem; font-weight: 800; color: #cbd5e1; }
-    .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 3px; vertical-align: middle; }
-
-    .zone-plot-wrap { width: 100%; aspect-ratio: 1 / 1; background: #070d19; border: 2px solid #334155; border-radius: 12px; overflow: hidden; position: relative; }
-    #zonePlotCanvas { width: 100%; height: 100%; display: block; }
-
-    .zone-replay-btn { width: 100%; padding: 7px 10px; border-radius: 9px; border: 1.5px solid #475569; background: #1e293b; color: #fde047; font-weight: 800; font-size: 0.74rem; cursor: pointer; }
-    .zone-replay-btn:hover:not(:disabled) { background: #334155; border-color: #fde047; }
-    .zone-replay-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .mini-pitch-log { width: 100%; display: flex; flex-direction: column; gap: 4px; max-height: 132px; overflow-y: auto; }
-    .mini-log-row { display: flex; justify-content: space-between; align-items: center; background: #1e293b; border-radius: 7px; padding: 5px 8px; font-size: 0.7rem; font-weight: 800; border-left: 3.5px solid #22c55e; cursor: pointer; }
-    .mini-log-row.wrong { border-left-color: #ef4444; }
-    .mini-log-row:hover { filter: brightness(1.15); }
+    .zone-mini-card {
+      position: absolute; top: 12px; right: 12px; width: 146px;
+      background: rgba(9, 13, 22, 0.88); border: 2px solid rgba(253, 224, 71, 0.72);
+      border-radius: 12px; padding: 7px; z-index: 9; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+    }
+    .zone-mini-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.64rem; font-weight: 900; color: #fde047; margin-bottom: 4px; }
+    .zone-mini-btn { background: #1e293b; color: #fff; border: 1px solid #64748b; border-radius: 5px; font-size: 0.6rem; font-weight: 800; padding: 1px 5px; cursor: pointer; }
+    .zone-mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    #zonePlotCanvas { width: 100%; aspect-ratio: 1 / 1; display: block; border-radius: 7px; background: #050912; }
 
     .overlay-banner { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 9px 20px; border-radius: 12px; font-family: 'Titan One', cursive; font-size: 1.08rem; letter-spacing: 0.7px; text-align: center; display: none; z-index: 10; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55); white-space: nowrap; }
     .banner-correct { background: #16a34a; border: 3px solid #bbf7d0; color: #ffffff; }
@@ -431,9 +340,9 @@
 
     .play-info { position: absolute; bottom: 12px; left: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid #475569; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; color: #f8fafc; display: none; }
 
-    .controls { padding: 16px 20px 20px; background: #0f172a; display: flex; flex-direction: column; align-items: center; gap: 12px; border-top: 2px solid #1e293b; }
+    .controls { padding: 16px 20px 20px; background: #0f172a; display: flex; flex-direction: column; align-items: center; gap: 12px; }
     .prompt-text { font-weight: 800; font-size: 0.98rem; color: #e2e8f0; text-align: center; min-height: 22px; }
-    .btn-row { display: flex; gap: 14px; width: 100%; max-width: 480px; }
+    .btn-row { display: flex; gap: 14px; width: 100%; max-width: 460px; }
 
     .action-btn { flex: 1; padding: 15px; font-family: 'Titan One', cursive; font-size: 1.25rem; border: none; border-radius: 14px; cursor: pointer; transition: transform 0.1s, filter 0.1s; color: white; letter-spacing: 1px; }
     .action-btn:active { transform: scale(0.96); }
@@ -458,13 +367,9 @@
 
   <!-- LOADING SCREEN -->
   <div id="loadingScreen" class="loading-screen">
-    <div class="loading-logo-box">
-      <img id="loadingScreenImg" src="https://i.postimg.cc/3RWR32C6/IMG-7135.png" alt="Protect The Plate Loading Screen" />
-    </div>
+    <div class="loading-logo-box"><img id="loadingScreenImg" src="https://i.postimg.cc/3RWR32C6/IMG-7135.png" alt="Protect The Plate Loading Screen" /></div>
     <div class="loading-title">PROTECT THE PLATE</div>
-    <div class="loading-bar-wrap">
-      <div id="loadingBarFill" class="loading-bar-fill"></div>
-    </div>
+    <div class="loading-bar-wrap"><div id="loadingBarFill" class="loading-bar-fill"></div></div>
     <div id="loadingSubtext" class="loading-subtext">LOADING STADIUM &amp; UMPIRE CREW...</div>
   </div>
 
@@ -472,10 +377,7 @@
     <div class="header">
       <div class="title" onclick="showView('MENU')">PROTECT THE PLATE</div>
       <div class="header-actions">
-        <div id="headerAuthChip" class="auth-chip" style="display:none;">
-          <img id="headerAuthAvatar" src="" alt="" style="display:none;" />
-          <span id="headerAuthText"></span>
-        </div>
+        <div id="headerAuthChip" class="auth-chip" style="display:none;"><img id="headerAuthAvatar" src="" alt="" style="display:none;" /><span id="headerAuthText"></span></div>
         <button id="sfxToggleBtn" class="menu-nav-btn" onclick="toggleSfxMute()">SFX: ON</button>
         <button id="headerBackBtn" class="menu-nav-btn" style="display:none;" onclick="goBack()">MAIN MENU</button>
       </div>
@@ -487,35 +389,16 @@
         <div class="menu-subtitle">Balls &amp; Strikes • Safe or Out • Fair or Foul</div>
 
         <div id="menuResumeBanner" class="resume-banner">
-          <div class="resume-banner-info">
-            <strong>DAILY GAME IN PROGRESS</strong>
-            <span id="menuResumeText">01/01/2027 • SAFE OR OUT • EASY (4/10 Calls Made)</span>
-          </div>
+          <div class="resume-banner-info"><strong>DAILY GAME IN PROGRESS</strong><span id="menuResumeText">01/01/2027 • SAFE OR OUT • EASY (4/10 Calls Made)</span></div>
           <button id="menuResumeBtn">RESUME ACTIVITY ▶</button>
         </div>
 
         <div class="menu-cards">
-          <div class="menu-card" onclick="toggleFreePlayPanel()">
-            <div class="menu-card-icon">⚾</div>
-            <h2>FREE PLAY</h2>
-            <p>Choose your umpire section and difficulty (Easy, Medium, Hard, Challenge).</p>
-          </div>
-
+          <div class="menu-card" onclick="toggleFreePlayPanel()"><div class="menu-card-icon">⚾</div><h2>FREE PLAY</h2><p>Choose your umpire section and difficulty (Easy, Medium, Hard, Challenge).</p></div>
           <div class="daily-column">
-            <div class="menu-card" onclick="openDailyCalendar()">
-              <div class="menu-card-icon">📅</div>
-              <h2>DAILY CHALLENGE</h2>
-              <p>Starts 01/01/2027! Every daily game stays locked until its day arrives.</p>
-            </div>
-
+            <div class="menu-card" onclick="openDailyCalendar()"><div class="menu-card-icon">📅</div><h2>DAILY CHALLENGE</h2><p>Starts 01/01/2027! Every daily game stays locked until its day arrives.</p></div>
             <button class="stats-sub-btn" onclick="openStatsView()">
-              <div class="stats-sub-btn-left">
-                <span class="sb-icon">📊</span>
-                <div>
-                  <span class="sb-title">STATS</span>
-                  <span class="sb-sub">Daily play time, pitch plot, accuracy &amp; streaks</span>
-                </div>
-              </div>
+              <div class="stats-sub-btn-left"><span class="sb-icon">📊</span><div><span class="sb-title">STATS</span><span class="sb-sub">Daily play time, free &amp; daily pitches, streaks</span></div></div>
               <span id="menuStatsLockBadge" class="sb-lock">🔒 GOOGLE LOGIN</span>
             </button>
           </div>
@@ -528,7 +411,6 @@
             <button class="section-pill-btn" data-sec="SAFE_OUT" onclick="selectFreeSection('SAFE_OUT')">SAFE OR OUT</button>
             <button class="section-pill-btn" data-sec="FAIR_FOUL" onclick="selectFreeSection('FAIR_FOUL')">FAIR OR FOUL</button>
           </div>
-
           <div class="panel-step-label">2. CHOOSE DIFFICULTY</div>
           <div class="mode-grid" id="freeDifficultyGrid"></div>
         </div>
@@ -540,18 +422,13 @@
       <div class="stats-view">
         <div id="statsLoginGate" class="google-gate-box">
           <h2>GOOGLE SIGN-IN REQUIRED</h2>
-          <p>Log in with your Google account to continue and view your Umpire Stats—daily play time, free play pitches, daily pitches, pitch plot, accuracy, and streaks.</p>
-          <div class="gsi-btn-wrap">
-            <div id="g_id_signin"></div>
-          </div>
+          <p>Log in with your Google account to continue and view your Umpire Stats—daily play time, free play pitches, daily pitches, accuracy, and streaks.</p>
+          <div class="gsi-btn-wrap"><div id="g_id_signin"></div></div>
         </div>
 
         <div id="statsDashboard" style="display:none;">
           <div class="stats-top-bar">
-            <div id="statsUserLabel" class="stats-user-label">
-              <img id="statsUserAvatar" src="" alt="" style="display:none;" />
-              <span id="statsUserText"></span>
-            </div>
+            <div id="statsUserLabel" class="stats-user-label"><img id="statsUserAvatar" src="" alt="" style="display:none;" /><span id="statsUserText"></span></div>
             <button class="signout-btn" onclick="signOutGoogle()">Sign Out</button>
           </div>
 
@@ -569,7 +446,7 @@
             <div class="stats-panel"><h3>ACCURACY BY UMPIRE SECTION</h3><div id="sectionBreakdownList" class="section-breakdown-list"></div></div>
           </div>
 
-          <div class="stats-panel"><h3>RECENT PITCHES (CLICK TO VIEW IN GAME)</h3><div id="statsPitchLog" class="pitch-log-list"></div></div>
+          <div class="stats-panel"><h3>RECENT PITCHES (CLICK TO REPLAY ZONE ENTRY)</h3><div id="statsPitchLog" class="pitch-log-list"></div></div>
         </div>
       </div>
     </div>
@@ -605,9 +482,9 @@
       <div class="tracker-bar">
         <div class="tracker-top-row">
           <div id="sessionBadge" class="session-badge">FREE PLAY • BALLS &amp; STRIKES • EASY</div>
-          <div class="hud-pills">
-            <div id="hudAccPill" class="hud-pill good">ACC: 0%</div>
-            <div id="hudStreakPill" class="hud-pill streak">STREAK: 0</div>
+          <div class="hud-right">
+            <div id="hudAccTag" class="hud-tag ok">ACC: 0%</div>
+            <div id="hudStreakTag" class="hud-tag streak">STREAK: 0</div>
             <div id="timerBadge" class="timer-badge">⏱ 10.0s</div>
           </div>
         </div>
@@ -615,35 +492,29 @@
         <div id="circlesRow" class="circles-row"></div>
       </div>
 
-      <div class="game-stage-grid">
-        <div class="canvas-wrapper">
-          <canvas id="fieldCanvas" width="800" height="600"></canvas>
-          <div id="resultBanner" class="overlay-banner"></div>
-          <div id="playInfo" class="play-info"></div>
+      <div class="canvas-wrapper">
+        <canvas id="fieldCanvas" width="800" height="600"></canvas>
 
-          <div id="endScreen" class="end-screen">
-            <h2 id="finalGrade">BIG LEAGUE UMP!</h2>
-            <p id="finalStats">You called 9 out of 10 plays correctly.</p>
-            <div id="endCircles" class="end-circles"></div>
-            <div class="end-btn-group">
-              <button id="endPrimaryBtn" onclick="handleEndPrimary()">PLAY AGAIN</button>
-              <button class="secondary" onclick="goBack()">BACK</button>
-            </div>
+        <div class="zone-mini-card">
+          <div class="zone-mini-top">
+            <span>ZONE • <span style="color:#22c55e;">✓</span>/<span style="color:#ef4444;">✕</span></span>
+            <button id="replayZoneBtn" class="zone-mini-btn" onclick="replayLastPitchIntoZone()" disabled>▶</button>
           </div>
+          <canvas id="zonePlotCanvas" width="160" height="160"></canvas>
         </div>
 
-        <aside class="zone-sidebar">
-          <div class="zone-card-header">
-            <div class="zone-card-title">STRIKE ZONE PLOT</div>
-            <div class="zone-legend">
-              <span><i class="legend-dot" style="background:#22c55e;"></i>Right</span>
-              <span><i class="legend-dot" style="background:#ef4444;"></i>Wrong</span>
-            </div>
+        <div id="resultBanner" class="overlay-banner"></div>
+        <div id="playInfo" class="play-info"></div>
+
+        <div id="endScreen" class="end-screen">
+          <h2 id="finalGrade">BIG LEAGUE UMP!</h2>
+          <p id="finalStats">You called 9 out of 10 plays correctly.</p>
+          <div id="endCircles" class="end-circles"></div>
+          <div class="end-btn-group">
+            <button id="endPrimaryBtn" onclick="handleEndPrimary()">PLAY AGAIN</button>
+            <button class="secondary" onclick="goBack()">BACK</button>
           </div>
-          <div class="zone-plot-wrap"><canvas id="zonePlotCanvas" width="260" height="260"></canvas></div>
-          <button id="replayZoneBtn" class="zone-replay-btn" onclick="replayLastPitchIntoZone()" disabled>▶ REPLAY LAST PITCH ENTRY</button>
-          <div id="miniPitchLog" class="mini-pitch-log"></div>
-        </aside>
+        </div>
       </div>
 
       <div class="controls">
@@ -658,11 +529,10 @@
   </div>
 
   <script>
-    /* STADIUM SOUND EFFECTS (WEB AUDIO API - ALL MODES INCLUDING DAILY) */
+    /* CROWD SFX (ALL MODES INCLUDING DAILY) */
     const SFX_MUTE_KEY = 'ptp_sfx_muted_v1';
     let sfxMuted = localStorage.getItem(SFX_MUTE_KEY) === 'true';
-    let audioCtx = null;
-    let noiseBuffer = null;
+    let audioCtx = null, noiseBuffer = null;
 
     function ensureAudioContext() {
       if (sfxMuted) return null;
@@ -671,10 +541,10 @@
       if (!audioCtx) audioCtx = new AudioContextClass();
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       if (!noiseBuffer) {
-        const length = audioCtx.sampleRate * 2.5;
-        noiseBuffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+        const len = audioCtx.sampleRate * 2.5;
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
         const data = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
       }
       return audioCtx;
     }
@@ -690,112 +560,34 @@
       sfxMuted = !sfxMuted;
       localStorage.setItem(SFX_MUTE_KEY, String(sfxMuted));
       updateSfxButton();
-      if (!sfxMuted) {
-        ensureAudioContext();
-        playCrowdCheerSfx();
-      }
+      if (!sfxMuted) { ensureAudioContext(); playCrowdCheerSfx(); }
     }
 
     function playCrowdCheerSfx() {
       const ctxAudio = ensureAudioContext();
       if (!ctxAudio || !noiseBuffer) return;
       const now = ctxAudio.currentTime;
+      const roar = ctxAudio.createBufferSource(); roar.buffer = noiseBuffer;
+      const roarFilter = ctxAudio.createBiquadFilter(); roarFilter.type = 'bandpass';
+      roarFilter.frequency.setValueAtTime(950, now); roarFilter.frequency.exponentialRampToValueAtTime(1750, now + 0.35); roarFilter.Q.value = 0.7;
+      const roarGain = ctxAudio.createGain(); roarGain.gain.setValueAtTime(0.001, now); roarGain.gain.linearRampToValueAtTime(0.32, now + 0.16); roarGain.gain.exponentialRampToValueAtTime(0.001, now + 1.55);
+      roar.connect(roarFilter); roarFilter.connect(roarGain); roarGain.connect(ctxAudio.destination); roar.start(now); roar.stop(now + 1.6);
 
-      // 1. Crowd roar (bandpass-filtered noise swell)
-      const roar = ctxAudio.createBufferSource();
-      roar.buffer = noiseBuffer;
-      const roarFilter = ctxAudio.createBiquadFilter();
-      roarFilter.type = 'bandpass';
-      roarFilter.frequency.setValueAtTime(950, now);
-      roarFilter.frequency.exponentialRampToValueAtTime(1750, now + 0.35);
-      roarFilter.Q.value = 0.7;
-
-      const roarGain = ctxAudio.createGain();
-      roarGain.gain.setValueAtTime(0.001, now);
-      roarGain.gain.linearRampToValueAtTime(0.32, now + 0.16);
-      roarGain.gain.exponentialRampToValueAtTime(0.001, now + 1.55);
-
-      roar.connect(roarFilter);
-      roarFilter.connect(roarGain);
-      roarGain.connect(ctxAudio.destination);
-      roar.start(now);
-      roar.stop(now + 1.6);
-
-      // 2. Applause / high-energy crackle layer
-      const clap = ctxAudio.createBufferSource();
-      clap.buffer = noiseBuffer;
-      const clapFilter = ctxAudio.createBiquadFilter();
-      clapFilter.type = 'highpass';
-      clapFilter.frequency.value = 2400;
-      const clapGain = ctxAudio.createGain();
-      clapGain.gain.setValueAtTime(0.001, now);
-      clapGain.gain.linearRampToValueAtTime(0.16, now + 0.12);
-      clapGain.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
-
-      clap.connect(clapFilter);
-      clapFilter.connect(clapGain);
-      clapGain.connect(ctxAudio.destination);
-      clap.start(now);
-      clap.stop(now + 1.3);
-
-      // 3. Subtle stadium chime accent
-      const chime = ctxAudio.createOscillator();
-      chime.type = 'triangle';
-      chime.frequency.setValueAtTime(523.25, now);
-      chime.frequency.exponentialRampToValueAtTime(783.99, now + 0.22);
-      const chimeGain = ctxAudio.createGain();
-      chimeGain.gain.setValueAtTime(0.001, now);
-      chimeGain.gain.linearRampToValueAtTime(0.08, now + 0.04);
-      chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-      chime.connect(chimeGain);
-      chimeGain.connect(ctxAudio.destination);
-      chime.start(now);
-      chime.stop(now + 0.48);
+      const clap = ctxAudio.createBufferSource(); clap.buffer = noiseBuffer;
+      const clapFilter = ctxAudio.createBiquadFilter(); clapFilter.type = 'highpass'; clapFilter.frequency.value = 2400;
+      const clapGain = ctxAudio.createGain(); clapGain.gain.setValueAtTime(0.001, now); clapGain.gain.linearRampToValueAtTime(0.16, now + 0.12); clapGain.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+      clap.connect(clapFilter); clapFilter.connect(clapGain); clapGain.connect(ctxAudio.destination); clap.start(now); clap.stop(now + 1.3);
     }
 
     function playCrowdBooSfx() {
       const ctxAudio = ensureAudioContext();
       if (!ctxAudio || !noiseBuffer) return;
       const now = ctxAudio.currentTime;
-
-      // 1. Crowd boo / low-mid stadium groan
-      const booNoise = ctxAudio.createBufferSource();
-      booNoise.buffer = noiseBuffer;
-      const booFilter = ctxAudio.createBiquadFilter();
-      booFilter.type = 'bandpass';
-      booFilter.frequency.setValueAtTime(420, now);
-      booFilter.frequency.linearRampToValueAtTime(280, now + 1.25);
-      booFilter.Q.value = 1.6;
-
-      const booGain = ctxAudio.createGain();
-      booGain.gain.setValueAtTime(0.001, now);
-      booGain.gain.linearRampToValueAtTime(0.34, now + 0.18);
-      booGain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
-
-      booNoise.connect(booFilter);
-      booFilter.connect(booGain);
-      booGain.connect(ctxAudio.destination);
-      booNoise.start(now);
-      booNoise.stop(now + 1.55);
-
-      // 2. Vocal "oooo" formant drone for unmistakable boo character
-      const osc = ctxAudio.createOscillator();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(195, now + 0.05);
-      osc.frequency.linearRampToValueAtTime(145, now + 1.2);
-      const oscFilter = ctxAudio.createBiquadFilter();
-      oscFilter.type = 'lowpass';
-      oscFilter.frequency.value = 460;
-      const oscGain = ctxAudio.createGain();
-      oscGain.gain.setValueAtTime(0.001, now);
-      oscGain.gain.linearRampToValueAtTime(0.09, now + 0.2);
-      oscGain.gain.exponentialRampToValueAtTime(0.001, now + 1.35);
-
-      osc.connect(oscFilter);
-      oscFilter.connect(oscGain);
-      oscGain.connect(ctxAudio.destination);
-      osc.start(now);
-      osc.stop(now + 1.4);
+      const boo = ctxAudio.createBufferSource(); boo.buffer = noiseBuffer;
+      const booFilter = ctxAudio.createBiquadFilter(); booFilter.type = 'bandpass';
+      booFilter.frequency.setValueAtTime(420, now); booFilter.frequency.linearRampToValueAtTime(275, now + 1.25); booFilter.Q.value = 1.6;
+      const booGain = ctxAudio.createGain(); booGain.gain.setValueAtTime(0.001, now); booGain.gain.linearRampToValueAtTime(0.34, now + 0.18); booGain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+      boo.connect(booFilter); booFilter.connect(booGain); booGain.connect(ctxAudio.destination); boo.start(now); boo.stop(now + 1.55);
     }
 
     const GOOGLE_CLIENT_ID = "281461594707-shb4iadtbtev48ue1bo2ltbv7bpk9um4.apps.googleusercontent.com";
@@ -809,28 +601,15 @@
     function mergeStatsObjects(localObj, cloudObj) {
       if (!cloudObj || typeof cloudObj !== "object") return localObj;
       const mergedDailySeconds = { ...(cloudObj.dailySeconds || {}) };
-      for (const [dayKey, secVal] of Object.entries(localObj.dailySeconds || {})) {
-        mergedDailySeconds[dayKey] = Math.max(mergedDailySeconds[dayKey] || 0, Number(secVal) || 0);
-      }
-      const sections = ["PITCHING", "SAFE_OUT", "FAIR_FOUL"];
+      for (const [dayKey, secVal] of Object.entries(localObj.dailySeconds || {})) mergedDailySeconds[dayKey] = Math.max(mergedDailySeconds[dayKey] || 0, Number(secVal) || 0);
       const mergedBySection = {};
-      for (const sec of sections) {
+      ["PITCHING", "SAFE_OUT", "FAIR_FOUL"].forEach(sec => {
         const lSec = (localObj.bySection && localObj.bySection[sec]) || { calls: 0, correct: 0 };
         const cSec = (cloudObj.bySection && cloudObj.bySection[sec]) || { calls: 0, correct: 0 };
-        mergedBySection[sec] = {
-          calls: Math.max(Number(lSec.calls) || 0, Number(cSec.calls) || 0),
-          correct: Math.max(Number(lSec.correct) || 0, Number(cSec.correct) || 0)
-        };
-      }
-      const localHist = Array.isArray(localObj.pitchHistory) ? localObj.pitchHistory : [];
-      const cloudHist = Array.isArray(cloudObj.pitchHistory) ? cloudObj.pitchHistory : [];
-      const seenIds = new Set();
-      const mergedHistory = [...localHist, ...cloudHist].filter(item => {
-        if (!item || !item.id || seenIds.has(item.id)) return false;
-        seenIds.add(item.id);
-        return true;
-      }).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 120);
-
+        mergedBySection[sec] = { calls: Math.max(Number(lSec.calls) || 0, Number(cSec.calls) || 0), correct: Math.max(Number(lSec.correct) || 0, Number(cSec.correct) || 0) };
+      });
+      const seen = new Set();
+      const mergedHistory = [...(localObj.pitchHistory || []), ...(cloudObj.pitchHistory || [])].filter(item => item && item.id && !seen.has(item.id) && seen.add(item.id)).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 120);
       return {
         freePitches: Math.max(Number(localObj.freePitches) || 0, Number(cloudObj.freePitches) || 0),
         dailyPitches: Math.max(Number(localObj.dailyPitches) || 0, Number(cloudObj.dailyPitches) || 0),
@@ -840,80 +619,41 @@
         bestStreak: Math.max(Number(localObj.bestStreak) || 0, Number(cloudObj.bestStreak) || 0),
         currentStreak: Number(cloudObj.currentStreak) || Number(localObj.currentStreak) || 0,
         totalSecondsPlayed: Math.max(Number(localObj.totalSecondsPlayed) || 0, Number(cloudObj.totalSecondsPlayed) || 0),
-        dailySeconds: mergedDailySeconds,
-        bySection: mergedBySection,
-        pitchHistory: mergedHistory
+        dailySeconds: mergedDailySeconds, bySection: mergedBySection, pitchHistory: mergedHistory
       };
     }
 
     async function pushStatsToCloud() {
       if (!FIREBASE_DB_URL || !googleUser || !googleUser.email) return;
-      const key = getUserCloudKey(googleUser);
-      if (!key) return;
-      const baseUrl = FIREBASE_DB_URL.replace(/\/+$/, "");
-      try {
-        await fetch(`${baseUrl}/ptp_users/${encodeURIComponent(key)}/stats.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...statsData, updatedAt: Date.now(), email: googleUser.email })
-        });
-      } catch (err) {
-        console.warn("Cloud stats push skipped:", err);
-      }
+      const key = getUserCloudKey(googleUser); if (!key) return;
+      try { await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, "")}/ptp_users/${encodeURIComponent(key)}/stats.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...statsData, updatedAt: Date.now(), email: googleUser.email }) }); } catch {}
     }
 
     async function pullAndMergeCloudStats() {
       if (!FIREBASE_DB_URL || !googleUser || !googleUser.email) return;
-      const key = getUserCloudKey(googleUser);
-      if (!key) return;
-      const baseUrl = FIREBASE_DB_URL.replace(/\/+$/, "");
+      const key = getUserCloudKey(googleUser); if (!key) return;
       try {
-        const res = await fetch(`${baseUrl}/ptp_users/${encodeURIComponent(key)}/stats.json`);
+        const res = await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, "")}/ptp_users/${encodeURIComponent(key)}/stats.json`);
         if (!res.ok) return;
         const cloudStats = await res.json();
-        if (cloudStats) {
-          statsData = mergeStatsObjects(statsData, cloudStats);
-          localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(statsData));
-          renderStatsView();
-          renderZonePlot();
-          renderMiniPitchLog();
-        }
+        if (cloudStats) { statsData = mergeStatsObjects(statsData, cloudStats); localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(statsData)); renderStatsView(); renderZonePlot(); }
         await pushStatsToCloud();
-      } catch (err) {
-        console.warn("Cloud stats pull skipped:", err);
-      }
+      } catch {}
     }
 
-    const canvas = document.getElementById('fieldCanvas');
-    const ctx = canvas.getContext('2d');
-    const zoneCanvas = document.getElementById('zonePlotCanvas');
-    const zctx = zoneCanvas.getContext('2d');
+    const canvas = document.getElementById('fieldCanvas'), ctx = canvas.getContext('2d');
+    const zoneCanvas = document.getElementById('zonePlotCanvas'), zctx = zoneCanvas.getContext('2d');
+    const headerBackBtn = document.getElementById('headerBackBtn'), headerAuthChip = document.getElementById('headerAuthChip');
+    const headerAuthAvatar = document.getElementById('headerAuthAvatar'), headerAuthText = document.getElementById('headerAuthText');
+    const sessionBadge = document.getElementById('sessionBadge'), hudAccTag = document.getElementById('hudAccTag'), hudStreakTag = document.getElementById('hudStreakTag');
+    const timerBadge = document.getElementById('timerBadge'), timerBarFill = document.getElementById('timerBarFill'), circlesRow = document.getElementById('circlesRow');
+    const resultBanner = document.getElementById('resultBanner'), playInfoEl = document.getElementById('playInfo'), promptText = document.getElementById('promptText');
+    const leftCallBtn = document.getElementById('leftCallBtn'), rightCallBtn = document.getElementById('rightCallBtn'), nextBtn = document.getElementById('nextBtn');
+    const endScreen = document.getElementById('endScreen'), replayZoneBtn = document.getElementById('replayZoneBtn');
 
-    const headerBackBtn = document.getElementById('headerBackBtn');
-    const headerAuthChip = document.getElementById('headerAuthChip');
-    const headerAuthAvatar = document.getElementById('headerAuthAvatar');
-    const headerAuthText = document.getElementById('headerAuthText');
-    const sessionBadge = document.getElementById('sessionBadge');
-    const hudAccPill = document.getElementById('hudAccPill');
-    const hudStreakPill = document.getElementById('hudStreakPill');
-    const timerBadge = document.getElementById('timerBadge');
-    const timerBarFill = document.getElementById('timerBarFill');
-    const circlesRow = document.getElementById('circlesRow');
-    const resultBanner = document.getElementById('resultBanner');
-    const playInfoEl = document.getElementById('playInfo');
-    const promptText = document.getElementById('promptText');
-    const leftCallBtn = document.getElementById('leftCallBtn');
-    const rightCallBtn = document.getElementById('rightCallBtn');
-    const nextBtn = document.getElementById('nextBtn');
-    const endScreen = document.getElementById('endScreen');
-    const replayZoneBtn = document.getElementById('replayZoneBtn');
-    const miniPitchLog = document.getElementById('miniPitchLog');
-
-    const ZONE = { left: 335, right: 465, top: 290, bottom: 435 };
-    const BALL_RADIUS = 12.5;
+    const ZONE = { left: 335, right: 465, top: 290, bottom: 435 }, BALL_RADIUS = 12.5;
     const DIAMOND = { home: { x: 400, y: 525 }, first: { x: 615, y: 390 }, second: { x: 400, y: 270 }, third: { x: 185, y: 390 }, mound: { x: 400, y: 395 } };
     const FOUL_POLES = { left: { x: 56, y: 292, topY: 102 }, right: { x: 744, y: 292, topY: 102 } };
-
     const PITCH_TYPES = [
       { name: "4-Seam Fastball", mph: [94, 99], breakX: 0, breakY: -6 },
       { name: "12-6 Curveball", mph: [78, 83], breakX: 6, breakY: 46 },
@@ -922,7 +662,6 @@
       { name: "Cutter", mph: [89, 93], breakX: 24, breakY: 5 },
       { name: "Sinker", mph: [91, 95], breakX: -28, breakY: 20 }
     ];
-
     const SECTION_LABELS = { PITCHING: "BALLS & STRIKES", SAFE_OUT: "SAFE OR OUT", FAIR_FOUL: "FAIR OR FOUL" };
     const DIFFICULTY_DESC = {
       PITCHING: { EASY: "Strike zone stays visible the whole time.", MEDIUM: "Zone fades into a faint outline on delivery.", HARD: "Zone flashes briefly, then disappears until wrong call.", CHALLENGE: "No strike zone shown unless your call is wrong." },
@@ -933,7 +672,6 @@
     const FIRST_DAILY_YEAR = 2027, FIRST_DAILY_MONTH = 0, FIRST_DAILY_DATE_STR = '2027-01-01';
     let currentView = 'MENU', gameType = 'FREE', section = 'PITCHING', calSection = 'PITCHING', difficulty = 'EASY';
     let selectedDailyDateStr = FIRST_DAILY_DATE_STR, calViewYear = 2027, calViewMonth = 0;
-
     const TOTAL_PLAYS = 10, CALL_TIME_LIMIT_MS = 10000;
     let currentPlayIndex = 0, results = [], sessionPitches = [], playDeck = [];
     let gameState = 'IDLE', currentPlay = null, animProgress = 0, lastCallCorrect = false;
@@ -944,73 +682,38 @@
     let googleUser = loadGoogleUser(), statsData = loadStatsData(), activePlayTickStart = null, gsiInitialized = false;
 
     function decodeJwtPayload(token) {
-      const base64Url = token.split('.')[1];
-      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
-      return JSON.parse(decodeURIComponent(atob(padded).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+      const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(decodeURIComponent(atob(b64.padEnd(b64.length + ((4 - (b64.length % 4)) % 4), '=')).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
     }
 
-    function handleCredentialResponse(response) {
-      if (!response || !response.credential) return;
-      try {
-        const user = decodeJwtPayload(response.credential);
-        if (!user.email) return;
-        saveGoogleUser({ sub: user.sub || '', name: user.name || user.email, email: user.email, picture: user.picture || '' });
-      } catch (err) { console.error('Failed to decode Google credential:', err); }
+    function handleCredentialResponse(r) {
+      if (!r || !r.credential) return;
+      try { const u = decodeJwtPayload(r.credential); if (u.email) saveGoogleUser({ sub: u.sub || '', name: u.name || u.email, email: u.email, picture: u.picture || '' }); } catch {}
     }
 
     function initGoogleIdentityButton() {
-      const btnContainer = document.getElementById('g_id_signin');
-      if (!btnContainer) return;
-      if (window.google && window.google.accounts && window.google.accounts.id) {
-        if (!gsiInitialized) {
-          google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleCredentialResponse });
-          gsiInitialized = true;
-        }
-        btnContainer.innerHTML = '';
-        google.accounts.id.renderButton(btnContainer, { theme: 'outline', size: 'large' });
+      const el = document.getElementById('g_id_signin'); if (!el) return;
+      if (window.google?.accounts?.id) {
+        if (!gsiInitialized) { google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleCredentialResponse }); gsiInitialized = true; }
+        el.innerHTML = ''; google.accounts.id.renderButton(el, { theme: 'outline', size: 'large' });
         if (!googleUser) google.accounts.id.prompt();
       }
     }
 
     function loadGoogleUser() {
-      try {
-        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (!parsed || !parsed.email || parsed.email.toLowerCase() === 'umpire@gmail.com') { localStorage.removeItem(AUTH_STORAGE_KEY); return null; }
-        return parsed;
-      } catch { return null; }
+      try { const p = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY)); if (!p?.email || p.email.toLowerCase() === 'umpire@gmail.com') { localStorage.removeItem(AUTH_STORAGE_KEY); return null; } return p; } catch { return null; }
     }
 
-    function saveGoogleUser(user) {
-      if (user && user.email) { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user)); googleUser = user; }
-      else { localStorage.removeItem(AUTH_STORAGE_KEY); googleUser = null; }
-      syncAuthUI();
-      pullAndMergeCloudStats();
+    function saveGoogleUser(u) {
+      if (u?.email) { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(u)); googleUser = u; } else { localStorage.removeItem(AUTH_STORAGE_KEY); googleUser = null; }
+      syncAuthUI(); pullAndMergeCloudStats();
     }
 
     function loadStatsData() {
-      const fallback = {
-        freePitches: 0, dailyPitches: 0, totalCalls: 0, correctCalls: 0, wrongCalls: 0,
-        bestStreak: 0, currentStreak: 0, totalSecondsPlayed: 0, dailySeconds: {},
-        bySection: { PITCHING: { calls: 0, correct: 0 }, SAFE_OUT: { calls: 0, correct: 0 }, FAIR_FOUL: { calls: 0, correct: 0 } },
-        pitchHistory: []
-      };
+      const fallback = { freePitches: 0, dailyPitches: 0, totalCalls: 0, correctCalls: 0, wrongCalls: 0, bestStreak: 0, currentStreak: 0, totalSecondsPlayed: 0, dailySeconds: {}, bySection: { PITCHING: { calls: 0, correct: 0 }, SAFE_OUT: { calls: 0, correct: 0 }, FAIR_FOUL: { calls: 0, correct: 0 } }, pitchHistory: [] };
       try {
-        const raw = localStorage.getItem(STATS_STORAGE_KEY);
-        if (!raw) return fallback;
-        const parsed = JSON.parse(raw);
-        return {
-          ...fallback, ...parsed,
-          dailySeconds: parsed.dailySeconds || {},
-          bySection: {
-            PITCHING: { calls: 0, correct: 0, ...(parsed.bySection?.PITCHING || {}) },
-            SAFE_OUT: { calls: 0, correct: 0, ...(parsed.bySection?.SAFE_OUT || {}) },
-            FAIR_FOUL: { calls: 0, correct: 0, ...(parsed.bySection?.FAIR_FOUL || {}) }
-          },
-          pitchHistory: Array.isArray(parsed.pitchHistory) ? parsed.pitchHistory : []
-        };
+        const p = JSON.parse(localStorage.getItem(STATS_STORAGE_KEY)); if (!p) return fallback;
+        return { ...fallback, ...p, dailySeconds: p.dailySeconds || {}, bySection: { PITCHING: { calls: 0, correct: 0, ...(p.bySection?.PITCHING || {}) }, SAFE_OUT: { calls: 0, correct: 0, ...(p.bySection?.SAFE_OUT || {}) }, FAIR_FOUL: { calls: 0, correct: 0, ...(p.bySection?.FAIR_FOUL || {}) } }, pitchHistory: Array.isArray(p.pitchHistory) ? p.pitchHistory : [] };
       } catch { return fallback; }
     }
 
@@ -1018,74 +721,52 @@
 
     function recordPlayTimeSeconds(sec) {
       if (!sec || sec <= 0) return;
-      const rounded = Math.min(30, sec);
-      const todayKey = getRealTodayDateStr();
-      statsData.totalSecondsPlayed += rounded;
-      statsData.dailySeconds[todayKey] = (statsData.dailySeconds[todayKey] || 0) + rounded;
+      const k = getRealTodayDateStr();
+      statsData.totalSecondsPlayed += Math.min(30, sec);
+      statsData.dailySeconds[k] = (statsData.dailySeconds[k] || 0) + Math.min(30, sec);
       persistStats();
     }
 
     function recordPitchAttempt(modeType, secKey, wasCorrect, entry) {
-      if (modeType === 'FREE') statsData.freePitches += 1;
-      else statsData.dailyPitches += 1;
+      if (modeType === 'FREE') statsData.freePitches += 1; else statsData.dailyPitches += 1;
       statsData.totalCalls += 1;
       if (wasCorrect) { statsData.correctCalls += 1; statsData.currentStreak += 1; statsData.bestStreak = Math.max(statsData.bestStreak, statsData.currentStreak); }
       else { statsData.wrongCalls += 1; statsData.currentStreak = 0; }
       if (statsData.bySection[secKey]) { statsData.bySection[secKey].calls += 1; if (wasCorrect) statsData.bySection[secKey].correct += 1; }
-      statsData.pitchHistory.unshift(entry);
-      statsData.pitchHistory = statsData.pitchHistory.slice(0, 120);
-      persistStats();
-      updateLiveHudPills();
+      statsData.pitchHistory.unshift(entry); statsData.pitchHistory = statsData.pitchHistory.slice(0, 120);
+      persistStats(); updateHudTags();
     }
 
-    function updateLiveHudPills() {
+    function updateHudTags() {
       const acc = statsData.totalCalls > 0 ? Math.round((statsData.correctCalls / statsData.totalCalls) * 100) : 0;
-      hudAccPill.textContent = `ACC: ${acc}%`;
-      hudStreakPill.textContent = `STREAK: ${statsData.currentStreak}`;
+      hudAccTag.textContent = `ACC: ${acc}%`;
+      hudStreakTag.textContent = `STREAK: ${statsData.currentStreak}`;
     }
 
-    function formatDuration(totalSec) {
-      const s = Math.max(0, Math.floor(totalSec));
-      const hours = Math.floor(s / 3600), mins = Math.floor((s % 3600) / 60), secs = s % 60;
-      return hours > 0 ? `${hours}h ${mins}m ${secs}s` : `${mins}m ${secs}s`;
-    }
+    function formatDuration(s) { const n = Math.max(0, Math.floor(s)), h = Math.floor(n / 3600), m = Math.floor((n % 3600) / 60), sec = n % 60; return h > 0 ? `${h}h ${m}m ${sec}s` : `${m}m ${sec}s`; }
 
     function syncAuthUI() {
-      const lockBadge = document.getElementById('menuStatsLockBadge');
-      const userAvatarEl = document.getElementById('statsUserAvatar');
-      const userTextEl = document.getElementById('statsUserText');
-      if (googleUser && googleUser.email) {
-        headerAuthChip.style.display = 'inline-flex';
-        headerAuthText.textContent = googleUser.email;
+      const lockBadge = document.getElementById('menuStatsLockBadge'), userAvatarEl = document.getElementById('statsUserAvatar'), userTextEl = document.getElementById('statsUserText');
+      if (googleUser?.email) {
+        headerAuthChip.style.display = 'inline-flex'; headerAuthText.textContent = googleUser.email;
         if (googleUser.picture) { headerAuthAvatar.src = googleUser.picture; headerAuthAvatar.style.display = 'block'; }
         if (userTextEl) userTextEl.textContent = `${googleUser.name} • ${googleUser.email}`;
         if (userAvatarEl && googleUser.picture) { userAvatarEl.src = googleUser.picture; userAvatarEl.style.display = 'block'; }
         if (lockBadge) lockBadge.textContent = '✓ UNLOCKED';
-      } else {
-        headerAuthChip.style.display = 'none';
-        if (lockBadge) lockBadge.textContent = '🔒 GOOGLE LOGIN';
-        initGoogleIdentityButton();
-      }
+      } else { headerAuthChip.style.display = 'none'; if (lockBadge) lockBadge.textContent = '🔒 GOOGLE LOGIN'; initGoogleIdentityButton(); }
       renderStatsView();
     }
 
-    function signOutGoogle() {
-      if (window.google && window.google.accounts && window.google.accounts.id) google.accounts.id.disableAutoSelect();
-      saveGoogleUser(null);
-      initGoogleIdentityButton();
-    }
-
+    function signOutGoogle() { if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect(); saveGoogleUser(null); initGoogleIdentityButton(); }
     function openStatsView() { syncAuthUI(); showView('STATS'); initGoogleIdentityButton(); pullAndMergeCloudStats(); }
 
     function renderStatsView() {
       const gate = document.getElementById('statsLoginGate'), dash = document.getElementById('statsDashboard');
       if (!gate || !dash) return;
-      if (!googleUser || !googleUser.email) { gate.style.display = 'block'; dash.style.display = 'none'; return; }
+      if (!googleUser?.email) { gate.style.display = 'block'; dash.style.display = 'none'; return; }
       gate.style.display = 'none'; dash.style.display = 'block';
-
       const todayKey = getRealTodayDateStr(), todaySec = statsData.dailySeconds[todayKey] || 0;
       const acc = statsData.totalCalls > 0 ? Math.round((statsData.correctCalls / statsData.totalCalls) * 100) : 0;
-
       document.getElementById('statFreePitches').textContent = statsData.freePitches;
       document.getElementById('statDailyPitches').textContent = statsData.dailyPitches;
       document.getElementById('statTotalTime').textContent = formatDuration(statsData.totalSecondsPlayed);
@@ -1096,113 +777,62 @@
       document.getElementById('statCurrentStreak').textContent = `Current: ${statsData.currentStreak}`;
       document.getElementById('statWrongCalls').textContent = statsData.wrongCalls;
 
-      const timeListEl = document.getElementById('dailyTimeList');
-      timeListEl.innerHTML = '';
-      const datesSorted = Object.keys(statsData.dailySeconds).sort().reverse();
-      if (datesSorted.length === 0) timeListEl.innerHTML = `<div class="daily-time-row"><span>${formatDisplayDate(todayKey)}</span><span>0m 0s</span></div>`;
-      else datesSorted.forEach(dKey => {
-        const row = document.createElement('div');
-        row.className = 'daily-time-row';
-        row.innerHTML = `<span>${formatDisplayDate(dKey)}</span><span>${formatDuration(statsData.dailySeconds[dKey])}</span>`;
-        timeListEl.appendChild(row);
-      });
+      const timeListEl = document.getElementById('dailyTimeList'); timeListEl.innerHTML = '';
+      const dates = Object.keys(statsData.dailySeconds).sort().reverse();
+      if (!dates.length) timeListEl.innerHTML = `<div class="daily-time-row"><span>${formatDisplayDate(todayKey)}</span><span>0m 0s</span></div>`;
+      else dates.forEach(d => { const r = document.createElement('div'); r.className = 'daily-time-row'; r.innerHTML = `<span>${formatDisplayDate(d)}</span><span>${formatDuration(statsData.dailySeconds[d])}</span>`; timeListEl.appendChild(r); });
 
-      const secListEl = document.getElementById('sectionBreakdownList');
-      secListEl.innerHTML = '';
-      ['PITCHING', 'SAFE_OUT', 'FAIR_FOUL'].forEach(secKey => {
-        const sObj = statsData.bySection[secKey] || { calls: 0, correct: 0 };
-        const pct = sObj.calls > 0 ? Math.round((sObj.correct / sObj.calls) * 100) : 0;
-        const item = document.createElement('div');
-        item.className = 'section-stat-item';
-        item.innerHTML = `<span>${SECTION_LABELS[secKey]}</span><span>${sObj.correct}/${sObj.calls} (${pct}%)</span>`;
-        secListEl.appendChild(item);
-      });
+      const secListEl = document.getElementById('sectionBreakdownList'); secListEl.innerHTML = '';
+      ['PITCHING', 'SAFE_OUT', 'FAIR_FOUL'].forEach(k => { const o = statsData.bySection[k] || { calls: 0, correct: 0 }, pct = o.calls ? Math.round((o.correct / o.calls) * 100) : 0; const item = document.createElement('div'); item.className = 'section-stat-item'; item.innerHTML = `<span>${SECTION_LABELS[k]}</span><span>${o.correct}/${o.calls} (${pct}%)</span>`; secListEl.appendChild(item); });
 
-      const logEl = document.getElementById('statsPitchLog');
-      logEl.innerHTML = '';
+      const logEl = document.getElementById('statsPitchLog'); logEl.innerHTML = '';
       const hist = (statsData.pitchHistory || []).slice(0, 25);
-      if (hist.length === 0) logEl.innerHTML = `<div class="daily-time-row"><span>No pitches recorded yet</span><span>—</span></div>`;
-      else hist.forEach(item => {
-        const row = document.createElement('div');
-        row.className = `pitch-log-item ${item.correct ? '' : 'wrong'}`;
-        row.innerHTML = `<span>${item.correct ? '✓' : '✕'} ${item.label || item.actualAnswer}</span><span>Call: ${item.userCall} • Actual: ${item.actualAnswer}</span>`;
-        row.onclick = () => { section = item.section || 'PITCHING'; gameType = item.gameType || 'FREE'; configureCallButtonsForSection(); showView('GAME'); selectedPitchForPlot = item; renderZonePlot(); animatePitchIntoZone(item); };
-        logEl.appendChild(row);
-      });
+      if (!hist.length) logEl.innerHTML = `<div class="daily-time-row"><span>No pitches recorded yet</span><span>—</span></div>`;
+      else hist.forEach(item => { const r = document.createElement('div'); r.className = `pitch-log-item ${item.correct ? '' : 'wrong'}`; r.innerHTML = `<span>${item.correct ? '✓' : '✕'} ${item.label || item.actualAnswer}</span><span>Call: ${item.userCall} • Actual: ${item.actualAnswer}</span>`; r.onclick = () => { section = item.section || 'PITCHING'; gameType = item.gameType || 'FREE'; configureCallButtonsForSection(); showView('GAME'); selectedPitchForPlot = item; renderZonePlot(); animatePitchIntoZone(item); }; logEl.appendChild(r); });
     }
 
     function mapZoneCoords(endX, endY) {
-      const plotW = zoneCanvas.width, plotH = zoneCanvas.height;
-      const zLeft = plotW * 0.27, zRight = plotW * 0.73, zTop = plotH * 0.24, zBottom = plotH * 0.76;
-      return { x: zLeft + ((endX - ZONE.left) / (ZONE.right - ZONE.left)) * (zRight - zLeft), y: zTop + ((endY - ZONE.top) / (ZONE.bottom - ZONE.top)) * (zBottom - zTop), zLeft, zRight, zTop, zBottom };
+      const w = zoneCanvas.width, h = zoneCanvas.height, zL = w * 0.25, zR = w * 0.75, zT = h * 0.22, zB = h * 0.78;
+      return { x: zL + ((endX - ZONE.left) / (ZONE.right - ZONE.left)) * (zR - zL), y: zT + ((endY - ZONE.top) / (ZONE.bottom - ZONE.top)) * (zB - zT), zL, zR, zT, zB };
     }
 
     function renderZonePlot(animState = null) {
       const w = zoneCanvas.width, h = zoneCanvas.height;
-      zctx.clearRect(0, 0, w, h); zctx.fillStyle = '#070d19'; zctx.fillRect(0, 0, w, h);
-      const { zLeft, zRight, zTop, zBottom } = mapZoneCoords(ZONE.left, ZONE.top);
-      const zw = zRight - zLeft, zh = zBottom - zTop;
-
-      zctx.strokeStyle = 'rgba(148, 163, 184, 0.22)'; zctx.setLineDash([4, 4]);
-      zctx.strokeRect(zLeft - 18, zTop - 18, zw + 36, zh + 36); zctx.setLineDash([]);
-      zctx.fillStyle = 'rgba(253, 224, 71, 0.08)'; zctx.fillRect(zLeft, zTop, zw, zh);
-      zctx.strokeStyle = '#fde047'; zctx.lineWidth = 2.5; zctx.strokeRect(zLeft, zTop, zw, zh);
-
+      zctx.clearRect(0, 0, w, h); zctx.fillStyle = '#050912'; zctx.fillRect(0, 0, w, h);
+      const { zL, zR, zT, zB } = mapZoneCoords(ZONE.left, ZONE.top), zw = zR - zL, zh = zB - zT;
+      zctx.fillStyle = 'rgba(253, 224, 71, 0.08)'; zctx.fillRect(zL, zT, zw, zh);
+      zctx.strokeStyle = '#fde047'; zctx.lineWidth = 2; zctx.strokeRect(zL, zT, zw, zh);
       zctx.strokeStyle = 'rgba(253, 224, 71, 0.28)'; zctx.lineWidth = 1;
       for (let i = 1; i <= 2; i++) {
-        zctx.beginPath(); zctx.moveTo(zLeft + (zw / 3) * i, zTop); zctx.lineTo(zLeft + (zw / 3) * i, zBottom); zctx.stroke();
-        zctx.beginPath(); zctx.moveTo(zLeft, zTop + (zh / 3) * i); zctx.lineTo(zRight, zTop + (zh / 3) * i); zctx.stroke();
+        zctx.beginPath(); zctx.moveTo(zL + (zw / 3) * i, zT); zctx.lineTo(zL + (zw / 3) * i, zB); zctx.stroke();
+        zctx.beginPath(); zctx.moveTo(zL, zT + (zh / 3) * i); zctx.lineTo(zR, zT + (zh / 3) * i); zctx.stroke();
       }
-
       sessionPitches.filter(p => p.section === 'PITCHING' && typeof p.endX === 'number').forEach((p, idx) => {
-        const pt = mapZoneCoords(p.endX, p.endY);
-        const isSelected = selectedPitchForPlot && selectedPitchForPlot.id === p.id;
-        zctx.save();
-        zctx.beginPath(); zctx.arc(pt.x, pt.y, isSelected ? 10 : 7.5, 0, Math.PI * 2);
+        const pt = mapZoneCoords(p.endX, p.endY), sel = selectedPitchForPlot?.id === p.id;
+        zctx.save(); zctx.beginPath(); zctx.arc(pt.x, pt.y, sel ? 7 : 5.5, 0, Math.PI * 2);
         zctx.fillStyle = p.correct ? '#22c55e' : '#ef4444'; zctx.fill();
-        zctx.lineWidth = isSelected ? 3 : 1.8; zctx.strokeStyle = isSelected ? '#fde047' : '#ffffff'; zctx.stroke();
-        zctx.fillStyle = '#070d19'; zctx.font = '900 9px Inter, sans-serif'; zctx.textAlign = 'center'; zctx.textBaseline = 'middle';
+        zctx.lineWidth = sel ? 2.5 : 1.4; zctx.strokeStyle = sel ? '#fde047' : '#ffffff'; zctx.stroke();
+        zctx.fillStyle = '#050912'; zctx.font = '900 7px Inter, sans-serif'; zctx.textAlign = 'center'; zctx.textBaseline = 'middle';
         zctx.fillText(String(idx + 1), pt.x, pt.y + 0.5); zctx.restore();
       });
-
       if (animState && typeof animState.endX === 'number') {
-        const target = mapZoneCoords(animState.endX, animState.endY), startX = w * 0.5, startY = h * 0.06, t = animState.t;
-        const curX = startX + (target.x - startX) * t, curY = startY + (target.y - startY) * t;
-        const ringColor = animState.correct ? '#22c55e' : '#ef4444';
-        zctx.save();
-        zctx.strokeStyle = animState.correct ? 'rgba(34, 197, 94, 0.55)' : 'rgba(239, 68, 68, 0.55)';
-        zctx.lineWidth = 3; zctx.beginPath(); zctx.moveTo(startX, startY); zctx.lineTo(curX, curY); zctx.stroke();
-        if (t > 0.75) { zctx.beginPath(); zctx.arc(target.x, target.y, 14 + Math.sin(t * Math.PI * 4) * 3, 0, Math.PI * 2); zctx.strokeStyle = ringColor; zctx.lineWidth = 2.5; zctx.stroke(); }
-        zctx.beginPath(); zctx.arc(curX, curY, 6.5, 0, Math.PI * 2); zctx.fillStyle = '#ffffff'; zctx.fill(); zctx.lineWidth = 2; zctx.strokeStyle = ringColor; zctx.stroke();
-        zctx.restore();
+        const target = mapZoneCoords(animState.endX, animState.endY), sx = w * 0.5, sy = h * 0.05, t = animState.t;
+        const cx = sx + (target.x - sx) * t, cy = sy + (target.y - sy) * t, col = animState.correct ? '#22c55e' : '#ef4444';
+        zctx.save(); zctx.strokeStyle = col; zctx.lineWidth = 2.5; zctx.beginPath(); zctx.moveTo(sx, sy); zctx.lineTo(cx, cy); zctx.stroke();
+        if (t > 0.72) { zctx.beginPath(); zctx.arc(target.x, target.y, 11 + Math.sin(t * Math.PI * 4) * 2.5, 0, Math.PI * 2); zctx.stroke(); }
+        zctx.beginPath(); zctx.arc(cx, cy, 5, 0, Math.PI * 2); zctx.fillStyle = '#ffffff'; zctx.fill(); zctx.stroke(); zctx.restore();
       }
     }
 
-    function animatePitchIntoZone(pitchEntry) {
-      if (!pitchEntry || typeof pitchEntry.endX !== 'number') return;
+    function animatePitchIntoZone(entry) {
+      if (!entry || typeof entry.endX !== 'number') return;
       if (zoneAnimFrameId) cancelAnimationFrame(zoneAnimFrameId);
       let t = 0;
-      const step = () => { t = Math.min(1, t + 0.065); renderZonePlot({ ...pitchEntry, t }); zoneAnimFrameId = t < 1 ? requestAnimationFrame(step) : null; };
+      const step = () => { t = Math.min(1, t + 0.07); renderZonePlot({ ...entry, t }); zoneAnimFrameId = t < 1 ? requestAnimationFrame(step) : null; };
       zoneAnimFrameId = requestAnimationFrame(step);
     }
 
     function replayLastPitchIntoZone() { const target = selectedPitchForPlot || sessionPitches[sessionPitches.length - 1]; if (target) animatePitchIntoZone(target); }
-
-    function renderMiniPitchLog() {
-      miniPitchLog.innerHTML = '';
-      if (sessionPitches.length === 0) {
-        miniPitchLog.innerHTML = `<div class="mini-log-row" style="border-left-color:#475569;cursor:default;"><span>No calls yet</span><span>0/${TOTAL_PLAYS}</span></div>`;
-        replayZoneBtn.disabled = true; return;
-      }
-      replayZoneBtn.disabled = !sessionPitches.some(p => p.section === 'PITCHING');
-      [...sessionPitches].reverse().forEach(p => {
-        const row = document.createElement('div');
-        row.className = `mini-log-row ${p.correct ? '' : 'wrong'}`;
-        row.innerHTML = `<span>#${p.playNum} ${p.correct ? '✓' : '✕'} ${p.actualAnswer}</span><span>${p.speed ? p.speed + ' MPH' : p.userCall}</span>`;
-        row.onclick = () => { selectedPitchForPlot = p; renderZonePlot(); if (p.section === 'PITCHING') animatePitchIntoZone(p); };
-        miniPitchLog.appendChild(row);
-      });
-    }
 
     function runLoadingScreen() {
       const screen = document.getElementById('loadingScreen'), fill = document.getElementById('loadingBarFill'), subtext = document.getElementById('loadingSubtext'), img = document.getElementById('loadingScreenImg');
@@ -1215,36 +845,28 @@
     }
 
     function formatDateKey(y, m, d) { return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
-    function formatDisplayDate(dateStr) { const [y, m, d] = dateStr.split('-'); return `${m}/${d}/${y}`; }
-    function getRealTodayDateStr() { const now = new Date(); return formatDateKey(now.getFullYear(), now.getMonth(), now.getDate()); }
-    function isDateUnlocked(dateStr) { return dateStr >= FIRST_DAILY_DATE_STR && dateStr <= getRealTodayDateStr(); }
-    function getDailyStorageKey(dateStr, sec, mode) { return `ptp_daily_v10_${dateStr}_${sec}_${mode}`; }
-    function getDailyRecord(dateStr, sec, mode) { try { return JSON.parse(localStorage.getItem(getDailyStorageKey(dateStr, sec, mode))); } catch { return null; } }
-    function saveDailyProgress(dateStr, sec, mode, resultsArray) { localStorage.setItem(getDailyStorageKey(dateStr, sec, mode), JSON.stringify({ dateStr, section: sec, mode, results: resultsArray, completed: resultsArray.length >= TOTAL_PLAYS, updatedAt: Date.now() })); }
+    function formatDisplayDate(s) { const [y, m, d] = s.split('-'); return `${m}/${d}/${y}`; }
+    function getRealTodayDateStr() { const n = new Date(); return formatDateKey(n.getFullYear(), n.getMonth(), n.getDate()); }
+    function isDateUnlocked(s) { return s >= FIRST_DAILY_DATE_STR && s <= getRealTodayDateStr(); }
+    function getDailyStorageKey(s, sec, m) { return `ptp_daily_v10_${s}_${sec}_${m}`; }
+    function getDailyRecord(s, sec, m) { try { return JSON.parse(localStorage.getItem(getDailyStorageKey(s, sec, m))); } catch { return null; } }
+    function saveDailyProgress(s, sec, m, res) { localStorage.setItem(getDailyStorageKey(s, sec, m), JSON.stringify({ dateStr: s, section: sec, mode: m, results: res, completed: res.length >= TOTAL_PLAYS, updatedAt: Date.now() })); }
 
     function findMostRecentInProgressDaily() {
       let latest = null;
       for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith('ptp_daily_v10_')) {
-          try {
-            const data = JSON.parse(localStorage.getItem(key));
-            if (data && isDateUnlocked(data.dateStr) && !data.completed && Array.isArray(data.results) && data.results.length > 0 && data.results.length < TOTAL_PLAYS) {
-              if (!latest || (data.updatedAt || 0) > (latest.updatedAt || 0)) latest = data;
-            }
-          } catch {}
+        const k = localStorage.key(i);
+        if (k?.startsWith('ptp_daily_v10_')) {
+          try { const d = JSON.parse(localStorage.getItem(k)); if (d && isDateUnlocked(d.dateStr) && !d.completed && Array.isArray(d.results) && d.results.length > 0 && d.results.length < TOTAL_PLAYS && (!latest || (d.updatedAt || 0) > (latest.updatedAt || 0))) latest = d; } catch {}
         }
       }
       return latest;
     }
 
     function refreshMenuResumeBanner() {
-      const banner = document.getElementById('menuResumeBanner'), inProgress = findMostRecentInProgressDaily();
-      if (inProgress) {
-        document.getElementById('menuResumeText').textContent = `${formatDisplayDate(inProgress.dateStr)} • ${SECTION_LABELS[inProgress.section] || inProgress.section} • ${inProgress.mode} (${inProgress.results.length}/10 Calls Made)`;
-        document.getElementById('menuResumeBtn').onclick = () => startDailyChallenge(inProgress.dateStr, inProgress.section, inProgress.mode);
-        banner.style.display = 'flex';
-      } else banner.style.display = 'none';
+      const banner = document.getElementById('menuResumeBanner'), ip = findMostRecentInProgressDaily();
+      if (ip) { document.getElementById('menuResumeText').textContent = `${formatDisplayDate(ip.dateStr)} • ${SECTION_LABELS[ip.section] || ip.section} • ${ip.mode} (${ip.results.length}/10 Calls Made)`; document.getElementById('menuResumeBtn').onclick = () => startDailyChallenge(ip.dateStr, ip.section, ip.mode); banner.style.display = 'flex'; }
+      else banner.style.display = 'none';
     }
 
     function stopAllTimers() {
@@ -1267,177 +889,120 @@
       }, 50);
     }
 
-    function showView(viewName) {
-      stopAllTimers(); currentView = viewName;
-      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
-      if (viewName === 'MENU') { document.getElementById('viewMenu').classList.add('active'); headerBackBtn.style.display = 'none'; refreshMenuResumeBanner(); syncAuthUI(); }
-      else if (viewName === 'STATS') { document.getElementById('viewStats').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; renderStatsView(); initGoogleIdentityButton(); pullAndMergeCloudStats(); }
-      else if (viewName === 'CALENDAR') { document.getElementById('viewCalendar').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; }
-      else { document.getElementById('viewGame').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = gameType === 'DAILY' ? 'CALENDAR' : 'MAIN MENU'; updateLiveHudPills(); renderZonePlot(); renderMiniPitchLog(); }
+    function showView(v) {
+      stopAllTimers(); currentView = v; document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      if (v === 'MENU') { document.getElementById('viewMenu').classList.add('active'); headerBackBtn.style.display = 'none'; refreshMenuResumeBanner(); syncAuthUI(); }
+      else if (v === 'STATS') { document.getElementById('viewStats').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; renderStatsView(); initGoogleIdentityButton(); pullAndMergeCloudStats(); }
+      else if (v === 'CALENDAR') { document.getElementById('viewCalendar').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; }
+      else { document.getElementById('viewGame').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = gameType === 'DAILY' ? 'CALENDAR' : 'MAIN MENU'; updateHudTags(); renderZonePlot(); }
     }
 
     function goBack() { stopAllTimers(); if (currentView === 'GAME' && gameType === 'DAILY') openDailyCalendar(section); else showView('MENU'); }
     function toggleFreePlayPanel() { document.getElementById('freePlayPanel').classList.toggle('open'); renderFreeDifficultyCards(); }
-
-    function selectFreeSection(sec) {
-      section = sec;
-      document.querySelectorAll('#freePlayPanel .section-pill-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.sec === sec));
-      renderFreeDifficultyCards();
-    }
+    function selectFreeSection(sec) { section = sec; document.querySelectorAll('#freePlayPanel .section-pill-btn').forEach(b => b.classList.toggle('active', b.dataset.sec === sec)); renderFreeDifficultyCards(); }
 
     function renderFreeDifficultyCards() {
       const grid = document.getElementById('freeDifficultyGrid'); grid.innerHTML = '';
       [{ key: 'EASY', label: 'EASY', cls: 'bg-easy' }, { key: 'MEDIUM', label: 'MEDIUM', cls: 'bg-medium' }, { key: 'HARD', label: 'HARD', cls: 'bg-hard' }, { key: 'CHALLENGE', label: 'CHALLENGE', cls: 'bg-challenge' }].forEach(m => {
-        const btn = document.createElement('button'); btn.className = `mode-choice-btn ${m.cls}`;
-        btn.innerHTML = `<span class="m-title">${m.label}</span><span class="m-desc">${DIFFICULTY_DESC[section][m.key]}</span>`;
-        btn.onclick = () => startFreePlay(section, m.key); grid.appendChild(btn);
+        const b = document.createElement('button'); b.className = `mode-choice-btn ${m.cls}`; b.innerHTML = `<span class="m-title">${m.label}</span><span class="m-desc">${DIFFICULTY_DESC[section][m.key]}</span>`; b.onclick = () => startFreePlay(section, m.key); grid.appendChild(b);
       });
     }
 
-    function openDailyCalendar(preselectSec = null) {
-      if (preselectSec) calSection = preselectSec;
-      document.querySelectorAll('.cal-section-tabs .section-pill-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.calsec === calSection));
-      const [y, m] = selectedDailyDateStr.split('-').map(Number);
-      calViewYear = Math.max(FIRST_DAILY_YEAR, y);
-      calViewMonth = (calViewYear === FIRST_DAILY_YEAR) ? Math.max(FIRST_DAILY_MONTH, m - 1) : (m - 1);
+    function openDailyCalendar(pre = null) {
+      if (pre) calSection = pre;
+      document.querySelectorAll('.cal-section-tabs .section-pill-btn').forEach(b => b.classList.toggle('active', b.dataset.calsec === calSection));
+      const [y, m] = selectedDailyDateStr.split('-').map(Number); calViewYear = Math.max(FIRST_DAILY_YEAR, y); calViewMonth = (calViewYear === FIRST_DAILY_YEAR) ? Math.max(FIRST_DAILY_MONTH, m - 1) : (m - 1);
       renderCalendar(); renderSelectedDayModes(); showView('CALENDAR');
     }
 
-    function selectCalendarSection(sec) { calSection = sec; document.querySelectorAll('.cal-section-tabs .section-pill-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.calsec === sec)); renderCalendar(); renderSelectedDayModes(); }
-
-    function changeMonth(delta) {
-      let nm = calViewMonth + delta, ny = calViewYear;
-      if (nm < 0) { nm = 11; ny--; } else if (nm > 11) { nm = 0; ny++; }
-      if (ny < FIRST_DAILY_YEAR || (ny === FIRST_DAILY_YEAR && nm < FIRST_DAILY_MONTH)) return;
-      calViewYear = ny; calViewMonth = nm; renderCalendar();
-    }
+    function selectCalendarSection(sec) { calSection = sec; document.querySelectorAll('.cal-section-tabs .section-pill-btn').forEach(b => b.classList.toggle('active', b.dataset.calsec === sec)); renderCalendar(); renderSelectedDayModes(); }
+    function changeMonth(delta) { let nm = calViewMonth + delta, ny = calViewYear; if (nm < 0) { nm = 11; ny--; } else if (nm > 11) { nm = 0; ny++; } if (ny < FIRST_DAILY_YEAR || (ny === FIRST_DAILY_YEAR && nm < FIRST_DAILY_MONTH)) return; calViewYear = ny; calViewMonth = nm; renderCalendar(); }
 
     function renderCalendar() {
-      const monthNames = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
-      document.getElementById('calMonthTitle').textContent = `${monthNames[calViewMonth]} ${calViewYear}`;
+      const names = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+      document.getElementById('calMonthTitle').textContent = `${names[calViewMonth]} ${calViewYear}`;
       document.getElementById('prevMonthBtn').disabled = (calViewYear === FIRST_DAILY_YEAR && calViewMonth === FIRST_DAILY_MONTH);
-      const calGrid = document.getElementById('calGrid'); calGrid.innerHTML = '';
-      const firstDay = new Date(calViewYear, calViewMonth, 1).getDay(), daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate(), todayStr = getRealTodayDateStr();
-      for (let i = 0; i < firstDay; i++) { const e = document.createElement('div'); e.className = 'cal-day empty'; calGrid.appendChild(e); }
+      const grid = document.getElementById('calGrid'); grid.innerHTML = '';
+      const first = new Date(calViewYear, calViewMonth, 1).getDay(), days = new Date(calViewYear, calViewMonth + 1, 0).getDate(), today = getRealTodayDateStr();
+      for (let i = 0; i < first; i++) { const e = document.createElement('div'); e.className = 'cal-day empty'; grid.appendChild(e); }
       const modes = ['EASY', 'MEDIUM', 'HARD', 'CHALLENGE'];
-      for (let day = 1; day <= daysInMonth; day++) {
-        const dateStr = formatDateKey(calViewYear, calViewMonth, day), unlocked = isDateUnlocked(dateStr);
-        const cell = document.createElement('div'); cell.className = 'cal-day';
-        if (!unlocked) cell.classList.add('disabled');
-        if (dateStr === selectedDailyDateStr) cell.classList.add('selected');
-        if (dateStr === todayStr) cell.classList.add('today-ring');
-        cell.innerHTML = `<span>${day}</span>`;
-        if (unlocked) {
-          const dotsWrap = document.createElement('div'); dotsWrap.className = 'cal-day-dots';
-          modes.forEach(m => { const rec = getDailyRecord(dateStr, calSection, m); if (rec && rec.results && rec.results.length > 0) { const dot = document.createElement('div'); dot.className = rec.completed ? 'cal-dot' : 'cal-dot in-progress'; dotsWrap.appendChild(dot); } });
-          if (dotsWrap.children.length > 0) cell.appendChild(dotsWrap);
-        }
-        cell.onclick = () => { selectedDailyDateStr = dateStr; renderCalendar(); renderSelectedDayModes(); };
-        calGrid.appendChild(cell);
+      for (let d = 1; d <= days; d++) {
+        const ds = formatDateKey(calViewYear, calViewMonth, d), un = isDateUnlocked(ds), c = document.createElement('div');
+        c.className = 'cal-day'; if (!un) c.classList.add('disabled'); if (ds === selectedDailyDateStr) c.classList.add('selected'); if (ds === today) c.classList.add('today-ring');
+        c.innerHTML = `<span>${d}</span>`;
+        if (un) { const dw = document.createElement('div'); dw.className = 'cal-day-dots'; modes.forEach(m => { const rec = getDailyRecord(ds, calSection, m); if (rec?.results?.length) { const dot = document.createElement('div'); dot.className = rec.completed ? 'cal-dot' : 'cal-dot in-progress'; dw.appendChild(dot); } }); if (dw.children.length) c.appendChild(dw); }
+        c.onclick = () => { selectedDailyDateStr = ds; renderCalendar(); renderSelectedDayModes(); }; grid.appendChild(c);
       }
     }
 
     function renderSelectedDayModes() {
-      const displayDate = formatDisplayDate(selectedDailyDateStr);
-      document.getElementById('selectedDayTitle').textContent = `${SECTION_LABELS[calSection]} • ${displayDate}`;
-      const container = document.getElementById('dailyModesContainer'); container.innerHTML = '';
-      if (!isDateUnlocked(selectedDailyDateStr)) { container.innerHTML = `<div class="locked-day-notice">🔒 Locked until ${displayDate}. Daily Challenges start 01/01/2027 and unlock on each day as it arrives.</div>`; return; }
+      const disp = formatDisplayDate(selectedDailyDateStr); document.getElementById('selectedDayTitle').textContent = `${SECTION_LABELS[calSection]} • ${disp}`;
+      const con = document.getElementById('dailyModesContainer'); con.innerHTML = '';
+      if (!isDateUnlocked(selectedDailyDateStr)) { con.innerHTML = `<div class="locked-day-notice">🔒 Locked until ${disp}. Daily Challenges start 01/01/2027 and unlock on each day as it arrives.</div>`; return; }
       const grid = document.createElement('div'); grid.className = 'daily-modes-grid';
       [{ key: 'EASY', label: 'EASY', cls: 'bg-easy' }, { key: 'MEDIUM', label: 'MEDIUM', cls: 'bg-medium' }, { key: 'HARD', label: 'HARD', cls: 'bg-hard' }, { key: 'CHALLENGE', label: 'CHALLENGE', cls: 'bg-challenge' }].forEach(m => {
-        const rec = getDailyRecord(selectedDailyDateStr, calSection, m.key);
-        let statusText = 'PLAY ▶', isResume = false;
-        if (rec && Array.isArray(rec.results)) {
-          if (rec.completed || rec.results.length >= TOTAL_PLAYS) statusText = `✓ ${rec.results.filter(Boolean).length}/10`;
-          else if (rec.results.length > 0) { statusText = `RESUME ACTIVITY (${rec.results.length}/10) ▶`; isResume = true; }
-        }
-        const btn = document.createElement('button'); btn.className = `daily-mode-card ${m.cls}`;
-        btn.innerHTML = `<span class="dm-name">${m.label}</span><span class="dm-status ${isResume ? 'resume-pill' : ''}">${statusText}</span>`;
-        btn.onclick = () => startDailyChallenge(selectedDailyDateStr, calSection, m.key);
-        grid.appendChild(btn);
+        const rec = getDailyRecord(selectedDailyDateStr, calSection, m.key); let st = 'PLAY ▶', res = false;
+        if (rec?.results) { if (rec.completed || rec.results.length >= TOTAL_PLAYS) st = `✓ ${rec.results.filter(Boolean).length}/10`; else if (rec.results.length > 0) { st = `RESUME ACTIVITY (${rec.results.length}/10) ▶`; res = true; } }
+        const b = document.createElement('button'); b.className = `daily-mode-card ${m.cls}`; b.innerHTML = `<span class="dm-name">${m.label}</span><span class="dm-status ${res ? 'resume-pill' : ''}">${st}</span>`; b.onclick = () => startDailyChallenge(selectedDailyDateStr, calSection, m.key); grid.appendChild(b);
       });
-      container.appendChild(grid);
+      con.appendChild(grid);
     }
 
     function mulberry32(seed) { return function() { let t = seed += 0x6D2B79F5; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-    function getDailySeed(dateStr, sec, mode) { const str = `${dateStr}_${sec}_${mode}_PROTECT_THE_PLATE_2027`; let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+    function getDailySeed(ds, sec, m) { const s = `${ds}_${sec}_${m}_PROTECT_THE_PLATE_2027`; let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
     function isBallInStrikeZone(bx, by) { const cx = Math.max(ZONE.left, Math.min(bx, ZONE.right)), cy = Math.max(ZONE.top, Math.min(by, ZONE.bottom)); return ((bx - cx) ** 2 + (by - cy) ** 2) <= (BALL_RADIUS ** 2); }
 
     function createPitchingPlay(rng) {
       const type = PITCH_TYPES[Math.floor(rng() * PITCH_TYPES.length)], speed = Math.floor(rng() * (type.mph[1] - type.mph[0] + 1)) + type.mph[0];
-      let targetX, targetY;
-      if (rng() < 0.75) {
-        const edge = Math.floor(rng() * 4), off = (rng() * 46) - 23;
-        if (edge === 0) { targetX = ZONE.left + off; targetY = ZONE.top + rng() * (ZONE.bottom - ZONE.top); }
-        else if (edge === 1) { targetX = ZONE.right + off; targetY = ZONE.top + rng() * (ZONE.bottom - ZONE.top); }
-        else if (edge === 2) { targetX = ZONE.left + rng() * (ZONE.right - ZONE.left); targetY = ZONE.top + off; }
-        else { targetX = ZONE.left + rng() * (ZONE.right - ZONE.left); targetY = ZONE.bottom + off; }
-      } else { targetX = 285 + rng() * 230; targetY = 245 + rng() * 235; }
-      targetX = Math.round(targetX * 100) / 100; targetY = Math.round(targetY * 100) / 100;
-      return { section: 'PITCHING', name: type.name, speed, startX: 400, startY: 215, endX: targetX, endY: targetY, breakX: type.breakX, breakY: type.breakY, actualAnswer: isBallInStrikeZone(targetX, targetY) ? 'STRIKE' : 'BALL' };
+      let tx, ty;
+      if (rng() < 0.75) { const e = Math.floor(rng() * 4), off = (rng() * 46) - 23; tx = e === 0 ? ZONE.left + off : e === 1 ? ZONE.right + off : ZONE.left + rng() * (ZONE.right - ZONE.left); ty = e === 2 ? ZONE.top + off : e === 3 ? ZONE.bottom + off : ZONE.top + rng() * (ZONE.bottom - ZONE.top); }
+      else { tx = 285 + rng() * 230; ty = 245 + rng() * 235; }
+      tx = Math.round(tx * 100) / 100; ty = Math.round(ty * 100) / 100;
+      return { section: 'PITCHING', name: type.name, speed, startX: 400, startY: 215, endX: tx, endY: ty, breakX: type.breakX, breakY: type.breakY, actualAnswer: isBallInStrikeZone(tx, ty) ? 'STRIKE' : 'BALL' };
     }
 
     function createSafeOutPlay(rng) {
-      const roll = rng(), playKind = roll < 0.44 ? 'SINGLE_OUT' : (roll < 0.78 ? 'DOUBLE_PLAY' : 'TRIPLE_PLAY');
-      const isSafe = rng() < 0.5, gap = (difficulty === 'HARD' || difficulty === 'CHALLENGE') ? (0.035 + rng() * 0.045) : (0.095 + rng() * 0.11);
-      const fielderOptions = playKind === 'SINGLE_OUT' ? [{ role: 'SS', pos: { x: 315, y: 295 }, desc: 'Grounder to SS -> Throw to 1B' }, { role: '3B', pos: { x: 225, y: 345 }, desc: 'Grounder to 3B -> Throw to 1B' }, { role: '2B', pos: { x: 485, y: 295 }, desc: 'Grounder to 2B -> Throw to 1B' }] : [{ role: 'SS', pos: { x: 310, y: 292 }, desc: 'Relay DP/TP' }, { role: '2B', pos: { x: 488, y: 292 }, desc: 'Relay DP/TP' }];
-      const chosen = fielderOptions[Math.floor(rng() * fielderOptions.length)];
+      const roll = rng(), playKind = roll < 0.44 ? 'SINGLE_OUT' : (roll < 0.78 ? 'DOUBLE_PLAY' : 'TRIPLE_PLAY'), isSafe = rng() < 0.5, gap = (difficulty === 'HARD' || difficulty === 'CHALLENGE') ? (0.035 + rng() * 0.045) : (0.095 + rng() * 0.11);
+      const opts = playKind === 'SINGLE_OUT' ? [{ role: 'SS', pos: { x: 315, y: 295 }, desc: 'Grounder to SS -> Throw to 1B' }, { role: '3B', pos: { x: 225, y: 345 }, desc: 'Grounder to 3B -> Throw to 1B' }, { role: '2B', pos: { x: 485, y: 295 }, desc: 'Grounder to 2B -> Throw to 1B' }] : [{ role: 'SS', pos: { x: 310, y: 292 }, desc: 'Relay DP/TP' }, { role: '2B', pos: { x: 488, y: 292 }, desc: 'Relay DP/TP' }];
+      const chosen = opts[Math.floor(rng() * opts.length)];
       return { section: 'SAFE_OUT', playKind, fielderRole: chosen.role, fielderStart: chosen.pos, detailLabel: chosen.desc, promptLabel: `Ball hit to ${chosen.role}—judge the throw to 1st Base!`, finalRunnerArrival: isSafe ? 0.88 : Math.min(1, 0.88 + gap), finalThrowArrival: isSafe ? Math.min(1, 0.88 + gap) : 0.88, actualAnswer: isSafe ? 'SAFE' : 'OUT' };
     }
 
     function createFairFoulPlay(rng) {
-      const side = rng() < 0.5 ? 'LEFT_LINE' : 'RIGHT_LINE', spread = (difficulty === 'CHALLENGE' || difficulty === 'HARD') ? 0.24 : 0.44;
-      const finalT = Math.round(((rng() * spread) - (spread / 2)) * 1000) / 1000, isFair = finalT >= -0.005;
+      const side = rng() < 0.5 ? 'LEFT_LINE' : 'RIGHT_LINE', spread = (difficulty === 'CHALLENGE' || difficulty === 'HARD') ? 0.24 : 0.44, finalT = Math.round(((rng() * spread) - (spread / 2)) * 1000) / 1000, isFair = finalT >= -0.005;
       return { section: 'FAIR_FOUL', side, detailLabel: `${side === 'LEFT_LINE' ? 'Left' : 'Right'} Foul Line • ${isFair ? 'Fair Ball' : 'Foul Ball'}`, finalT, actualAnswer: isFair ? 'FAIR' : 'FOUL' };
     }
 
-    function generateDeck() {
-      const rng = (gameType === 'DAILY') ? mulberry32(getDailySeed(selectedDailyDateStr, section, difficulty)) : Math.random;
-      return Array.from({ length: TOTAL_PLAYS }, () => section === 'PITCHING' ? createPitchingPlay(rng) : section === 'SAFE_OUT' ? createSafeOutPlay(rng) : createFairFoulPlay(rng));
+    function generateDeck() { const rng = (gameType === 'DAILY') ? mulberry32(getDailySeed(selectedDailyDateStr, section, difficulty)) : Math.random; return Array.from({ length: TOTAL_PLAYS }, () => section === 'PITCHING' ? createPitchingPlay(rng) : section === 'SAFE_OUT' ? createSafeOutPlay(rng) : createFairFoulPlay(rng)); }
+    function configureCallButtonsForSection() { if (section === 'PITCHING') { leftCallBtn.textContent = "STRIKE!"; rightCallBtn.textContent = "BALL!"; } else if (section === 'SAFE_OUT') { leftCallBtn.textContent = "SAFE!"; rightCallBtn.textContent = "OUT!"; } else { leftCallBtn.textContent = "FAIR!"; rightCallBtn.textContent = "FOUL!"; } }
+    function mapButtonToAnswer(s) { if (section === 'PITCHING') return s === 'LEFT' ? 'STRIKE' : 'BALL'; if (section === 'SAFE_OUT') return s === 'LEFT' ? 'SAFE' : 'OUT'; return s === 'LEFT' ? 'FAIR' : 'FOUL'; }
+
+    function renderCircles(con = circlesRow) {
+      con.innerHTML = '';
+      for (let i = 0; i < TOTAL_PLAYS; i++) { const c = document.createElement('div'); c.className = 'call-circle'; if (i < results.length) { c.classList.add(results[i] ? 'correct' : 'wrong'); c.textContent = results[i] ? '✓' : '✕'; } else if (i === currentPlayIndex && con === circlesRow) c.classList.add('current'); con.appendChild(c); }
     }
 
-    function configureCallButtonsForSection() {
-      if (section === 'PITCHING') { leftCallBtn.textContent = "STRIKE!"; rightCallBtn.textContent = "BALL!"; }
-      else if (section === 'SAFE_OUT') { leftCallBtn.textContent = "SAFE!"; rightCallBtn.textContent = "OUT!"; }
-      else { leftCallBtn.textContent = "FAIR!"; rightCallBtn.textContent = "FOUL!"; }
-    }
-
-    function mapButtonToAnswer(btnSide) {
-      if (section === 'PITCHING') return btnSide === 'LEFT' ? 'STRIKE' : 'BALL';
-      if (section === 'SAFE_OUT') return btnSide === 'LEFT' ? 'SAFE' : 'OUT';
-      return btnSide === 'LEFT' ? 'FAIR' : 'FOUL';
-    }
-
-    function renderCircles(container = circlesRow) {
-      container.innerHTML = '';
-      for (let i = 0; i < TOTAL_PLAYS; i++) {
-        const c = document.createElement('div'); c.className = 'call-circle';
-        if (i < results.length) { c.classList.add(results[i] ? 'correct' : 'wrong'); c.textContent = results[i] ? '✓' : '✕'; }
-        else if (i === currentPlayIndex && container === circlesRow) c.classList.add('current');
-        container.appendChild(c);
-      }
-    }
-
-    function startFreePlay(sec, mode) { gameType = 'FREE'; section = sec; difficulty = mode; sessionPitches = []; selectedPitchForPlot = null; sessionBadge.textContent = `FREE PLAY • ${SECTION_LABELS[sec]} • ${mode}`; configureCallButtonsForSection(); showView('GAME'); initGameplay(); }
-    function startDailyChallenge(dateStr, sec, mode) { if (!isDateUnlocked(dateStr)) return; gameType = 'DAILY'; section = sec; selectedDailyDateStr = dateStr; difficulty = mode; sessionPitches = []; selectedPitchForPlot = null; sessionBadge.textContent = `DAILY (${formatDisplayDate(dateStr)}) • ${SECTION_LABELS[sec]} • ${mode}`; configureCallButtonsForSection(); showView('GAME'); initGameplay(); }
+    function startFreePlay(sec, mode) { gameType = 'FREE'; section = sec; difficulty = mode; sessionPitches = []; selectedPitchForPlot = null; replayZoneBtn.disabled = true; sessionBadge.textContent = `FREE PLAY • ${SECTION_LABELS[sec]} • ${mode}`; configureCallButtonsForSection(); showView('GAME'); initGameplay(); }
+    function startDailyChallenge(ds, sec, mode) { if (!isDateUnlocked(ds)) return; gameType = 'DAILY'; section = sec; selectedDailyDateStr = ds; difficulty = mode; sessionPitches = []; selectedPitchForPlot = null; replayZoneBtn.disabled = true; sessionBadge.textContent = `DAILY (${formatDisplayDate(ds)}) • ${SECTION_LABELS[sec]} • ${mode}`; configureCallButtonsForSection(); showView('GAME'); initGameplay(); }
 
     function initGameplay() {
-      stopAllTimers(); endScreen.style.display = 'none'; sessionPitches = []; selectedPitchForPlot = null; playDeck = generateDeck();
+      stopAllTimers(); endScreen.style.display = 'none'; sessionPitches = []; selectedPitchForPlot = null; replayZoneBtn.disabled = true; playDeck = generateDeck();
       if (gameType === 'DAILY') {
         const rec = getDailyRecord(selectedDailyDateStr, section, difficulty);
-        if (rec && Array.isArray(rec.results)) {
-          if (rec.completed || rec.results.length >= TOTAL_PLAYS) { results = rec.results.slice(0, TOTAL_PLAYS); currentPlayIndex = TOTAL_PLAYS; renderCircles(); drawScene(); resetTimerDisplay(); renderZonePlot(); renderMiniPitchLog(); showEndScreen(true); return; }
-          if (rec.results.length > 0) { results = [...rec.results]; currentPlayIndex = results.length; renderCircles(); renderZonePlot(); renderMiniPitchLog(); startPlay(); return; }
+        if (rec?.results) {
+          if (rec.completed || rec.results.length >= TOTAL_PLAYS) { results = rec.results.slice(0, TOTAL_PLAYS); currentPlayIndex = TOTAL_PLAYS; renderCircles(); drawScene(); resetTimerDisplay(); renderZonePlot(); showEndScreen(true); return; }
+          if (rec.results.length > 0) { results = [...rec.results]; currentPlayIndex = results.length; renderCircles(); renderZonePlot(); startPlay(); return; }
         }
       }
-      currentPlayIndex = 0; results = []; renderCircles(); renderZonePlot(); renderMiniPitchLog(); startPlay();
+      currentPlayIndex = 0; results = []; renderCircles(); renderZonePlot(); startPlay();
     }
 
-    function drawPlayerFigure(footX, footY, options = {}) {
-      const { scale = 1.0, facing = 1, hasBat = true, swingProgress = null, stridePhase = 0, isChallenging = false } = options;
-      ctx.save(); ctx.translate(footX, footY); ctx.scale(scale * facing, scale); ctx.fillStyle = '#0f172a';
-      const legSwing = Math.sin(stridePhase) * 14, bodyBob = Math.abs(Math.cos(stridePhase)) * -4; ctx.translate(0, bodyBob);
-      ctx.save(); ctx.translate(-21, -95); ctx.rotate((legSwing * Math.PI) / 180); ctx.fillRect(-9, 0, 18, 95); ctx.restore();
-      ctx.save(); ctx.translate(9, -95); ctx.rotate((-legSwing * Math.PI) / 180); ctx.fillRect(-9, 0, 18, 95); ctx.restore();
+    function drawPlayerFigure(fx, fy, opts = {}) {
+      const { scale = 1, facing = 1, hasBat = true, swingProgress = null, stridePhase = 0, isChallenging = false } = opts;
+      ctx.save(); ctx.translate(fx, fy); ctx.scale(scale * facing, scale); ctx.fillStyle = '#0f172a';
+      const ls = Math.sin(stridePhase) * 14, bb = Math.abs(Math.cos(stridePhase)) * -4; ctx.translate(0, bb);
+      ctx.save(); ctx.translate(-21, -95); ctx.rotate((ls * Math.PI) / 180); ctx.fillRect(-9, 0, 18, 95); ctx.restore();
+      ctx.save(); ctx.translate(9, -95); ctx.rotate((-ls * Math.PI) / 180); ctx.fillRect(-9, 0, 18, 95); ctx.restore();
       ctx.fillRect(-33, -195, 54, 105); ctx.beginPath(); ctx.arc(0, -222, 22, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(0, -228, 32, 7);
       if (isChallenging) { ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, -248, 16, Math.PI, 0); ctx.stroke(); }
       else if (swingProgress !== null) { const a = (-125 + swingProgress * 175) * (Math.PI / 180); ctx.save(); ctx.translate(16, -178); ctx.rotate(a); ctx.strokeStyle = '#d97706'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(16, -4); ctx.lineTo(74, -10); ctx.stroke(); ctx.restore(); }
@@ -1445,8 +1010,8 @@
       ctx.restore();
     }
 
-    function drawFullBaseballDiamond(options = {}) {
-      const { showPitcher = true, showBases = true, showFoulPoles = false, showOutfieldWall = false, showFoulLines = true } = options;
+    function drawFullBaseballDiamond(opts = {}) {
+      const { showPitcher = true, showBases = true, showFoulPoles = false, showOutfieldWall = false, showFoulLines = true } = opts;
       ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, canvas.width, 165); ctx.fillStyle = '#15803d'; ctx.fillRect(0, 165, canvas.width, 435);
       if (showOutfieldWall) { ctx.save(); ctx.fillStyle = '#064e3b'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(FOUL_POLES.left.x, FOUL_POLES.left.y); ctx.quadraticCurveTo(400, 148, FOUL_POLES.right.x, FOUL_POLES.right.y); ctx.lineTo(FOUL_POLES.right.x, FOUL_POLES.right.y - 16); ctx.quadraticCurveTo(400, 132, FOUL_POLES.left.x, FOUL_POLES.left.y - 16); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
       ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y + 42); ctx.lineTo(DIAMOND.first.x + 56, DIAMOND.first.y + 6); ctx.quadraticCurveTo(DIAMOND.second.x, DIAMOND.second.y - 68, DIAMOND.third.x - 56, DIAMOND.third.y + 6); ctx.closePath(); ctx.fill();
@@ -1456,76 +1021,72 @@
       if (showPitcher) drawPlayerFigure(DIAMOND.mound.x, DIAMOND.mound.y - 2, { scale: 0.24, facing: 1, hasBat: false });
       if (showBases) [DIAMOND.first, DIAMOND.second, DIAMOND.third].forEach(pos => { ctx.save(); ctx.translate(pos.x, pos.y); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#ffffff'; ctx.fillRect(-10, -10, 20, 20); ctx.restore(); });
       ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(386, 515); ctx.lineTo(414, 515); ctx.lineTo(414, 527); ctx.lineTo(400, 536); ctx.lineTo(386, 527); ctx.closePath(); ctx.fill();
-      if (showFoulPoles) [FOUL_POLES.left, FOUL_POLES.right].forEach(pole => { ctx.save(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(pole.x, pole.y); ctx.lineTo(pole.x, pole.topY); ctx.stroke(); ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(pole.x, pole.topY, 5, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
+      if (showFoulPoles) [FOUL_POLES.left, FOUL_POLES.right].forEach(p => { ctx.save(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, p.topY); ctx.stroke(); ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(p.x, p.topY, 5, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
     }
 
     function drawSafeOutDiamondPlay() {
       drawFullBaseballDiamond({ showPitcher: true, showBases: true });
-      const p = currentPlay, hitStart = 0.14, fieldDone = 0.36, batterBoxPos = { x: 365, y: 525 }, firstBaseman = { x: DIAMOND.first.x - 10, y: DIAMOND.first.y - 4 };
-      if (animProgress < hitStart + 0.08) drawPlayerFigure(batterBoxPos.x, batterBoxPos.y, { scale: 0.25, hasBat: true, swingProgress: animProgress / (hitStart + 0.08) });
-      else { const r1 = Math.min(1, Math.max(0, (animProgress - (hitStart + 0.08)) / (p.finalRunnerArrival - (hitStart + 0.08)))); drawPlayerFigure(batterBoxPos.x + (DIAMOND.first.x - 6 - batterBoxPos.x) * r1, batterBoxPos.y + (DIAMOND.first.y + 4 - batterBoxPos.y) * r1, { scale: 0.25, hasBat: false, stridePhase: gameState === 'ANIMATING' && r1 < 1 ? animProgress * 55 : 0 }); }
+      const p = currentPlay, hitStart = 0.14, fieldDone = 0.36, bBox = { x: 365, y: 525 }, f1B = { x: DIAMOND.first.x - 10, y: DIAMOND.first.y - 4 };
+      if (animProgress < hitStart + 0.08) drawPlayerFigure(bBox.x, bBox.y, { scale: 0.25, hasBat: true, swingProgress: animProgress / (hitStart + 0.08) });
+      else { const r1 = Math.min(1, Math.max(0, (animProgress - (hitStart + 0.08)) / (p.finalRunnerArrival - (hitStart + 0.08)))); drawPlayerFigure(bBox.x + (DIAMOND.first.x - 6 - bBox.x) * r1, bBox.y + (DIAMOND.first.y + 4 - bBox.y) * r1, { scale: 0.25, hasBat: false, stridePhase: gameState === 'ANIMATING' && r1 < 1 ? animProgress * 55 : 0 }); }
       drawPlayerFigure(p.fielderStart.x, p.fielderStart.y, { scale: 0.25, hasBat: false });
-      drawPlayerFigure(firstBaseman.x, firstBaseman.y, { scale: 0.25, facing: -1, hasBat: false });
-      const bx = animProgress < fieldDone ? DIAMOND.home.x + (p.fielderStart.x - DIAMOND.home.x) * (animProgress / fieldDone) : p.fielderStart.x + (firstBaseman.x - p.fielderStart.x) * Math.min(1, (animProgress - fieldDone) / (p.finalThrowArrival - fieldDone));
-      const by = animProgress < fieldDone ? DIAMOND.home.y + (p.fielderStart.y - 14 - DIAMOND.home.y) * (animProgress / fieldDone) : (p.fielderStart.y - 18) + ((firstBaseman.y - 18) - (p.fielderStart.y - 18)) * Math.min(1, (animProgress - fieldDone) / (p.finalThrowArrival - fieldDone));
+      drawPlayerFigure(f1B.x, f1B.y, { scale: 0.25, facing: -1, hasBat: false });
+      const bx = animProgress < fieldDone ? DIAMOND.home.x + (p.fielderStart.x - DIAMOND.home.x) * (animProgress / fieldDone) : p.fielderStart.x + (f1B.x - p.fielderStart.x) * Math.min(1, (animProgress - fieldDone) / (p.finalThrowArrival - fieldDone));
+      const by = animProgress < fieldDone ? DIAMOND.home.y + (p.fielderStart.y - 14 - DIAMOND.home.y) * (animProgress / fieldDone) : (p.fielderStart.y - 18) + ((f1B.y - 18) - (p.fielderStart.y - 18)) * Math.min(1, (animProgress - fieldDone) / (p.finalThrowArrival - fieldDone));
       drawPitchBaseball(bx, by, 6.5, gameState === 'REVEALED');
     }
 
     function drawFairFoulFullField(isChallenging) {
-      const linesVisible = (difficulty === 'EASY' || difficulty === 'MEDIUM') || (gameState === 'REVEALED' && !lastCallCorrect);
-      drawFullBaseballDiamond({ showPitcher: true, showBases: false, showFoulPoles: true, showOutfieldWall: true, showFoulLines: linesVisible });
+      const vis = (difficulty === 'EASY' || difficulty === 'MEDIUM') || (gameState === 'REVEALED' && !lastCallCorrect);
+      drawFullBaseballDiamond({ showPitcher: true, showBases: false, showFoulPoles: true, showOutfieldWall: true, showFoulLines: vis });
       drawPlayerFigure(365, 525, { scale: 0.25, hasBat: true, isChallenging });
-      const home = DIAMOND.home, polePt = currentPlay.side === 'LEFT_LINE' ? FOUL_POLES.left : FOUL_POLES.right, distT = Math.min(1, animProgress), inwardSign = currentPlay.side === 'LEFT_LINE' ? 1 : -1;
-      drawPitchBaseball(home.x + (polePt.x - home.x) * distT + (currentPlay.finalT * 120 * distT * inwardSign), home.y + (polePt.y - home.y) * distT, 6.5, gameState === 'REVEALED');
+      const h = DIAMOND.home, pole = currentPlay.side === 'LEFT_LINE' ? FOUL_POLES.left : FOUL_POLES.right, t = Math.min(1, animProgress), sign = currentPlay.side === 'LEFT_LINE' ? 1 : -1;
+      drawPitchBaseball(h.x + (pole.x - h.x) * t + (currentPlay.finalT * 120 * t * sign), h.y + (pole.y - h.y) * t, 6.5, gameState === 'REVEALED');
     }
 
-    function drawBaseStadiumField(batterOptions = {}) {
+    function drawBaseStadiumField(opts = {}) {
       ctx.fillStyle = '#064e3b'; ctx.fillRect(0, 0, canvas.width, 220); ctx.fillStyle = '#15803d'; ctx.fillRect(0, 220, canvas.width, 130); ctx.fillStyle = '#92400e'; ctx.fillRect(0, 310, canvas.width, 290);
       ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(335, 485); ctx.lineTo(465, 485); ctx.lineTo(465, 515); ctx.lineTo(400, 545); ctx.lineTo(335, 515); ctx.closePath(); ctx.fill();
-      if (batterOptions.showHomeBatter) drawPlayerFigure(255, 490, batterOptions);
+      if (opts.showHomeBatter) drawPlayerFigure(255, 490, opts);
     }
 
     function getPitchZoneOpacity() {
-      if (gameState === 'REVEALED') return 1.0;
-      if (difficulty === 'EASY') return 1.0;
-      if (difficulty === 'MEDIUM') return gameState === 'ANIMATING' ? Math.max(0.18, 1.0 - animProgress * 1.3) : 0.18;
-      if (difficulty === 'HARD') return gameState === 'ANIMATING' ? Math.max(0, 1.0 - animProgress * 2.4) : 0;
+      if (gameState === 'REVEALED') return 1;
+      if (difficulty === 'EASY') return 1;
+      if (difficulty === 'MEDIUM') return gameState === 'ANIMATING' ? Math.max(0.18, 1 - animProgress * 1.3) : 0.18;
+      if (difficulty === 'HARD') return gameState === 'ANIMATING' ? Math.max(0, 1 - animProgress * 2.4) : 0;
       return 0;
     }
 
-    function drawStrikeZone(opacity) {
-      if (opacity <= 0.01) return;
-      ctx.save(); ctx.globalAlpha = opacity; const isRevealed = gameState === 'REVEALED';
-      ctx.fillStyle = isRevealed ? (lastCallCorrect ? 'rgba(34, 197, 94, 0.18)' : 'rgba(239, 68, 68, 0.18)') : 'rgba(255, 255, 255, 0.16)';
+    function drawStrikeZone(op) {
+      if (op <= 0.01) return;
+      ctx.save(); ctx.globalAlpha = op; const rev = gameState === 'REVEALED';
+      ctx.fillStyle = rev ? (lastCallCorrect ? 'rgba(34, 197, 94, 0.18)' : 'rgba(239, 68, 68, 0.18)') : 'rgba(255, 255, 255, 0.16)';
       ctx.fillRect(ZONE.left, ZONE.top, ZONE.right - ZONE.left, ZONE.bottom - ZONE.top);
-      ctx.strokeStyle = isRevealed ? (lastCallCorrect ? '#22c55e' : '#ef4444') : '#fde047'; ctx.lineWidth = 3.5;
+      ctx.strokeStyle = rev ? (lastCallCorrect ? '#22c55e' : '#ef4444') : '#fde047'; ctx.lineWidth = 3.5;
       ctx.strokeRect(ZONE.left, ZONE.top, ZONE.right - ZONE.left, ZONE.bottom - ZONE.top);
       ctx.strokeStyle = 'rgba(253, 224, 71, 0.42)'; ctx.lineWidth = 1.5;
-      const wThird = (ZONE.right - ZONE.left) / 3, hThird = (ZONE.bottom - ZONE.top) / 3;
-      for (let i = 1; i <= 2; i++) {
-        ctx.beginPath(); ctx.moveTo(ZONE.left + wThird * i, ZONE.top); ctx.lineTo(ZONE.left + wThird * i, ZONE.bottom); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(ZONE.left, ZONE.top + hThird * i); ctx.lineTo(ZONE.right, ZONE.top + hThird * i); ctx.stroke();
-      }
+      const w3 = (ZONE.right - ZONE.left) / 3, h3 = (ZONE.bottom - ZONE.top) / 3;
+      for (let i = 1; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(ZONE.left + w3 * i, ZONE.top); ctx.lineTo(ZONE.left + w3 * i, ZONE.bottom); ctx.stroke(); ctx.beginPath(); ctx.moveTo(ZONE.left, ZONE.top + h3 * i); ctx.lineTo(ZONE.right, ZONE.top + h3 * i); ctx.stroke(); }
       ctx.restore();
     }
 
-    function drawPitchBaseball(x, y, radius, isFinalReveal) {
+    function drawPitchBaseball(x, y, r, rev) {
       ctx.save();
-      if (isFinalReveal) { ctx.beginPath(); ctx.arc(x, y, radius + 7, 0, Math.PI * 2); ctx.fillStyle = lastCallCorrect ? 'rgba(34, 197, 94, 0.65)' : 'rgba(239, 68, 68, 0.65)'; ctx.fill(); }
-      ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 2.5;
-      ctx.strokeStyle = isFinalReveal ? (lastCallCorrect ? '#16a34a' : '#dc2626') : '#374151'; ctx.stroke(); ctx.restore();
+      if (rev) { ctx.beginPath(); ctx.arc(x, y, r + 7, 0, Math.PI * 2); ctx.fillStyle = lastCallCorrect ? 'rgba(34, 197, 94, 0.65)' : 'rgba(239, 68, 68, 0.65)'; ctx.fill(); }
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = rev ? (lastCallCorrect ? '#16a34a' : '#dc2626') : '#374151'; ctx.stroke(); ctx.restore();
     }
 
     function drawScene() {
-      const isOverturned = (gameState === 'REVEALED' && !lastCallCorrect);
-      if (section === 'PITCHING') { drawBaseStadiumField({ showHomeBatter: true, hasBat: true, isChallenging: isOverturned }); drawStrikeZone(getPitchZoneOpacity()); if (gameState === 'REVEALED') drawPitchBaseball(currentPlay.endX, currentPlay.endY, BALL_RADIUS, true); }
+      const ov = (gameState === 'REVEALED' && !lastCallCorrect);
+      if (section === 'PITCHING') { drawBaseStadiumField({ showHomeBatter: true, hasBat: true, isChallenging: ov }); drawStrikeZone(getPitchZoneOpacity()); if (gameState === 'REVEALED') drawPitchBaseball(currentPlay.endX, currentPlay.endY, BALL_RADIUS, true); }
       else if (section === 'SAFE_OUT') drawSafeOutDiamondPlay();
-      else drawFairFoulFullField(isOverturned);
+      else drawFairFoulFullField(ov);
     }
 
     function animatePlay() {
-      const speedStep = section === 'PITCHING' ? (currentPlay.speed / 95) * 0.032 : section === 'SAFE_OUT' ? (currentPlay.playKind === 'SINGLE_OUT' ? 0.015 : 0.012) * (difficulty === 'CHALLENGE' ? 1.25 : 1) : (difficulty === 'CHALLENGE' ? 0.022 : 0.017);
-      animProgress += speedStep;
+      const step = section === 'PITCHING' ? (currentPlay.speed / 95) * 0.032 : section === 'SAFE_OUT' ? (currentPlay.playKind === 'SINGLE_OUT' ? 0.015 : 0.012) * (difficulty === 'CHALLENGE' ? 1.25 : 1) : (difficulty === 'CHALLENGE' ? 0.022 : 0.017);
+      animProgress += step;
       if (animProgress >= 1) { animProgress = 1; drawScene(); gameState = 'WAITING_CALL'; promptText.textContent = "MAKE THE CALL BEFORE TIME RUNS OUT!"; leftCallBtn.disabled = false; rightCallBtn.disabled = false; startCallCountdown(); return; }
       drawScene();
       if (section === 'PITCHING') { const t = animProgress, cf = Math.sin(t * Math.PI) * 0.65; drawPitchBaseball(currentPlay.startX + (currentPlay.endX - currentPlay.startX) * t - (currentPlay.breakX * cf), currentPlay.startY + (currentPlay.endY - currentPlay.startY) * t - (currentPlay.breakY * cf), 4 + (BALL_RADIUS - 4) * t, false); }
@@ -1540,58 +1101,41 @@
     }
 
     function makeCall(btnSide) {
-      if (gameState !== 'WAITING_CALL') return;
-      gameState = 'REVEALED';
+      if (gameState !== 'WAITING_CALL') return; gameState = 'REVEALED';
       if (activePlayTickStart) { recordPlayTimeSeconds((Date.now() - activePlayTickStart) / 1000); activePlayTickStart = null; }
       if (countdownIntervalId) { clearInterval(countdownIntervalId); countdownIntervalId = null; }
       leftCallBtn.disabled = true; rightCallBtn.disabled = true;
 
       const playerAnswer = mapButtonToAnswer(btnSide), actualAnswer = currentPlay.actualAnswer, timedOut = (btnSide === 'TIMEOUT');
-      lastCallCorrect = (!timedOut && playerAnswer === actualAnswer);
-      results.push(lastCallCorrect);
+      lastCallCorrect = (!timedOut && playerAnswer === actualAnswer); results.push(lastCallCorrect);
 
-      // Play stadium crowd SFX for every game mode (including Daily Challenge)
-      if (lastCallCorrect) playCrowdCheerSfx();
-      else playCrowdBooSfx();
+      if (lastCallCorrect) playCrowdCheerSfx(); else playCrowdBooSfx();
 
-      const entry = {
-        id: `${Date.now()}_${currentPlayIndex}_${Math.random().toString(36).slice(2, 7)}`,
-        playNum: currentPlayIndex + 1, section, gameType,
-        userCall: timedOut ? 'TIMEOUT' : playerAnswer, actualAnswer, correct: lastCallCorrect,
-        speed: currentPlay.speed || null, endX: currentPlay.endX, endY: currentPlay.endY,
-        label: currentPlay.name || currentPlay.detailLabel || actualAnswer, timestamp: Date.now()
-      };
-
-      sessionPitches.push(entry); selectedPitchForPlot = entry;
+      const entry = { id: `${Date.now()}_${currentPlayIndex}_${Math.random().toString(36).slice(2, 7)}`, playNum: currentPlayIndex + 1, section, gameType, userCall: timedOut ? 'TIMEOUT' : playerAnswer, actualAnswer, correct: lastCallCorrect, speed: currentPlay.speed || null, endX: currentPlay.endX, endY: currentPlay.endY, label: currentPlay.name || currentPlay.detailLabel || actualAnswer, timestamp: Date.now() };
+      sessionPitches.push(entry); selectedPitchForPlot = entry; replayZoneBtn.disabled = !sessionPitches.some(p => p.section === 'PITCHING');
       recordPitchAttempt(gameType, section, lastCallCorrect, entry);
       if (gameType === 'DAILY') saveDailyProgress(selectedDailyDateStr, section, difficulty, results);
 
-      renderCircles(); drawScene(); renderMiniPitchLog();
+      renderCircles(); drawScene();
       if (section === 'PITCHING') animatePitchIntoZone(entry); else renderZonePlot();
 
-      if (lastCallCorrect) { resultBanner.textContent = `CORRECT! (${actualAnswer})`; resultBanner.className = 'overlay-banner banner-correct'; promptText.textContent = "Spot-on umpire call! Crowd cheers!"; }
-      else if (timedOut) { resultBanner.textContent = `TIME EXPIRED! IT WAS ${actualAnswer}`; resultBanner.className = 'overlay-banner banner-challenge'; promptText.textContent = "10-second clock expired! Crowd boos!"; }
-      else { resultBanner.textContent = `${section === 'PITCHING' ? 'BATTER CHALLENGES! ' : 'CHALLENGED! '}IT WAS ${actualAnswer}`; resultBanner.className = 'overlay-banner banner-challenge'; promptText.textContent = "Call overturned! Crowd boos!"; }
+      if (lastCallCorrect) { resultBanner.textContent = `CORRECT! (${actualAnswer})`; resultBanner.className = 'overlay-banner banner-correct'; promptText.textContent = "Spot-on umpire call!"; }
+      else if (timedOut) { resultBanner.textContent = `TIME EXPIRED! IT WAS ${actualAnswer}`; resultBanner.className = 'overlay-banner banner-challenge'; promptText.textContent = "10-second clock expired!"; }
+      else { resultBanner.textContent = `${section === 'PITCHING' ? 'BATTER CHALLENGES! ' : 'CHALLENGED! '}IT WAS ${actualAnswer}`; resultBanner.className = 'overlay-banner banner-challenge'; promptText.textContent = "Call overturned on review!"; }
       resultBanner.style.display = 'block';
 
-      playInfoEl.textContent = section === 'PITCHING' ? `${currentPlay.name} • ${currentPlay.speed} MPH` : currentPlay.detailLabel;
-      playInfoEl.style.display = 'block';
-      nextBtn.textContent = currentPlayIndex >= TOTAL_PLAYS - 1 ? "SEE FINAL RESULTS" : "NEXT PLAY";
-      nextBtn.style.display = 'block';
+      playInfoEl.textContent = section === 'PITCHING' ? `${currentPlay.name} • ${currentPlay.speed} MPH` : currentPlay.detailLabel; playInfoEl.style.display = 'block';
+      nextBtn.textContent = currentPlayIndex >= TOTAL_PLAYS - 1 ? "SEE FINAL RESULTS" : "NEXT PLAY"; nextBtn.style.display = 'block';
     }
 
     function nextPlay() { if (currentPlayIndex >= TOTAL_PLAYS - 1) { currentPlayIndex++; renderCircles(); showEndScreen(false); return; } currentPlayIndex++; renderCircles(); startPlay(); }
 
-    function showEndScreen(alreadyCompleted) {
-      const correctCount = results.filter(Boolean).length;
-      if (gameType === 'DAILY' && !alreadyCompleted) saveDailyProgress(selectedDailyDateStr, section, difficulty, results);
-      let grade = "ROOKIE UMP";
-      if (correctCount === 10) grade = "PERFECT 10/10! HALL OF FAME!";
-      else if (correctCount >= 8) grade = "BIG LEAGUE UMPIRE!";
-      else if (correctCount >= 6) grade = "TRIPLE-A CALLER";
-      else if (correctCount >= 4) grade = "MINOR LEAGUE UMP";
-      document.getElementById('finalGrade').textContent = grade;
-      document.getElementById('finalStats').textContent = `${gameType === 'DAILY' ? `Daily (${formatDisplayDate(selectedDailyDateStr)}) • ${SECTION_LABELS[section]} • ${difficulty}: ` : ''}You got ${correctCount} out of ${TOTAL_PLAYS} calls right.`;
+    function showEndScreen(already) {
+      const c = results.filter(Boolean).length;
+      if (gameType === 'DAILY' && !already) saveDailyProgress(selectedDailyDateStr, section, difficulty, results);
+      let g = "ROOKIE UMP"; if (c === 10) g = "PERFECT 10/10! HALL OF FAME!"; else if (c >= 8) g = "BIG LEAGUE UMPIRE!"; else if (c >= 6) g = "TRIPLE-A CALLER"; else if (c >= 4) g = "MINOR LEAGUE UMP";
+      document.getElementById('finalGrade').textContent = g;
+      document.getElementById('finalStats').textContent = `${gameType === 'DAILY' ? `Daily (${formatDisplayDate(selectedDailyDateStr)}) • ${SECTION_LABELS[section]} • ${difficulty}: ` : ''}You got ${c} out of ${TOTAL_PLAYS} calls right.`;
       renderCircles(document.getElementById('endCircles'));
       document.getElementById('endPrimaryBtn').textContent = gameType === 'DAILY' ? "DAILY CALENDAR" : "PLAY AGAIN";
       endScreen.style.display = 'flex';
@@ -1600,15 +1144,7 @@
     function handleEndPrimary() { if (gameType === 'DAILY') openDailyCalendar(section); else initGameplay(); }
 
     window.onload = function() { initGoogleIdentityButton(); pullAndMergeCloudStats(); };
-
-    updateSfxButton();
-    syncAuthUI();
-    updateLiveHudPills();
-    renderFreeDifficultyCards();
-    refreshMenuResumeBanner();
-    renderZonePlot();
-    renderMiniPitchLog();
-    runLoadingScreen();
+    updateSfxButton(); syncAuthUI(); updateHudTags(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); renderZonePlot(); runLoadingScreen();
   </script>
 </body>
 </html>
