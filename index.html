@@ -737,6 +737,10 @@
     const GOOGLE_CLIENT_ID = "281461594707-shb4iadtbtev48ue1bo2ltbv7bpk9um4.apps.googleusercontent.com";
     const FIREBASE_DB_URL = "https://protect-the-plate-ca932-default-rtdb.firebaseio.com";
 
+    function getSanitizedEmailKey(email) {
+      return String(email || '').trim().toLowerCase().replace(/[.#$\[\]]/g, '_');
+    }
+
     function getUserCloudKey(user) {
       const rawId = (user && (user.sub || user.email)) ? String(user.sub || user.email).toLowerCase() : "";
       return rawId.replace(/[.#$\[\]]/g, "_");
@@ -785,19 +789,74 @@
 
     async function pushStatsToCloud() {
       if (!FIREBASE_DB_URL || !googleUser || !googleUser.email) return;
-      const key = getUserCloudKey(googleUser); if (!key) return;
-      try { await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, "")}/ptp_users/${encodeURIComponent(key)}/stats.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...statsData, updatedAt: Date.now(), email: googleUser.email }) }); } catch {}
+      const base = FIREBASE_DB_URL.replace(/\/+$/, "");
+      const payload = JSON.stringify({ ...statsData, updatedAt: Date.now(), email: googleUser.email });
+      const key = getUserCloudKey(googleUser);
+      const emailKey = getSanitizedEmailKey(googleUser.email);
+      const writes = [];
+      if (key) writes.push(fetch(`${base}/ptp_users/${encodeURIComponent(key)}/stats.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: payload }).catch(() => {}));
+      if (emailKey) writes.push(fetch(`${base}/ptp_users_by_email/${encodeURIComponent(emailKey)}/stats.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: payload }).catch(() => {}));
+      await Promise.all(writes);
     }
 
     async function pullAndMergeCloudStats() {
       if (!FIREBASE_DB_URL || !googleUser || !googleUser.email) return;
-      const key = getUserCloudKey(googleUser); if (!key) return;
+      const base = FIREBASE_DB_URL.replace(/\/+$/, "");
+      const key = getUserCloudKey(googleUser);
+      const emailKey = getSanitizedEmailKey(googleUser.email);
       try {
-        const res = await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, "")}/ptp_users/${encodeURIComponent(key)}/stats.json`);
-        if (!res.ok) return;
-        const cloudStats = await res.json();
+        let cloudStats = null;
+        if (emailKey) {
+          const r1 = await fetch(`${base}/ptp_users_by_email/${encodeURIComponent(emailKey)}/stats.json`);
+          if (r1.ok) cloudStats = await r1.json();
+        }
+        if (!cloudStats && key) {
+          const r2 = await fetch(`${base}/ptp_users/${encodeURIComponent(key)}/stats.json`);
+          if (r2.ok) cloudStats = await r2.json();
+        }
         if (cloudStats) { statsData = mergeStatsObjects(statsData, cloudStats); localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(statsData)); renderStatsView(); renderMiniConsistencyVisual(); }
         await pushStatsToCloud();
+      } catch {}
+    }
+
+    function collectLocalDailySummary() {
+      const entries = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith('ptp_daily_v10_')) continue;
+        try {
+          const d = JSON.parse(localStorage.getItem(k));
+          if (!d || !d.dateStr) continue;
+          const arr = Array.isArray(d.results) ? d.results : [];
+          entries[`${d.dateStr}_${d.section}_${d.mode}`] = {
+            dateStr: d.dateStr,
+            section: d.section,
+            mode: d.mode,
+            answered: arr.length,
+            total: TOTAL_PLAYS,
+            correct: arr.filter(Boolean).length,
+            completed: Boolean(d.completed || arr.length >= TOTAL_PLAYS),
+            updatedAt: d.updatedAt || Date.now()
+          };
+        } catch {}
+      }
+      return entries;
+    }
+
+    async function pushDailySyncToCloud() {
+      if (!FIREBASE_DB_URL) return;
+      const payload = {
+        firstDailyDate: FIRST_DAILY_DATE_STR,
+        todayDate: getRealTodayDateStr(),
+        updatedAt: Date.now(),
+        entries: collectLocalDailySummary()
+      };
+      try {
+        await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, '')}/ptp_daily_sync.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
       } catch {}
     }
 
@@ -975,7 +1034,6 @@
       const plotW = Math.max(20, w - padL - padR);
       const plotH = Math.max(20, h - padT - padB);
 
-      // Horizontal 50% & 100% guides
       targetCtx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
       targetCtx.lineWidth = 1;
       [0, 0.5, 1].forEach(ratio => {
@@ -1000,7 +1058,6 @@
       const slotW = plotW / list.length;
       const barW = Math.max(3, slotW * 0.58);
 
-      // Bars for each call (Right = tall green, Wrong = short red)
       slice.forEach((item, idx) => {
         const x = padL + idx * slotW + (slotW - barW) * 0.5;
         const val = item.correct ? 1 : 0.22;
@@ -1010,7 +1067,6 @@
         targetCtx.fillRect(x, y, barW, bh);
       });
 
-      // Rolling accuracy consistency line
       let cumCorrect = 0;
       const pts = slice.map((item, idx) => {
         if (item.correct) cumCorrect += 1;
@@ -1200,7 +1256,7 @@
     function runLoadingScreen() {
       const screen = document.getElementById('loadingScreen'), fill = document.getElementById('loadingBarFill'), subtext = document.getElementById('loadingSubtext'), img = document.getElementById('loadingScreenImg');
       let imgLoaded = img.complete, progress = 35; fill.style.width = progress + '%';
-      const finish = () => { fill.style.width = '100%'; subtext.textContent = 'READY TO PLAY!'; setTimeout(() => { screen.classList.add('hidden'); initGoogleIdentityButton(); pullAndMergeCloudStats(); }, 220); };
+      const finish = () => { fill.style.width = '100%'; subtext.textContent = 'READY TO PLAY!'; setTimeout(() => { screen.classList.add('hidden'); initGoogleIdentityButton(); pullAndMergeCloudStats(); pushDailySyncToCloud(); }, 220); };
       const step = setInterval(() => { progress = Math.min(92, progress + 18); fill.style.width = progress + '%'; if (imgLoaded && progress >= 90) { clearInterval(step); finish(); } }, 140);
       img.addEventListener('load', () => { imgLoaded = true; if (progress >= 70) { clearInterval(step); finish(); } });
       img.addEventListener('error', () => { imgLoaded = true; clearInterval(step); finish(); });
@@ -1213,7 +1269,7 @@
     function isDateUnlocked(s) { return s >= FIRST_DAILY_DATE_STR && s <= getRealTodayDateStr(); }
     function getDailyStorageKey(s, sec, m) { return `ptp_daily_v10_${s}_${sec}_${m}`; }
     function getDailyRecord(s, sec, m) { try { return JSON.parse(localStorage.getItem(getDailyStorageKey(s, sec, m))); } catch { return null; } }
-    function saveDailyProgress(s, sec, m, res) { localStorage.setItem(getDailyStorageKey(s, sec, m), JSON.stringify({ dateStr: s, section: sec, mode: m, results: res, completed: res.length >= TOTAL_PLAYS, updatedAt: Date.now() })); }
+    function saveDailyProgress(s, sec, m, res) { localStorage.setItem(getDailyStorageKey(s, sec, m), JSON.stringify({ dateStr: s, section: sec, mode: m, results: res, completed: res.length >= TOTAL_PLAYS, updatedAt: Date.now() })); pushDailySyncToCloud(); }
 
     function findMostRecentInProgressDaily() {
       let latest = null;
@@ -1477,6 +1533,7 @@
 
       const entry = { id: `${Date.now()}_${currentPlayIndex}_${Math.random().toString(36).slice(2, 7)}`, playNum: currentPlayIndex + 1, section, gameType, userCall: timedOut ? 'TIMEOUT' : playerAnswer, actualAnswer, correct: lastCallCorrect, speed: currentPlay.speed || null, endX: currentPlay.endX, endY: currentPlay.endY, label: currentPlay.name || currentPlay.detailLabel || actualAnswer, timestamp: Date.now() };
       sessionPitches.push(entry); selectedPitchForPlot = entry; replayZoneBtn.disabled = false;
+      window.dispatchEvent(new CustomEvent('ptp:call-recorded', { detail: { entry, state: window.PTPGameBridge ? window.PTPGameBridge.getState() : null } }));
       recordPitchAttempt(gameType, section, lastCallCorrect, entry);
       if (gameType === 'DAILY') saveDailyProgress(selectedDailyDateStr, section, difficulty, results);
 
@@ -1507,8 +1564,44 @@
 
     function handleEndPrimary() { if (gameType === 'DAILY') openDailyCalendar(section); else initGameplay(); }
 
-    window.onload = function() { initExternalAudioIfConfigured(); initGoogleIdentityButton(); pullAndMergeCloudStats(); };
+    window.onload = function() { initExternalAudioIfConfigured(); initGoogleIdentityButton(); pullAndMergeCloudStats(); pushDailySyncToCloud(); };
     updateSfxButton(); syncAuthUI(); updateHudTags(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); renderMiniConsistencyVisual(); runLoadingScreen();
+
+    window.PTPGameBridge = {
+      getConfig: () => ({
+        firebaseDbUrl: FIREBASE_DB_URL,
+        firstDailyDate: FIRST_DAILY_DATE_STR,
+        totalPlays: TOTAL_PLAYS,
+        callTimeLimitMs: CALL_TIME_LIMIT_MS
+      }),
+      getState: () => ({
+        currentView,
+        gameType,
+        section,
+        calSection,
+        statsSection,
+        difficulty,
+        selectedDailyDateStr,
+        currentPlayIndex,
+        gameState,
+        lastCallCorrect,
+        results: [...results],
+        sessionPitches: [...sessionPitches],
+        currentPlay: currentPlay ? { ...currentPlay } : null
+      }),
+      getStats: () => JSON.parse(JSON.stringify(statsData)),
+      getUser: () => (googleUser ? { ...googleUser } : null),
+      getDailySummary: () => collectLocalDailySummary(),
+      syncNow: async () => {
+        await Promise.all([pushStatsToCloud(), pushDailySyncToCloud()]);
+      },
+      onCallRecorded(callback) {
+        if (typeof callback !== 'function') return () => {};
+        const handler = (ev) => callback(ev.detail);
+        window.addEventListener('ptp:call-recorded', handler);
+        return () => window.removeEventListener('ptp:call-recorded', handler);
+      }
+    };
   </script>
 </body>
 </html>
