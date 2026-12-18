@@ -400,6 +400,7 @@
       <div class="header-actions">
         <div id="headerAuthChip" class="auth-chip" style="display:none;"><img id="headerAuthAvatar" src="" alt="" style="display:none;" /><span id="headerAuthText"></span></div>
         <button id="sfxToggleBtn" class="menu-nav-btn" onclick="toggleSfxMute()">SFX: ON</button>
+        <button id="sfxTestBtn" class="menu-nav-btn" onclick="testCrowdSfx()">TEST SFX</button>
         <button id="headerBackBtn" class="menu-nav-btn" style="display:none;" onclick="goBack()">MAIN MENU</button>
       </div>
     </div>
@@ -594,27 +595,31 @@
   </div>
 
   <script>
-    /* CROWD SFX (PIXABAY URLS + BOO TRIM + WEB AUDIO FALLBACK, ALL MODES INCLUDING DAILY) */
+    /* CROWD SFX (DIRECT MP3 SLOTS + RELIABLE WEB AUDIO STADIUM SYNTH, ALL MODES INCLUDING DAILY) */
     const SFX_MUTE_KEY = 'ptp_sfx_muted_v1';
-    const CHEER_SFX_URL = 'https://pixabay.com/sound-effects/people-crowd-cheering-in-stadium-435357/';
-    const BOO_SFX_URL = 'https://pixabay.com/sound-effects/people-crowd-large-outrage-then-booing-reaction-hockey-game-2011-25915/';
-    const BOO_START_OFFSET_SEC = 2.6; // Skips initial outrage intro toward the booing reaction
+    // Paste direct .mp3/.ogg URLs here once downloaded from Pixabay (HTML page URLs cannot play in <audio>).
+    const CHEER_MP3_URL = '';
+    const BOO_MP3_URL = '';
+    const BOO_START_OFFSET_SEC = 2.6;
 
     let sfxMuted = localStorage.getItem(SFX_MUTE_KEY) === 'true';
     let audioCtx = null, noiseBuffer = null;
     let cheerAudioEl = null, booAudioEl = null;
+    let sfxSourceMode = 'SYNTH';
+    let sfxTestToggle = false;
 
-    function createSfxElement(url) {
-      const el = new Audio();
-      el.src = url;
-      el.preload = 'auto';
-      el.crossOrigin = 'anonymous';
-      return el;
-    }
-
-    function ensureAudioElements() {
-      if (!cheerAudioEl) cheerAudioEl = createSfxElement(CHEER_SFX_URL);
-      if (!booAudioEl) booAudioEl = createSfxElement(BOO_SFX_URL);
+    function initExternalAudioIfConfigured() {
+      if (CHEER_MP3_URL && !cheerAudioEl) {
+        cheerAudioEl = new Audio(CHEER_MP3_URL);
+        cheerAudioEl.preload = 'auto';
+        cheerAudioEl.crossOrigin = 'anonymous';
+        cheerAudioEl.addEventListener('canplaythrough', () => { sfxSourceMode = 'MP3'; updateSfxButton(); }, { once: true });
+      }
+      if (BOO_MP3_URL && !booAudioEl) {
+        booAudioEl = new Audio(BOO_MP3_URL);
+        booAudioEl.preload = 'auto';
+        booAudioEl.crossOrigin = 'anonymous';
+      }
     }
 
     function ensureAudioContext() {
@@ -635,7 +640,7 @@
     function updateSfxButton() {
       const btn = document.getElementById('sfxToggleBtn');
       if (!btn) return;
-      btn.textContent = sfxMuted ? 'SFX: OFF' : 'SFX: ON';
+      btn.textContent = sfxMuted ? 'SFX: OFF' : `SFX: ON (${sfxSourceMode})`;
       btn.classList.toggle('muted', sfxMuted);
     }
 
@@ -644,7 +649,7 @@
       localStorage.setItem(SFX_MUTE_KEY, String(sfxMuted));
       updateSfxButton();
       if (!sfxMuted) {
-        ensureAudioElements();
+        initExternalAudioIfConfigured();
         ensureAudioContext();
         playCrowdCheerSfx();
       }
@@ -656,51 +661,63 @@
       const now = ctxAudio.currentTime;
       const roar = ctxAudio.createBufferSource(); roar.buffer = noiseBuffer;
       const roarFilter = ctxAudio.createBiquadFilter(); roarFilter.type = 'bandpass';
-      roarFilter.frequency.setValueAtTime(950, now); roarFilter.frequency.exponentialRampToValueAtTime(1750, now + 0.35); roarFilter.Q.value = 0.7;
-      const roarGain = ctxAudio.createGain(); roarGain.gain.setValueAtTime(0.001, now); roarGain.gain.linearRampToValueAtTime(0.32, now + 0.16); roarGain.gain.exponentialRampToValueAtTime(0.001, now + 1.55);
-      roar.connect(roarFilter); roarFilter.connect(roarGain); roarGain.connect(ctxAudio.destination); roar.start(now); roar.stop(now + 1.6);
+      roarFilter.frequency.setValueAtTime(900, now); roarFilter.frequency.exponentialRampToValueAtTime(1950, now + 0.35); roarFilter.Q.value = 0.65;
+      const roarGain = ctxAudio.createGain(); roarGain.gain.setValueAtTime(0.01, now); roarGain.gain.linearRampToValueAtTime(0.55, now + 0.14); roarGain.gain.exponentialRampToValueAtTime(0.005, now + 1.6);
+      roar.connect(roarFilter); roarFilter.connect(roarGain); roarGain.connect(ctxAudio.destination); roar.start(now); roar.stop(now + 1.65);
+
+      const clap = ctxAudio.createBufferSource(); clap.buffer = noiseBuffer;
+      const clapFilter = ctxAudio.createBiquadFilter(); clapFilter.type = 'highpass'; clapFilter.frequency.value = 2200;
+      const clapGain = ctxAudio.createGain(); clapGain.gain.setValueAtTime(0.01, now); clapGain.gain.linearRampToValueAtTime(0.28, now + 0.08); clapGain.gain.exponentialRampToValueAtTime(0.005, now + 1.2);
+      clap.connect(clapFilter); clapFilter.connect(clapGain); clapGain.connect(ctxAudio.destination); clap.start(now); clap.stop(now + 1.25);
     }
 
     function playFallbackBoo() {
       const ctxAudio = ensureAudioContext();
       if (!ctxAudio || !noiseBuffer) return;
       const now = ctxAudio.currentTime;
+      // Starts directly in the booing swell (no sharp outrage pop at t=0)
       const boo = ctxAudio.createBufferSource(); boo.buffer = noiseBuffer;
       const booFilter = ctxAudio.createBiquadFilter(); booFilter.type = 'bandpass';
-      booFilter.frequency.setValueAtTime(420, now); booFilter.frequency.linearRampToValueAtTime(275, now + 1.25); booFilter.Q.value = 1.6;
-      const booGain = ctxAudio.createGain(); booGain.gain.setValueAtTime(0.001, now); booGain.gain.linearRampToValueAtTime(0.34, now + 0.18); booGain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
-      boo.connect(booFilter); booFilter.connect(booGain); booGain.connect(ctxAudio.destination); boo.start(now); boo.stop(now + 1.55);
+      booFilter.frequency.setValueAtTime(360, now); booFilter.frequency.linearRampToValueAtTime(240, now + 1.35); booFilter.Q.value = 2.1;
+      const booGain = ctxAudio.createGain(); booGain.gain.setValueAtTime(0.32, now); booGain.gain.linearRampToValueAtTime(0.62, now + 0.25); booGain.gain.exponentialRampToValueAtTime(0.005, now + 1.65);
+      boo.connect(booFilter); booFilter.connect(booGain); booGain.connect(ctxAudio.destination); boo.start(now); boo.stop(now + 1.7);
     }
 
     function playCrowdCheerSfx() {
       if (sfxMuted) return;
-      ensureAudioElements();
-      try {
-        cheerAudioEl.pause();
-        cheerAudioEl.currentTime = 0;
-        cheerAudioEl.volume = 0.85;
-        const p = cheerAudioEl.play();
-        if (p && typeof p.catch === 'function') p.catch(() => playFallbackCheer());
-      } catch {
-        playFallbackCheer();
+      initExternalAudioIfConfigured();
+      if (cheerAudioEl && CHEER_MP3_URL) {
+        try {
+          cheerAudioEl.pause(); cheerAudioEl.currentTime = 0; cheerAudioEl.volume = 0.9;
+          const p = cheerAudioEl.play();
+          if (p && typeof p.catch === 'function') p.catch(() => playFallbackCheer());
+          return;
+        } catch {}
       }
+      playFallbackCheer();
     }
 
     function playCrowdBooSfx() {
       if (sfxMuted) return;
-      ensureAudioElements();
-      try {
-        booAudioEl.pause();
-        const targetOffset = (Number.isFinite(booAudioEl.duration) && booAudioEl.duration > BOO_START_OFFSET_SEC + 1)
-          ? BOO_START_OFFSET_SEC
-          : 0;
-        booAudioEl.currentTime = targetOffset;
-        booAudioEl.volume = 0.85;
-        const p = booAudioEl.play();
-        if (p && typeof p.catch === 'function') p.catch(() => playFallbackBoo());
-      } catch {
-        playFallbackBoo();
+      initExternalAudioIfConfigured();
+      if (booAudioEl && BOO_MP3_URL) {
+        try {
+          booAudioEl.pause();
+          const targetOffset = (Number.isFinite(booAudioEl.duration) && booAudioEl.duration > BOO_START_OFFSET_SEC + 1) ? BOO_START_OFFSET_SEC : 0;
+          booAudioEl.currentTime = targetOffset; booAudioEl.volume = 0.9;
+          const p = booAudioEl.play();
+          if (p && typeof p.catch === 'function') p.catch(() => playFallbackBoo());
+          return;
+        } catch {}
       }
+      playFallbackBoo();
+    }
+
+    function testCrowdSfx() {
+      if (sfxMuted) { sfxMuted = false; localStorage.setItem(SFX_MUTE_KEY, 'false'); updateSfxButton(); }
+      sfxTestToggle = !sfxTestToggle;
+      if (sfxTestToggle) { playCrowdCheerSfx(); promptText.textContent = 'Testing crowd CHEER sound effect...'; }
+      else { playCrowdBooSfx(); promptText.textContent = 'Testing crowd BOO sound effect...'; }
     }
 
     const GOOGLE_CLIENT_ID = "281461594707-shb4iadtbtev48ue1bo2ltbv7bpk9um4.apps.googleusercontent.com";
@@ -1308,7 +1325,7 @@
 
     function handleEndPrimary() { if (gameType === 'DAILY') openDailyCalendar(section); else initGameplay(); }
 
-    window.onload = function() { ensureAudioElements(); initGoogleIdentityButton(); pullAndMergeCloudStats(); };
+    window.onload = function() { initExternalAudioIfConfigured(); initGoogleIdentityButton(); pullAndMergeCloudStats(); };
     updateSfxButton(); syncAuthUI(); updateHudTags(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); renderZonePlot(); runLoadingScreen();
   </script>
 </body>
