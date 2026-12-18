@@ -230,10 +230,13 @@
     .google-gate-box p { font-size: 0.9rem; color: #cbd5e1; line-height: 1.45; margin-bottom: 18px; }
     .gsi-btn-wrap { display: flex; justify-content: center; align-items: center; min-height: 46px; }
 
-    .stats-top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; }
+    .stats-top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; }
     .stats-user-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.9rem; color: #fde047; }
     .stats-user-label img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
     .signout-btn { background: #334155; color: #f8fafc; border: none; border-radius: 8px; padding: 7px 12px; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
+
+    .stats-section-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 540px) { .stats-section-tabs { grid-template-columns: 1fr; } }
 
     .stats-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
     @media (max-width: 600px) { .stats-kpi-grid { grid-template-columns: 1fr 1fr; } }
@@ -243,7 +246,7 @@
     .stat-card .sc-value { font-family: 'Titan One', cursive; font-size: 1.45rem; color: #fde047; }
     .stat-card .sc-sub { font-size: 0.74rem; color: #cbd5e1; font-weight: 700; margin-top: 2px; }
 
-    /* DUAL STRIKE ZONE PLOTS IN STATS */
+    /* DUAL VISUALS IN STATS */
     .dual-zones-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
     @media (max-width: 660px) { .dual-zones-grid { grid-template-columns: 1fr; } }
 
@@ -346,14 +349,14 @@
     canvas { width: 100%; height: 100%; display: block; }
 
     .zone-mini-card {
-      position: absolute; top: 12px; right: 12px; width: 146px;
+      position: absolute; top: 12px; right: 12px; width: 158px;
       background: rgba(9, 13, 22, 0.88); border: 2px solid rgba(253, 224, 71, 0.72);
       border-radius: 12px; padding: 7px; z-index: 9; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
     }
-    .zone-mini-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.64rem; font-weight: 900; color: #fde047; margin-bottom: 4px; }
+    .zone-mini-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.63rem; font-weight: 900; color: #fde047; margin-bottom: 4px; gap: 4px; }
     .zone-mini-btn { background: #1e293b; color: #fff; border: 1px solid #64748b; border-radius: 5px; font-size: 0.6rem; font-weight: 800; padding: 1px 5px; cursor: pointer; }
     .zone-mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    #zonePlotCanvas { width: 100%; aspect-ratio: 1 / 1; display: block; border-radius: 7px; background: #050912; }
+    #zonePlotCanvas { width: 100%; aspect-ratio: 4 / 3; display: block; border-radius: 7px; background: #050912; }
 
     .overlay-banner { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 9px 20px; border-radius: 12px; font-family: 'Titan One', cursive; font-size: 1.08rem; letter-spacing: 0.7px; text-align: center; display: none; z-index: 10; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55); white-space: nowrap; }
     .banner-correct { background: #16a34a; border: 3px solid #bbf7d0; color: #ffffff; }
@@ -420,7 +423,7 @@
           <div class="daily-column">
             <div class="menu-card" onclick="openDailyCalendar()"><div class="menu-card-icon">📅</div><h2>DAILY CHALLENGE</h2><p>Starts 01/01/2027! Every daily game stays locked until its day arrives.</p></div>
             <button class="stats-sub-btn" onclick="openStatsView()">
-              <div class="stats-sub-btn-left"><span class="sb-icon">📊</span><div><span class="sb-title">STATS</span><span class="sb-sub">Free &amp; Daily strike zones, year-end photo, streaks</span></div></div>
+              <div class="stats-sub-btn-left"><span class="sb-icon">📊</span><div><span class="sb-title">STATS</span><span class="sb-sub">Strike zone, consistency graphs, year-end photo</span></div></div>
               <span id="menuStatsLockBadge" class="sb-lock">🔒 GOOGLE LOGIN</span>
             </button>
           </div>
@@ -444,7 +447,7 @@
       <div class="stats-view">
         <div id="statsLoginGate" class="google-gate-box">
           <h2>GOOGLE SIGN-IN REQUIRED</h2>
-          <p>Log in with your Google account to continue and view your Umpire Stats—Free Play &amp; Daily strike zone plots, year-end Daily photo export, accuracy, and streaks.</p>
+          <p>Log in with your Google account to continue and view your Umpire Stats—Free Play &amp; Daily strike zone plots, Safe/Out &amp; Fair/Foul consistency graphs, accuracy, and streaks.</p>
           <div class="gsi-btn-wrap"><div id="g_id_signin"></div></div>
         </div>
 
@@ -454,52 +457,58 @@
             <button class="signout-btn" onclick="signOutGoogle()">Sign Out</button>
           </div>
 
+          <div class="stats-section-tabs">
+            <button class="section-pill-btn active" data-statsec="PITCHING" onclick="selectStatsSection('PITCHING')">BALLS &amp; STRIKES (ZONE)</button>
+            <button class="section-pill-btn" data-statsec="SAFE_OUT" onclick="selectStatsSection('SAFE_OUT')">SAFE OR OUT (CONSISTENCY)</button>
+            <button class="section-pill-btn" data-statsec="FAIR_FOUL" onclick="selectStatsSection('FAIR_FOUL')">FAIR OR FOUL (CONSISTENCY)</button>
+          </div>
+
           <div class="stats-kpi-grid">
-            <div class="stat-card"><div class="sc-label">Free Play Pitches</div><div id="statFreePitches" class="sc-value">0</div><div class="sc-sub">Pitches / Plays in Free Play</div></div>
-            <div class="stat-card"><div class="sc-label">Daily Pitches</div><div id="statDailyPitches" class="sc-value">0</div><div class="sc-sub">Pitches / Plays in Daily</div></div>
+            <div class="stat-card"><div class="sc-label">Free Play Calls</div><div id="statFreePitches" class="sc-value">0</div><div class="sc-sub">Pitches / Plays in Free Play</div></div>
+            <div class="stat-card"><div class="sc-label">Daily Calls</div><div id="statDailyPitches" class="sc-value">0</div><div class="sc-sub">Pitches / Plays in Daily</div></div>
             <div class="stat-card"><div class="sc-label">Total Play Time</div><div id="statTotalTime" class="sc-value">0m 0s</div><div id="statTodayTime" class="sc-sub">Today: 0m 0s</div></div>
             <div class="stat-card"><div class="sc-label">Call Accuracy</div><div id="statAccuracy" class="sc-value">0%</div><div id="statCorrectCount" class="sc-sub">0 / 0 Correct</div></div>
             <div class="stat-card"><div class="sc-label">Best Streak</div><div id="statBestStreak" class="sc-value">0</div><div id="statCurrentStreak" class="sc-sub">Current: 0</div></div>
             <div class="stat-card"><div class="sc-label">Overturned Calls</div><div id="statWrongCalls" class="sc-value">0</div><div class="sc-sub">Challenged / Missed</div></div>
           </div>
 
-          <!-- DUAL STRIKE ZONE PLOTS: 1 FREE PLAY, 1 DAILY -->
+          <!-- DUAL VISUALS: 1 FREE PLAY, 1 DAILY -->
           <div class="dual-zones-grid">
             <div class="zone-box-card">
               <div class="zone-box-header">
-                <div class="zone-box-title">FREE PLAY ZONE</div>
-                <div id="freeZoneCountBadge" class="zone-box-meta">0 Pitches</div>
+                <div id="freeZoneTitle" class="zone-box-title">FREE PLAY ZONE</div>
+                <div id="freeZoneCountBadge" class="zone-box-meta">0 Calls</div>
               </div>
               <div class="stats-zone-canvas-wrap">
                 <canvas id="statsFreeZoneCanvas" class="stats-zone-canvas" width="320" height="320"></canvas>
               </div>
               <div class="zone-box-footer">
-                <div class="zone-legend-inline">
+                <div class="zone-legend-inline" id="freeZoneLegend">
                   <span><i class="zone-legend-dot" style="background:#22c55e;"></i>Right</span>
                   <span><i class="zone-legend-dot" style="background:#ef4444;"></i>Wrong</span>
                 </div>
                 <div class="zone-action-row">
-                  <button id="replayFreeZoneBtn" class="zone-small-btn" onclick="replayStatsZone('FREE')" disabled>▶ REPLAY</button>
+                  <button id="replayFreeZoneBtn" class="zone-small-btn" onclick="replayStatsVisual('FREE')" disabled>▶ REPLAY</button>
                 </div>
               </div>
-              <div class="zone-season-note">All-time Free Play strike zone locations. Click any pitch below to animate entry.</div>
+              <div id="freeZoneNote" class="zone-season-note">All-time Free Play strike zone locations. Click any pitch below to animate entry.</div>
             </div>
 
             <div class="zone-box-card">
               <div class="zone-box-header">
                 <div id="dailyZoneTitle" class="zone-box-title">DAILY ZONE (2027)</div>
-                <div id="dailyZoneCountBadge" class="zone-box-meta">0 Pitches</div>
+                <div id="dailyZoneCountBadge" class="zone-box-meta">0 Calls</div>
               </div>
               <div class="stats-zone-canvas-wrap">
                 <canvas id="statsDailyZoneCanvas" class="stats-zone-canvas" width="320" height="320"></canvas>
               </div>
               <div class="zone-box-footer">
-                <div class="zone-legend-inline">
+                <div class="zone-legend-inline" id="dailyZoneLegend">
                   <span><i class="zone-legend-dot" style="background:#22c55e;"></i>Right</span>
                   <span><i class="zone-legend-dot" style="background:#ef4444;"></i>Wrong</span>
                 </div>
                 <div class="zone-action-row">
-                  <button id="replayDailyZoneBtn" class="zone-small-btn" onclick="replayStatsZone('DAILY')" disabled>▶ REPLAY</button>
+                  <button id="replayDailyZoneBtn" class="zone-small-btn" onclick="replayStatsVisual('DAILY')" disabled>▶ REPLAY</button>
                   <button id="downloadDailyPhotoBtn" class="zone-download-btn locked-photo" onclick="downloadDailyYearPhoto()">🔒 YEAR PHOTO</button>
                 </div>
               </div>
@@ -512,7 +521,7 @@
             <div class="stats-panel"><h3>ACCURACY BY UMPIRE SECTION</h3><div id="sectionBreakdownList" class="section-breakdown-list"></div></div>
           </div>
 
-          <div class="stats-panel"><h3>RECENT PITCHES (CLICK TO REPLAY ZONE ENTRY)</h3><div id="statsPitchLog" class="pitch-log-list"></div></div>
+          <div class="stats-panel"><h3>RECENT CALLS (CLICK TO REPLAY)</h3><div id="statsPitchLog" class="pitch-log-list"></div></div>
         </div>
       </div>
     </div>
@@ -563,10 +572,10 @@
 
         <div class="zone-mini-card">
           <div class="zone-mini-top">
-            <span>ZONE • <span style="color:#22c55e;">✓</span>/<span style="color:#ef4444;">✕</span></span>
+            <span id="miniCardLabel">ZONE • <span style="color:#22c55e;">✓</span>/<span style="color:#ef4444;">✕</span></span>
             <button id="replayZoneBtn" class="zone-mini-btn" onclick="replayLastPitchIntoZone()" disabled>▶</button>
           </div>
-          <canvas id="zonePlotCanvas" width="160" height="160"></canvas>
+          <canvas id="zonePlotCanvas" width="200" height="150"></canvas>
         </div>
 
         <div id="resultBanner" class="overlay-banner"></div>
@@ -613,9 +622,7 @@
     let sfxTestToggle = false;
 
     function attachClipWindow(audioEl, startSec, endSec, storeRef) {
-      if (storeRef.handler) {
-        audioEl.removeEventListener('timeupdate', storeRef.handler);
-      }
+      if (storeRef.handler) audioEl.removeEventListener('timeupdate', storeRef.handler);
       storeRef.handler = () => {
         if (audioEl.currentTime >= endSec) {
           audioEl.pause();
@@ -665,11 +672,7 @@
       sfxMuted = !sfxMuted;
       localStorage.setItem(SFX_MUTE_KEY, String(sfxMuted));
       updateSfxButton();
-      if (!sfxMuted) {
-        initExternalAudioIfConfigured();
-        ensureAudioContext();
-        playCrowdCheerSfx();
-      }
+      if (!sfxMuted) { initExternalAudioIfConfigured(); ensureAudioContext(); playCrowdCheerSfx(); }
     }
 
     function playFallbackCheer() {
@@ -711,9 +714,7 @@
         };
         if (audioEl.readyState >= 1) seekAndPlay();
         else audioEl.addEventListener('loadedmetadata', seekAndPlay, { once: true });
-      } catch {
-        fallbackFn();
-      }
+      } catch { fallbackFn(); }
     }
 
     function playCrowdCheerSfx() {
@@ -795,7 +796,7 @@
         const res = await fetch(`${FIREBASE_DB_URL.replace(/\/+$/, "")}/ptp_users/${encodeURIComponent(key)}/stats.json`);
         if (!res.ok) return;
         const cloudStats = await res.json();
-        if (cloudStats) { statsData = mergeStatsObjects(statsData, cloudStats); localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(statsData)); renderStatsView(); renderZonePlot(); }
+        if (cloudStats) { statsData = mergeStatsObjects(statsData, cloudStats); localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(statsData)); renderStatsView(); renderMiniConsistencyVisual(); }
         await pushStatsToCloud();
       } catch {}
     }
@@ -811,7 +812,7 @@
     const timerBadge = document.getElementById('timerBadge'), timerBarFill = document.getElementById('timerBarFill'), circlesRow = document.getElementById('circlesRow');
     const resultBanner = document.getElementById('resultBanner'), playInfoEl = document.getElementById('playInfo'), promptText = document.getElementById('promptText');
     const leftCallBtn = document.getElementById('leftCallBtn'), rightCallBtn = document.getElementById('rightCallBtn'), nextBtn = document.getElementById('nextBtn');
-    const endScreen = document.getElementById('endScreen'), replayZoneBtn = document.getElementById('replayZoneBtn');
+    const endScreen = document.getElementById('endScreen'), replayZoneBtn = document.getElementById('replayZoneBtn'), miniCardLabel = document.getElementById('miniCardLabel');
 
     const ZONE = { left: 335, right: 465, top: 290, bottom: 435 }, BALL_RADIUS = 12.5;
     const DIAMOND = { home: { x: 400, y: 525 }, first: { x: 615, y: 390 }, second: { x: 400, y: 270 }, third: { x: 185, y: 390 }, mound: { x: 400, y: 395 } };
@@ -832,7 +833,7 @@
     };
 
     const FIRST_DAILY_YEAR = 2027, FIRST_DAILY_MONTH = 0, FIRST_DAILY_DATE_STR = '2027-01-01';
-    let currentView = 'MENU', gameType = 'FREE', section = 'PITCHING', calSection = 'PITCHING', difficulty = 'EASY';
+    let currentView = 'MENU', gameType = 'FREE', section = 'PITCHING', calSection = 'PITCHING', statsSection = 'PITCHING', difficulty = 'EASY';
     let selectedDailyDateStr = FIRST_DAILY_DATE_STR, calViewYear = 2027, calViewMonth = 0;
     const TOTAL_PLAYS = 10, CALL_TIME_LIMIT_MS = 10000;
     let currentPlayIndex = 0, results = [], sessionPitches = [], playDeck = [];
@@ -929,6 +930,7 @@
     function signOutGoogle() { if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect(); saveGoogleUser(null); initGoogleIdentityButton(); }
     function openStatsView() { syncAuthUI(); showView('STATS'); initGoogleIdentityButton(); pullAndMergeCloudStats(); }
 
+    /* STRIKE ZONE (PITCHING ONLY) */
     function drawZoneOnCanvas(targetCanvas, targetCtx, pitches, animState = null, opts = {}) {
       const w = targetCanvas.width, h = targetCanvas.height;
       targetCtx.clearRect(0, 0, w, h); targetCtx.fillStyle = '#050912'; targetCtx.fillRect(0, 0, w, h);
@@ -961,26 +963,157 @@
       }
     }
 
-    function renderStatsZones(animFree = null, animDaily = null) {
-      const seasonYear = getCurrentSeasonYear(), freeList = statsData.freeZonePitches || [], dailyList = getDailyZonePitchesForYear(seasonYear);
-      drawZoneOnCanvas(statsFreeZoneCanvas, fzctx, freeList, animFree); drawZoneOnCanvas(statsDailyZoneCanvas, dzctx, dailyList, animDaily);
-      document.getElementById('freeZoneCountBadge').textContent = `${freeList.length} Pitches`;
-      document.getElementById('dailyZoneCountBadge').textContent = `${dailyList.length} Pitches`;
-      document.getElementById('dailyZoneTitle').textContent = `DAILY ZONE (${seasonYear})`;
-      document.getElementById('replayFreeZoneBtn').disabled = freeList.length === 0;
-      document.getElementById('replayDailyZoneBtn').disabled = dailyList.length === 0;
-      const unlocked = isYearEndPhotoWindow(), dlBtn = document.getElementById('downloadDailyPhotoBtn'), noteEl = document.getElementById('dailyZoneSeasonNote');
-      if (dlBtn) { dlBtn.textContent = unlocked ? `⬇ SAVE ${seasonYear} PHOTO` : '🔒 YEAR PHOTO'; dlBtn.classList.toggle('locked-photo', !unlocked); }
-      if (noteEl) noteEl.textContent = unlocked ? `Year-end archive unlocked! Download your ${seasonYear} Daily strike zone photo before 1/1 resets.` : `Refreshes every 1/1 to the beginning. Year-end photo unlocks Dec 26–31 (${seasonYear} season).`;
+    /* CONSISTENCY BAR + ROLLING LINE GRAPH (SAFE_OUT & FAIR_FOUL) */
+    function drawConsistencyGraph(targetCanvas, targetCtx, entries, animProgressRatio = 1, secLabel = '') {
+      const w = targetCanvas.width, h = targetCanvas.height;
+      targetCtx.clearRect(0, 0, w, h); targetCtx.fillStyle = '#050912'; targetCtx.fillRect(0, 0, w, h);
+
+      const padL = w >= 240 ? 38 : 16;
+      const padR = w >= 240 ? 14 : 10;
+      const padT = w >= 240 ? 28 : 14;
+      const padB = w >= 240 ? 30 : 18;
+      const plotW = Math.max(20, w - padL - padR);
+      const plotH = Math.max(20, h - padT - padB);
+
+      // Horizontal 50% & 100% guides
+      targetCtx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      targetCtx.lineWidth = 1;
+      [0, 0.5, 1].forEach(ratio => {
+        const y = padT + plotH * (1 - ratio);
+        targetCtx.beginPath(); targetCtx.moveTo(padL, y); targetCtx.lineTo(padL + plotW, y); targetCtx.stroke();
+        if (w >= 240) {
+          targetCtx.fillStyle = '#94a3b8'; targetCtx.font = '800 10px Inter, sans-serif'; targetCtx.textAlign = 'right'; targetCtx.textBaseline = 'middle';
+          targetCtx.fillText(`${Math.round(ratio * 100)}%`, padL - 6, y);
+        }
+      });
+
+      const list = entries.slice(-24);
+      if (!list.length) {
+        targetCtx.fillStyle = '#64748b'; targetCtx.font = `800 ${w >= 240 ? 14 : 10}px Inter, sans-serif`;
+        targetCtx.textAlign = 'center'; targetCtx.textBaseline = 'middle';
+        targetCtx.fillText('No calls yet', w * 0.5, h * 0.5);
+        return;
+      }
+
+      const visibleCount = Math.max(1, Math.ceil(list.length * animProgressRatio));
+      const slice = list.slice(0, visibleCount);
+      const slotW = plotW / list.length;
+      const barW = Math.max(3, slotW * 0.58);
+
+      // Bars for each call (Right = tall green, Wrong = short red)
+      slice.forEach((item, idx) => {
+        const x = padL + idx * slotW + (slotW - barW) * 0.5;
+        const val = item.correct ? 1 : 0.22;
+        const bh = plotH * val;
+        const y = padT + plotH - bh;
+        targetCtx.fillStyle = item.correct ? 'rgba(34, 197, 94, 0.55)' : 'rgba(239, 68, 68, 0.65)';
+        targetCtx.fillRect(x, y, barW, bh);
+      });
+
+      // Rolling accuracy consistency line
+      let cumCorrect = 0;
+      const pts = slice.map((item, idx) => {
+        if (item.correct) cumCorrect += 1;
+        const acc = cumCorrect / (idx + 1);
+        return { x: padL + idx * slotW + slotW * 0.5, y: padT + plotH * (1 - acc), acc };
+      });
+
+      targetCtx.strokeStyle = '#38bdf8';
+      targetCtx.lineWidth = w >= 240 ? 3 : 2;
+      targetCtx.beginPath();
+      pts.forEach((pt, idx) => { if (idx === 0) targetCtx.moveTo(pt.x, pt.y); else targetCtx.lineTo(pt.x, pt.y); });
+      targetCtx.stroke();
+
+      pts.forEach(pt => {
+        targetCtx.beginPath(); targetCtx.arc(pt.x, pt.y, w >= 240 ? 3.5 : 2, 0, Math.PI * 2);
+        targetCtx.fillStyle = '#fde047'; targetCtx.fill();
+      });
+
+      const latestAcc = Math.round(pts[pts.length - 1].acc * 100);
+      if (w >= 240) {
+        targetCtx.fillStyle = '#fde047'; targetCtx.font = '900 12px Inter, sans-serif'; targetCtx.textAlign = 'left'; targetCtx.textBaseline = 'top';
+        targetCtx.fillText(`${secLabel} Consistency: ${latestAcc}%`, padL, 8);
+        targetCtx.fillStyle = '#94a3b8'; targetCtx.font = '800 10px Inter, sans-serif'; targetCtx.textAlign = 'center'; targetCtx.textBaseline = 'bottom';
+        targetCtx.fillText(`Last ${list.length} Calls (Bars = Outcome • Line = Rolling Acc)`, padL + plotW * 0.5, h - 6);
+      }
     }
 
-    function replayStatsZone(modeType) {
-      const seasonYear = getCurrentSeasonYear(), list = modeType === 'FREE' ? (statsData.freeZonePitches || []) : getDailyZonePitchesForYear(seasonYear), last = list[list.length - 1];
-      if (!last) return;
+    function getHistoryForStats(modeType, secKey) {
+      const seasonYear = getCurrentSeasonYear();
+      return (statsData.pitchHistory || [])
+        .filter(p => p.section === secKey && (p.gameType || 'FREE') === modeType && (modeType === 'FREE' || String(new Date(p.timestamp || 0).getFullYear()) === seasonYear))
+        .slice()
+        .reverse();
+    }
+
+    function selectStatsSection(sec) {
+      statsSection = sec;
+      document.querySelectorAll('.stats-section-tabs .section-pill-btn').forEach(b => b.classList.toggle('active', b.dataset.statsec === sec));
+      renderStatsVisuals();
+    }
+
+    function renderStatsVisuals(animFreeRatio = 1, animDailyRatio = 1, animZoneFree = null, animZoneDaily = null) {
+      const seasonYear = getCurrentSeasonYear();
+      const freeTitleEl = document.getElementById('freeZoneTitle');
+      const dailyTitleEl = document.getElementById('dailyZoneTitle');
+      const freeBadgeEl = document.getElementById('freeZoneCountBadge');
+      const dailyBadgeEl = document.getElementById('dailyZoneCountBadge');
+      const freeLegendEl = document.getElementById('freeZoneLegend');
+      const dailyLegendEl = document.getElementById('dailyZoneLegend');
+      const freeNoteEl = document.getElementById('freeZoneNote');
+      const dailyNoteEl = document.getElementById('dailyZoneSeasonNote');
+      const dlBtn = document.getElementById('downloadDailyPhotoBtn');
+
+      if (statsSection === 'PITCHING') {
+        const freeList = statsData.freeZonePitches || [], dailyList = getDailyZonePitchesForYear(seasonYear);
+        drawZoneOnCanvas(statsFreeZoneCanvas, fzctx, freeList, animZoneFree);
+        drawZoneOnCanvas(statsDailyZoneCanvas, dzctx, dailyList, animZoneDaily);
+        freeTitleEl.textContent = 'FREE PLAY ZONE';
+        dailyTitleEl.textContent = `DAILY ZONE (${seasonYear})`;
+        freeBadgeEl.textContent = `${freeList.length} Pitches`;
+        dailyBadgeEl.textContent = `${dailyList.length} Pitches`;
+        document.getElementById('replayFreeZoneBtn').disabled = freeList.length === 0;
+        document.getElementById('replayDailyZoneBtn').disabled = dailyList.length === 0;
+        freeLegendEl.innerHTML = `<span><i class="zone-legend-dot" style="background:#22c55e;"></i>Right</span><span><i class="zone-legend-dot" style="background:#ef4444;"></i>Wrong</span>`;
+        dailyLegendEl.innerHTML = `<span><i class="zone-legend-dot" style="background:#22c55e;"></i>Right</span><span><i class="zone-legend-dot" style="background:#ef4444;"></i>Wrong</span>`;
+        freeNoteEl.textContent = 'All-time Free Play strike zone locations. Click any pitch below to animate entry.';
+        const unlocked = isYearEndPhotoWindow();
+        if (dlBtn) { dlBtn.style.display = 'inline-block'; dlBtn.textContent = unlocked ? `⬇ SAVE ${seasonYear} PHOTO` : '🔒 YEAR PHOTO'; dlBtn.classList.toggle('locked-photo', !unlocked); }
+        dailyNoteEl.textContent = unlocked ? `Year-end archive unlocked! Download your ${seasonYear} Daily strike zone photo before 1/1 resets.` : `Refreshes every 1/1 to the beginning. Year-end photo unlocks Dec 26–31 (${seasonYear} season).`;
+      } else {
+        const label = SECTION_LABELS[statsSection];
+        const freeHist = getHistoryForStats('FREE', statsSection);
+        const dailyHist = getHistoryForStats('DAILY', statsSection);
+        drawConsistencyGraph(statsFreeZoneCanvas, fzctx, freeHist, animFreeRatio, label);
+        drawConsistencyGraph(statsDailyZoneCanvas, dzctx, dailyHist, animDailyRatio, label);
+        freeTitleEl.textContent = `FREE PLAY • ${label}`;
+        dailyTitleEl.textContent = `DAILY (${seasonYear}) • ${label}`;
+        freeBadgeEl.textContent = `${freeHist.length} Calls`;
+        dailyBadgeEl.textContent = `${dailyHist.length} Calls`;
+        document.getElementById('replayFreeZoneBtn').disabled = freeHist.length === 0;
+        document.getElementById('replayDailyZoneBtn').disabled = dailyHist.length === 0;
+        const legendHtml = `<span><i class="zone-legend-dot" style="background:#38bdf8;"></i>Consistency</span><span><i class="zone-legend-dot" style="background:#22c55e;"></i>Right</span><span><i class="zone-legend-dot" style="background:#ef4444;"></i>Wrong</span>`;
+        freeLegendEl.innerHTML = legendHtml;
+        dailyLegendEl.innerHTML = legendHtml;
+        freeNoteEl.textContent = `No strike zone needed—tracks ${label} call consistency across Free Play.`;
+        if (dlBtn) dlBtn.style.display = 'none';
+        dailyNoteEl.textContent = `No strike zone needed—tracks ${label} call consistency across ${seasonYear} Daily Challenges.`;
+      }
+    }
+
+    function replayStatsVisual(modeType) {
       if (statsZoneAnimId) cancelAnimationFrame(statsZoneAnimId);
-      let t = 0;
-      const step = () => { t = Math.min(1, t + 0.06); if (modeType === 'FREE') renderStatsZones({ ...last, t }, null); else renderStatsZones(null, { ...last, t }); statsZoneAnimId = t < 1 ? requestAnimationFrame(step) : null; };
-      statsZoneAnimId = requestAnimationFrame(step);
+      if (statsSection === 'PITCHING') {
+        const seasonYear = getCurrentSeasonYear(), list = modeType === 'FREE' ? (statsData.freeZonePitches || []) : getDailyZonePitchesForYear(seasonYear), last = list[list.length - 1];
+        if (!last) return;
+        let t = 0;
+        const step = () => { t = Math.min(1, t + 0.06); renderStatsVisuals(1, 1, modeType === 'FREE' ? { ...last, t } : null, modeType === 'DAILY' ? { ...last, t } : null); statsZoneAnimId = t < 1 ? requestAnimationFrame(step) : null; };
+        statsZoneAnimId = requestAnimationFrame(step);
+      } else {
+        let ratio = 0.05;
+        const step = () => { ratio = Math.min(1, ratio + 0.07); renderStatsVisuals(modeType === 'FREE' ? ratio : 1, modeType === 'DAILY' ? ratio : 1); statsZoneAnimId = ratio < 1 ? requestAnimationFrame(step) : null; };
+        statsZoneAnimId = requestAnimationFrame(step);
+      }
     }
 
     function downloadDailyYearPhoto() {
@@ -1011,7 +1144,7 @@
       document.getElementById('statAccuracy').textContent = `${acc}%`; document.getElementById('statCorrectCount').textContent = `${statsData.correctCalls} / ${statsData.totalCalls} Correct`;
       document.getElementById('statBestStreak').textContent = statsData.bestStreak; document.getElementById('statCurrentStreak').textContent = `Current: ${statsData.currentStreak}`;
       document.getElementById('statWrongCalls').textContent = statsData.wrongCalls;
-      renderStatsZones();
+      renderStatsVisuals();
       const timeListEl = document.getElementById('dailyTimeList'); timeListEl.innerHTML = '';
       const dates = Object.keys(statsData.dailySeconds).sort().reverse();
       if (!dates.length) timeListEl.innerHTML = `<div class="daily-time-row"><span>${formatDisplayDate(todayKey)}</span><span>0m 0s</span></div>`;
@@ -1020,13 +1153,49 @@
       ['PITCHING', 'SAFE_OUT', 'FAIR_FOUL'].forEach(k => { const o = statsData.bySection[k] || { calls: 0, correct: 0 }, pct = o.calls ? Math.round((o.correct / o.calls) * 100) : 0; const item = document.createElement('div'); item.className = 'section-stat-item'; item.innerHTML = `<span>${SECTION_LABELS[k]}</span><span>${o.correct}/${o.calls} (${pct}%)</span>`; secListEl.appendChild(item); });
       const logEl = document.getElementById('statsPitchLog'); logEl.innerHTML = '';
       const hist = (statsData.pitchHistory || []).slice(0, 25);
-      if (!hist.length) logEl.innerHTML = `<div class="daily-time-row"><span>No pitches recorded yet</span><span>—</span></div>`;
-      else hist.forEach(item => { const r = document.createElement('div'); r.className = `pitch-log-item ${item.correct ? '' : 'wrong'}`; r.innerHTML = `<span>${item.correct ? '✓' : '✕'} [${item.gameType || 'FREE'}] ${item.label || item.actualAnswer}</span><span>Call: ${item.userCall} • Actual: ${item.actualAnswer}</span>`; r.onclick = () => { selectedPitchForPlot = item; renderStatsZones(item.gameType === 'FREE' ? { ...item, t: 1 } : null, item.gameType === 'DAILY' ? { ...item, t: 1 } : null); replayStatsZone(item.gameType === 'DAILY' ? 'DAILY' : 'FREE'); }; logEl.appendChild(r); });
+      if (!hist.length) logEl.innerHTML = `<div class="daily-time-row"><span>No calls recorded yet</span><span>—</span></div>`;
+      else hist.forEach(item => {
+        const r = document.createElement('div');
+        r.className = `pitch-log-item ${item.correct ? '' : 'wrong'}`;
+        r.innerHTML = `<span>${item.correct ? '✓' : '✕'} [${item.gameType || 'FREE'}] ${item.label || item.actualAnswer}</span><span>Call: ${item.userCall} • Actual: ${item.actualAnswer}</span>`;
+        r.onclick = () => {
+          selectedPitchForPlot = item;
+          selectStatsSection(item.section || 'PITCHING');
+          replayStatsVisual(item.gameType === 'DAILY' ? 'DAILY' : 'FREE');
+        };
+        logEl.appendChild(r);
+      });
     }
 
-    function renderZonePlot(animState = null) { drawZoneOnCanvas(zoneCanvas, zctx, sessionPitches, animState); }
-    function animatePitchIntoZone(entry) { if (!entry || typeof entry.endX !== 'number') return; if (zoneAnimFrameId) cancelAnimationFrame(zoneAnimFrameId); let t = 0; const step = () => { t = Math.min(1, t + 0.07); renderZonePlot({ ...entry, t }); zoneAnimFrameId = t < 1 ? requestAnimationFrame(step) : null; }; zoneAnimFrameId = requestAnimationFrame(step); }
-    function replayLastPitchIntoZone() { const target = selectedPitchForPlot || sessionPitches[sessionPitches.length - 1]; if (target) animatePitchIntoZone(target); }
+    function renderMiniConsistencyVisual(animState = null) {
+      if (section === 'PITCHING') {
+        miniCardLabel.innerHTML = `ZONE • <span style="color:#22c55e;">✓</span>/<span style="color:#ef4444;">✕</span>`;
+        zoneCanvas.width = 160; zoneCanvas.height = 160;
+        drawZoneOnCanvas(zoneCanvas, zctx, sessionPitches, animState);
+      } else {
+        miniCardLabel.innerHTML = `CONSISTENCY • <span style="color:#38bdf8;">LINE</span>`;
+        zoneCanvas.width = 200; zoneCanvas.height = 150;
+        const ratio = animState && typeof animState.t === 'number' ? animState.t : 1;
+        drawConsistencyGraph(zoneCanvas, zctx, sessionPitches, ratio, SECTION_LABELS[section]);
+      }
+    }
+
+    function animatePitchIntoZone(entry) {
+      if (zoneAnimFrameId) cancelAnimationFrame(zoneAnimFrameId);
+      let t = 0;
+      const step = () => {
+        t = Math.min(1, t + 0.07);
+        if (section === 'PITCHING') renderMiniConsistencyVisual(entry && typeof entry.endX === 'number' ? { ...entry, t } : null);
+        else renderMiniConsistencyVisual({ t });
+        zoneAnimFrameId = t < 1 ? requestAnimationFrame(step) : null;
+      };
+      zoneAnimFrameId = requestAnimationFrame(step);
+    }
+
+    function replayLastPitchIntoZone() {
+      const target = selectedPitchForPlot || sessionPitches[sessionPitches.length - 1];
+      if (target || sessionPitches.length) animatePitchIntoZone(target);
+    }
 
     function runLoadingScreen() {
       const screen = document.getElementById('loadingScreen'), fill = document.getElementById('loadingBarFill'), subtext = document.getElementById('loadingSubtext'), img = document.getElementById('loadingScreenImg');
@@ -1089,7 +1258,7 @@
       if (v === 'MENU') { document.getElementById('viewMenu').classList.add('active'); headerBackBtn.style.display = 'none'; refreshMenuResumeBanner(); syncAuthUI(); }
       else if (v === 'STATS') { document.getElementById('viewStats').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; renderStatsView(); initGoogleIdentityButton(); pullAndMergeCloudStats(); }
       else if (v === 'CALENDAR') { document.getElementById('viewCalendar').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; }
-      else { document.getElementById('viewGame').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = gameType === 'DAILY' ? 'CALENDAR' : 'MAIN MENU'; updateHudTags(); renderZonePlot(); }
+      else { document.getElementById('viewGame').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = gameType === 'DAILY' ? 'CALENDAR' : 'MAIN MENU'; updateHudTags(); renderMiniConsistencyVisual(); }
     }
 
     function goBack() { stopAllTimers(); if (currentView === 'GAME' && gameType === 'DAILY') openDailyCalendar(section); else showView('MENU'); }
@@ -1185,11 +1354,11 @@
       if (gameType === 'DAILY') {
         const rec = getDailyRecord(selectedDailyDateStr, section, difficulty);
         if (rec?.results) {
-          if (rec.completed || rec.results.length >= TOTAL_PLAYS) { results = rec.results.slice(0, TOTAL_PLAYS); currentPlayIndex = TOTAL_PLAYS; renderCircles(); drawScene(); resetTimerDisplay(); renderZonePlot(); showEndScreen(true); return; }
-          if (rec.results.length > 0) { results = [...rec.results]; currentPlayIndex = results.length; renderCircles(); renderZonePlot(); startPlay(); return; }
+          if (rec.completed || rec.results.length >= TOTAL_PLAYS) { results = rec.results.slice(0, TOTAL_PLAYS); currentPlayIndex = TOTAL_PLAYS; renderCircles(); drawScene(); resetTimerDisplay(); renderMiniConsistencyVisual(); showEndScreen(true); return; }
+          if (rec.results.length > 0) { results = [...rec.results]; currentPlayIndex = results.length; renderCircles(); renderMiniConsistencyVisual(); startPlay(); return; }
         }
       }
-      currentPlayIndex = 0; results = []; renderCircles(); renderZonePlot(); startPlay();
+      currentPlayIndex = 0; results = []; renderCircles(); renderMiniConsistencyVisual(); startPlay();
     }
 
     function drawPlayerFigure(fx, fy, opts = {}) {
@@ -1307,12 +1476,12 @@
       if (lastCallCorrect) playCrowdCheerSfx(); else playCrowdBooSfx();
 
       const entry = { id: `${Date.now()}_${currentPlayIndex}_${Math.random().toString(36).slice(2, 7)}`, playNum: currentPlayIndex + 1, section, gameType, userCall: timedOut ? 'TIMEOUT' : playerAnswer, actualAnswer, correct: lastCallCorrect, speed: currentPlay.speed || null, endX: currentPlay.endX, endY: currentPlay.endY, label: currentPlay.name || currentPlay.detailLabel || actualAnswer, timestamp: Date.now() };
-      sessionPitches.push(entry); selectedPitchForPlot = entry; replayZoneBtn.disabled = !sessionPitches.some(p => p.section === 'PITCHING');
+      sessionPitches.push(entry); selectedPitchForPlot = entry; replayZoneBtn.disabled = false;
       recordPitchAttempt(gameType, section, lastCallCorrect, entry);
       if (gameType === 'DAILY') saveDailyProgress(selectedDailyDateStr, section, difficulty, results);
 
       renderCircles(); drawScene();
-      if (section === 'PITCHING') animatePitchIntoZone(entry); else renderZonePlot();
+      animatePitchIntoZone(entry);
 
       if (lastCallCorrect) { resultBanner.textContent = `CORRECT! (${actualAnswer})`; resultBanner.className = 'overlay-banner banner-correct'; promptText.textContent = "Spot-on umpire call!"; }
       else if (timedOut) { resultBanner.textContent = `TIME EXPIRED! IT WAS ${actualAnswer}`; resultBanner.className = 'overlay-banner banner-challenge'; promptText.textContent = "10-second clock expired!"; }
@@ -1339,7 +1508,7 @@
     function handleEndPrimary() { if (gameType === 'DAILY') openDailyCalendar(section); else initGameplay(); }
 
     window.onload = function() { initExternalAudioIfConfigured(); initGoogleIdentityButton(); pullAndMergeCloudStats(); };
-    updateSfxButton(); syncAuthUI(); updateHudTags(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); renderZonePlot(); runLoadingScreen();
+    updateSfxButton(); syncAuthUI(); updateHudTags(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); renderMiniConsistencyVisual(); runLoadingScreen();
   </script>
 </body>
 </html>
