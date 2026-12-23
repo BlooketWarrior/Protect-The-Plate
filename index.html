@@ -199,6 +199,8 @@
       transition: opacity 0.2s, transform 0.2s;
       z-index: 10000;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      max-width: 92vw;
+      text-align: center;
     }
 
     .toast-banner.show {
@@ -821,7 +823,7 @@
       <div class="mp-view">
         <div id="mpLoginGate" class="google-gate-box">
           <h2>GOOGLE SIGN-IN REQUIRED</h2>
-          <p id="mpGateDesc">Host and Play multiplayer require a Google account. Sign in with Google to host rooms, share code links, or join a hosted match.</p>
+          <p id="mpGateDesc">Host and Play multiplayer require a Google account. Sign in with Google to host rooms, share code links, or join a match.</p>
           <div class="gsi-btn-wrap">
             <div id="mp_g_id_signin"></div>
           </div>
@@ -854,7 +856,7 @@
             </div>
 
             <div style="text-align:center; margin-top:14px;">
-              <button class="mp-primary-btn" onclick="createHostRoom()">CREATE ROOM &amp; CODE LINK ▶</button>
+              <button id="createHostRoomBtn" class="mp-primary-btn" onclick="createHostRoom()">CREATE ROOM &amp; CODE LINK ▶</button>
             </div>
           </div>
 
@@ -1222,17 +1224,17 @@
     }
 
     async function pushStatsToCloud() {
-      if (!googleUser || !googleUser.email) return;
-      const key = getUserCloudKey(googleUser);
+      if (!auth.currentUser || !auth.currentUser.email) return;
+      const key = getUserCloudKey(auth.currentUser);
       if (!key) return;
       try {
-        await set(ref(db, `ptp_users/${key}/stats`), { ...statsData, updatedAt: Date.now(), email: googleUser.email });
+        await set(ref(db, `ptp_users/${key}/stats`), { ...statsData, updatedAt: Date.now(), email: auth.currentUser.email });
       } catch (err) { console.warn("Cloud stats push skipped:", err); }
     }
 
     async function pullAndMergeCloudStats() {
-      if (!googleUser || !googleUser.email) return;
-      const key = getUserCloudKey(googleUser);
+      if (!auth.currentUser || !auth.currentUser.email) return;
+      const key = getUserCloudKey(auth.currentUser);
       if (!key) return;
       try {
         const snap = await get(ref(db, `ptp_users/${key}/stats`));
@@ -1336,6 +1338,7 @@
     let latestRoomData = null;
     let matchStartedForPlayer = false;
     let pendingInviteRoomCode = getInviteRoomCodeFromUrl();
+    let isCreatingRoom = false;
 
     let calViewYear = 2027;
     let calViewMonth = 0;
@@ -1411,7 +1414,7 @@
       if (!el) return;
       el.textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2100);
+      setTimeout(() => el.classList.remove('show'), 2600);
     }
 
     function toggleSound() {
@@ -1622,20 +1625,33 @@
       });
     }
 
+    async function ensureFirebaseGoogleSession() {
+      if (auth.currentUser && auth.currentUser.email) return auth.currentUser;
+      return await signInWithGoogleFirebase();
+    }
+
     async function createHostRoom() {
-      if (!googleUser || !googleUser.email) {
-        showToast('Sign in with Google to host a room');
-        renderMultiplayerView();
-        return;
-      }
-      const code = generateRoomCode();
-      activeRoomCode = code;
-      const hostUsername = getEmailUsername(googleUser.email);
+      if (isCreatingRoom) return;
+      isCreatingRoom = true;
+      const btn = document.getElementById('createHostRoomBtn');
+      if (btn) btn.disabled = true;
 
       try {
+        const currentUser = await ensureFirebaseGoogleSession();
+        if (!currentUser || !currentUser.email) {
+          showToast('Google sign-in is required to host a room.');
+          renderMultiplayerView();
+          return;
+        }
+
+        const code = generateRoomCode();
+        activeRoomCode = code;
+        const hostUsername = getEmailUsername(currentUser.email);
+
         await set(ref(db, `ptp_rooms/${code}`), {
           code,
-          hostEmail: googleUser.email,
+          hostUid: currentUser.uid,
+          hostEmail: currentUser.email,
           hostUsername,
           section: hostSection,
           difficulty: hostDiff,
@@ -1644,6 +1660,7 @@
           players: {},
           events: {}
         });
+
         document.getElementById('hostSetupCard').style.display = 'none';
         document.getElementById('hostLiveCard').style.display = 'block';
         document.getElementById('hostLeaderboardBox').style.display = 'none';
@@ -1652,24 +1669,37 @@
         subscribeToRoom(code);
         showToast(`Room ${code} created! Link ready to share.`);
       } catch (err) {
-        console.error(err);
-        showToast('Could not create room. Check Firebase rules.');
+        console.error('createHostRoom error:', err);
+        activeRoomCode = null;
+        showToast(`Create failed: ${err?.code || err?.message || 'Check Firebase rules & Authorized Domains'}`);
+      } finally {
+        isCreatingRoom = false;
+        if (btn) btn.disabled = false;
       }
     }
 
     async function startHostedMatch() {
       if (!activeRoomCode) return;
-      await update(ref(db, `ptp_rooms/${activeRoomCode}`), { status: 'ACTIVE', startedAt: Date.now() });
-      showToast('Face-off started!');
+      try {
+        await update(ref(db, `ptp_rooms/${activeRoomCode}`), { status: 'ACTIVE', startedAt: Date.now() });
+        showToast('Face-off started!');
+      } catch (err) {
+        showToast(`Start failed: ${err?.code || err?.message || 'Permission denied'}`);
+      }
     }
 
     async function endHostedMatchToLeaderboard() {
       if (!activeRoomCode) return;
-      await update(ref(db, `ptp_rooms/${activeRoomCode}`), { status: 'ENDED', endedAt: Date.now() });
+      try {
+        await update(ref(db, `ptp_rooms/${activeRoomCode}`), { status: 'ENDED', endedAt: Date.now() });
+      } catch (err) {
+        showToast(`End failed: ${err?.code || err?.message || 'Permission denied'}`);
+      }
     }
 
     async function joinHostRoom(overrideCode = null) {
-      if (!googleUser || !googleUser.email) {
+      const currentUser = await ensureFirebaseGoogleSession();
+      if (!currentUser || !currentUser.email) {
         showToast('Sign in with Google to join a room');
         renderMultiplayerView();
         return;
@@ -1687,13 +1717,13 @@
         pendingInviteRoomCode = '';
         matchStartedForPlayer = false;
 
-        const userKey = getUserCloudKey(googleUser);
-        const username = getEmailUsername(googleUser.email);
+        const userKey = getUserCloudKey(currentUser);
+        const username = getEmailUsername(currentUser.email);
 
         await set(ref(db, `ptp_rooms/${code}/players/${userKey}`), {
           uid: userKey,
           username,
-          picture: googleUser.picture || '',
+          picture: currentUser.photoURL || googleUser?.picture || '',
           score: 0,
           answered: 0,
           finished: false,
@@ -1709,8 +1739,8 @@
           launchFaceOffMatch(code, data);
         }
       } catch (err) {
-        console.error(err);
-        showToast('Failed to join room');
+        console.error('joinHostRoom error:', err);
+        showToast(`Join failed: ${err?.code || err?.message || 'Check Firebase rules'}`);
       }
     }
 
@@ -1726,8 +1756,8 @@
     }
 
     async function pushMatchCallTelemetry(playObj, wasCorrect) {
-      if (gameType !== 'MATCH' || !activeRoomCode || !googleUser) return;
-      const userKey = getUserCloudKey(googleUser);
+      if (gameType !== 'MATCH' || !activeRoomCode || !auth.currentUser) return;
+      const userKey = getUserCloudKey(auth.currentUser);
       const correctCount = results.filter(Boolean).length;
       const finished = results.length >= TOTAL_PLAYS;
 
@@ -1744,7 +1774,7 @@
           correct: Boolean(wasCorrect),
           x: playObj.endX || null,
           y: playObj.endY || null,
-          by: getEmailUsername(googleUser.email),
+          by: getEmailUsername(auth.currentUser.email),
           ts: Date.now()
         });
       } catch {}
@@ -1760,7 +1790,9 @@
       const tabHostBtn = document.getElementById('mpTabHostBtn');
       const tabPlayBtn = document.getElementById('mpTabPlayBtn');
 
-      if (!googleUser || !googleUser.email) {
+      const authedUser = auth.currentUser || googleUser;
+
+      if (!authedUser || !authedUser.email) {
         gate.style.display = 'block';
         shell.style.display = 'none';
         if (gateDesc) {
@@ -1774,7 +1806,7 @@
 
       gate.style.display = 'none';
       shell.style.display = 'block';
-      const username = getEmailUsername(googleUser.email);
+      const username = getEmailUsername(authedUser.email);
       document.getElementById('playUsernamePreview').textContent = username;
 
       if (pendingInviteRoomCode && mpTab === 'PLAY') {
@@ -1888,17 +1920,23 @@
     }
 
     async function signInWithGoogleFirebase() {
-      if (window.location.protocol === 'file:') { showToast('Serve over http://localhost or HTTPS for Google Sign-In'); return; }
+      if (window.location.protocol === 'file:') { showToast('Serve over http://localhost or HTTPS for Google Sign-In'); return null; }
       try {
         const result = await signInWithPopup(auth, googleProvider);
         const u = result.user;
-        saveGoogleUser({ uid: u.uid, sub: u.uid, name: u.displayName || u.email, email: u.email, picture: u.photoURL || '' });
+        const userObj = { uid: u.uid, sub: u.uid, name: u.displayName || u.email, email: u.email, picture: u.photoURL || '' };
+        saveGoogleUser(userObj);
         if (pendingInviteRoomCode) {
           mpTab = 'PLAY';
           renderMultiplayerView();
           joinHostRoom(pendingInviteRoomCode);
         }
-      } catch (err) { console.error(err); showToast('Google Sign-In failed'); }
+        return u;
+      } catch (err) {
+        console.error('Google Sign-In error:', err);
+        showToast(`Sign-in failed: ${err?.code || err?.message || 'Popup closed'}`);
+        return null;
+      }
     }
 
     function initGoogleIdentityButton() {
@@ -1916,7 +1954,9 @@
     }
 
     onAuthStateChanged(auth, (u) => {
-      if (u && u.email) saveGoogleUser({ uid: u.uid, sub: u.uid, name: u.displayName || u.email, email: u.email, picture: u.photoURL || '' });
+      if (u && u.email) {
+        saveGoogleUser({ uid: u.uid, sub: u.uid, name: u.displayName || u.email, email: u.email, picture: u.photoURL || '' });
+      }
     });
 
     function loadGoogleUser() {
@@ -2049,7 +2089,7 @@
           if (pendingInviteRoomCode) {
             mpTab = 'PLAY';
             showView('MULTIPLAYER');
-            if (googleUser && googleUser.email) joinHostRoom(pendingInviteRoomCode);
+            if (auth.currentUser && auth.currentUser.email) joinHostRoom(pendingInviteRoomCode);
           }
         }, 220);
       };
