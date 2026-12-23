@@ -777,7 +777,7 @@
                 <span class="sb-icon">⚙️</span>
                 <div>
                   <span class="sb-title">SETTINGS</span>
-                  <span class="sb-sub">Background color, sound, voice &amp; username</span>
+                  <span class="sb-sub">Background color, music, sound, voice &amp; username</span>
                 </div>
               </div>
               <span class="sb-lock">OPEN</span>
@@ -1079,6 +1079,19 @@
           <div class="settings-row">
             <div class="settings-row-top">
               <div>
+                <div class="settings-label">BACKGROUND MUSIC</div>
+                <div class="settings-desc">Loop ESPN MLB theme music across the website (stops when "Play Ball!" hits).</div>
+              </div>
+              <div class="voice-toggle-group">
+                <button id="bgMusicOnBtn" type="button" class="voice-choice-btn active" onclick="setBackgroundMusicEnabled(true)">ENABLED</button>
+                <button id="bgMusicOffBtn" type="button" class="voice-choice-btn" onclick="setBackgroundMusicEnabled(false)">DISABLED</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row-top">
+              <div>
                 <div class="settings-label">UMPIRE VOICE ("PLAY BALL" &amp; CALLS)</div>
                 <div class="settings-desc">Choose male or female voice for umpire announcements in games.</div>
               </div>
@@ -1264,8 +1277,31 @@
     const DEFAULT_BG_COLOR = '#070c18';
     let userSettings = loadUserSettings();
 
+    const BG_MUSIC_URL = 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/1e0295aa2cb39e55234ee2e1088f2dee7caf6f4a/ESPN%20MLB%20Theme%20Music%20-%20Extended%20Version.mp3';
+    const bgMusicAudio = new Audio(BG_MUSIC_URL);
+    bgMusicAudio.loop = true;
+    bgMusicAudio.preload = 'auto';
+    bgMusicAudio.volume = 0.35;
+    bgMusicAudio.crossOrigin = 'anonymous';
+
     let bgAudioCtx = null;
     let bgNoiseSource = null;
+
+    function startBackgroundMusic() {
+      if (!userSettings.bgMusicEnabled || !soundEnabled) return;
+      if (currentView === 'GAME') return;
+      try {
+        const p = bgMusicAudio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch {}
+    }
+
+    function stopBackgroundMusic() {
+      try {
+        bgMusicAudio.pause();
+        bgMusicAudio.currentTime = 0;
+      } catch {}
+    }
 
     function startBackgroundSound() {
       if (!userSettings.bgSoundEnabled || !soundEnabled) return;
@@ -1315,16 +1351,17 @@
     function loadUserSettings() {
       try {
         const raw = localStorage.getItem(SETTINGS_STORAGE_KEY) || localStorage.getItem('ptp_user_settings_v1');
-        if (!raw) return { bgColor: DEFAULT_BG_COLOR, bgSoundEnabled: true, voiceGender: 'MALE', customUsername: 'js8200' };
+        if (!raw) return { bgColor: DEFAULT_BG_COLOR, bgSoundEnabled: true, bgMusicEnabled: true, voiceGender: 'MALE', customUsername: 'js8200' };
         const p = JSON.parse(raw);
         return {
           bgColor: p.bgColor || DEFAULT_BG_COLOR,
           bgSoundEnabled: p.bgSoundEnabled !== false,
+          bgMusicEnabled: p.bgMusicEnabled !== false,
           voiceGender: p.voiceGender === 'FEMALE' ? 'FEMALE' : 'MALE',
           customUsername: typeof p.customUsername === 'string' && p.customUsername ? p.customUsername : 'js8200'
         };
       } catch {
-        return { bgColor: DEFAULT_BG_COLOR, bgSoundEnabled: true, voiceGender: 'MALE', customUsername: 'js8200' };
+        return { bgColor: DEFAULT_BG_COLOR, bgSoundEnabled: true, bgMusicEnabled: true, voiceGender: 'MALE', customUsername: 'js8200' };
       }
     }
 
@@ -1342,6 +1379,11 @@
       if (bgOnBtn) bgOnBtn.classList.toggle('active', Boolean(userSettings.bgSoundEnabled));
       if (bgOffBtn) bgOffBtn.classList.toggle('active', !userSettings.bgSoundEnabled);
 
+      const bgMusicOnBtn = document.getElementById('bgMusicOnBtn');
+      const bgMusicOffBtn = document.getElementById('bgMusicOffBtn');
+      if (bgMusicOnBtn) bgMusicOnBtn.classList.toggle('active', Boolean(userSettings.bgMusicEnabled));
+      if (bgMusicOffBtn) bgMusicOffBtn.classList.toggle('active', !userSettings.bgMusicEnabled);
+
       const maleBtn = document.getElementById('voiceMaleBtn');
       const femaleBtn = document.getElementById('voiceFemaleBtn');
       if (maleBtn) maleBtn.classList.toggle('active', userSettings.voiceGender === 'MALE');
@@ -1357,6 +1399,19 @@
       applySettingsUI();
       if (userSettings.bgSoundEnabled) { startBackgroundSound(); showToast('Background sound enabled'); }
       else { stopBackgroundSound(); showToast('Background sound disabled'); }
+    }
+
+    function setBackgroundMusicEnabled(enabled) {
+      userSettings.bgMusicEnabled = Boolean(enabled);
+      saveUserSettings();
+      applySettingsUI();
+      if (userSettings.bgMusicEnabled) {
+        if (currentView !== 'GAME') startBackgroundMusic();
+        showToast('Background music enabled');
+      } else {
+        stopBackgroundMusic();
+        showToast('Background music disabled');
+      }
     }
 
     function updateBgColor(val) {
@@ -1739,9 +1794,11 @@
       if (!soundEnabled) {
         stopCrowdAudio();
         stopBackgroundSound();
+        stopBackgroundMusic();
         try { window.speechSynthesis?.cancel(); } catch {}
       } else {
         startBackgroundSound();
+        if (currentView !== 'GAME') startBackgroundMusic();
       }
       showToast(soundEnabled ? 'Umpire SFX enabled' : 'Umpire SFX muted');
     }
@@ -2500,6 +2557,7 @@
         setTimeout(() => {
           screen.classList.add('hidden');
           startBackgroundSound();
+          startBackgroundMusic();
           initGoogleIdentityButton();
           pullAndMergeCloudStats();
           if (pendingInviteRoomCode) {
@@ -2577,6 +2635,7 @@
       else if (viewName === 'SETTINGS') { document.getElementById('viewSettings').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; applySettingsUI(); }
       else if (viewName === 'CALENDAR') { document.getElementById('viewCalendar').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; }
       else if (viewName === 'GAME') { document.getElementById('viewGame').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = gameType === 'DAILY' ? 'CALENDAR' : 'MAIN MENU'; }
+      if (viewName !== 'GAME') startBackgroundMusic();
     }
 
     function goBack() { stopAllTimers(); if (currentView === 'GAME' && gameType === 'DAILY') openDailyCalendar(section); else showView('MENU'); }
@@ -2719,6 +2778,7 @@
     function initGameplay() {
       stopAllTimers(); endScreen.style.display = 'none'; document.getElementById('endDailyGraphBox').style.display = 'none'; document.getElementById('matchLeaderboardBox').style.display = 'none';
       playDeck = generateDeck(); callTelemetry = [];
+      stopBackgroundMusic();
       startBackgroundSound();
       speakUmpirePhrase('Play ball!');
       if (gameType === 'DAILY') {
@@ -2890,7 +2950,7 @@
 
     Object.assign(window, {
       showView, goBack, toggleFreePlayPanel, selectFreeSection, openDailyCalendar, selectCalendarSection, changeMonth,
-      openStatsView, openSettingsView, updateBgColor, resetBgColor, setBackgroundSoundEnabled, setUmpireVoiceGender, speakUmpirePhrase, saveCustomUsername,
+      openStatsView, openSettingsView, updateBgColor, resetBgColor, setBackgroundSoundEnabled, setBackgroundMusicEnabled, setUmpireVoiceGender, speakUmpirePhrase, saveCustomUsername,
       signOutGoogle, makeCall, nextPlay, handleEndPrimary, toggleSound, shareInviteCard, shareScoreCard,
       openMultiplayer, switchMultiplayerTab, selectHostSection, selectHostDiff, createHostRoom, startHostedMatch,
       endHostedMatchToLeaderboard, joinHostRoom, copyHostCode, copyHostInviteLink, newHostRoom
@@ -2939,6 +2999,14 @@
         joinHostRoom();
       }
     });
+
+    const unlockBgMusicOnce = () => {
+      if (userSettings.bgMusicEnabled && soundEnabled && currentView !== 'GAME') startBackgroundMusic();
+      document.removeEventListener('pointerdown', unlockBgMusicOnce);
+      document.removeEventListener('keydown', unlockBgMusicOnce);
+    };
+    document.addEventListener('pointerdown', unlockBgMusicOnce);
+    document.addEventListener('keydown', unlockBgMusicOnce);
 
     applySettingsUI(); syncAuthUI(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); renderHostedGamesLeaderboard(); runLoadingScreen();
   </script>
