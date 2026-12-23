@@ -6,7 +6,6 @@
   <title>Protect The Plate - Umpire Challenge</title>
   <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Inter:wght@600;800;900&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="https://i.postimg.cc/3RWR32C6/IMG-7135.png">
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     * {
       box-sizing: border-box;
@@ -499,6 +498,37 @@
       justify-content: center;
       align-items: center;
       min-height: 46px;
+    }
+
+    .google-signin-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      color: #0f172a;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .google-signin-btn:hover {
+      background: #f8fafc;
+      transform: translateY(-1px);
+    }
+
+    .google-signin-btn:active {
+      transform: scale(0.98);
+    }
+
+    .google-signin-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .stats-top-bar {
@@ -1404,12 +1434,44 @@
     </div>
   </div>
 
-  <script>
-    const GOOGLE_CLIENT_ID = "281461594707-shb4iadtbtev48ue1bo2ltbv7bpk9um4.apps.googleusercontent.com";
-    const FIREBASE_DB_URL = "https://protect-the-plate-ca932-default-rtdb.firebaseio.com";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      get,
+      set
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB8tAhXS3fsa77QZLJ11vZfWD1sepdjMh0",
+      authDomain: "protect-the-plate-61a0c.firebaseapp.com",
+      projectId: "protect-the-plate-61a0c",
+      storageBucket: "protect-the-plate-61a0c.firebasestorage.app",
+      messagingSenderId: "200548116660",
+      appId: "1:200548116660:web:c1593e6ede333d6d4ecfe1",
+      measurementId: "G-GG502TKQ8V"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    isSupported().then((ok) => {
+      if (ok) getAnalytics(app);
+    }).catch(() => {});
+
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const googleProvider = new GoogleAuthProvider();
 
     function getUserCloudKey(user) {
-      const rawId = (user && (user.sub || user.email)) ? String(user.sub || user.email).toLowerCase() : "";
+      const rawId = (user && (user.uid || user.sub || user.email)) ? String(user.uid || user.sub || user.email).toLowerCase() : "";
       return rawId.replace(/[.#$\[\]]/g, "_");
     }
 
@@ -1444,15 +1506,14 @@
     }
 
     async function pushStatsToCloud() {
-      if (!FIREBASE_DB_URL || !googleUser || !googleUser.email) return;
+      if (!googleUser || !googleUser.email) return;
       const key = getUserCloudKey(googleUser);
       if (!key) return;
-      const baseUrl = FIREBASE_DB_URL.replace(/\/+$/, "");
       try {
-        await fetch(`${baseUrl}/ptp_users/${encodeURIComponent(key)}/stats.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...statsData, updatedAt: Date.now(), email: googleUser.email })
+        await set(ref(db, `ptp_users/${key}/stats`), {
+          ...statsData,
+          updatedAt: Date.now(),
+          email: googleUser.email
         });
       } catch (err) {
         console.warn("Cloud stats push skipped:", err);
@@ -1460,16 +1521,13 @@
     }
 
     async function pullAndMergeCloudStats() {
-      if (!FIREBASE_DB_URL || !googleUser || !googleUser.email) return;
+      if (!googleUser || !googleUser.email) return;
       const key = getUserCloudKey(googleUser);
       if (!key) return;
-      const baseUrl = FIREBASE_DB_URL.replace(/\/+$/, "");
       try {
-        const res = await fetch(`${baseUrl}/ptp_users/${encodeURIComponent(key)}/stats.json`);
-        if (!res.ok) return;
-        const cloudStats = await res.json();
-        if (cloudStats) {
-          statsData = mergeStatsObjects(statsData, cloudStats);
+        const snap = await get(ref(db, `ptp_users/${key}/stats`));
+        if (snap.exists()) {
+          statsData = mergeStatsObjects(statsData, snap.val());
           localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(statsData));
           renderStatsView();
         }
@@ -1498,12 +1556,7 @@
     const nextBtn = document.getElementById('nextBtn');
     const endScreen = document.getElementById('endScreen');
 
-    const ZONE = {
-      left: 335,
-      right: 465,
-      top: 290,
-      bottom: 435
-    };
+    const ZONE = { left: 335, right: 465, top: 290, bottom: 435 };
     const BALL_RADIUS = 12.5;
 
     const DIAMOND = {
@@ -1591,9 +1644,6 @@
     let googleUser = loadGoogleUser();
     let statsData = loadStatsData();
     let activePlayTickStart = null;
-    let gsiInitialized = false;
-
-    let gsiRetryTimer = null;
 
     function showAuthError(msg) {
       const gate = document.getElementById('statsLoginGate');
@@ -1608,86 +1658,66 @@
       errEl.textContent = msg;
     }
 
-    function decodeJwtPayload(token) {
-      if (!token || typeof token !== 'string') return null;
-      const parts = token.split('.');
-      if (parts.length !== 3) return null;
-      const base64Url = parts[1];
-      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
-      const jsonStr = decodeURIComponent(
-        atob(padded)
-          .split('')
-          .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-          .join('')
-      );
-      return JSON.parse(jsonStr);
-    }
-
-    function handleCredentialResponse(response) {
-      if (!response || !response.credential) {
-        showAuthError('Google did not return a sign-in credential. Check authorized origins.');
-        return;
-      }
-      try {
-        const user = decodeJwtPayload(response.credential);
-        if (!user || !user.email) {
-          showAuthError('Could not read email from Google account.');
-          return;
-        }
-        const errEl = document.getElementById('gsiErrorMsg');
-        if (errEl) errEl.textContent = '';
-        saveGoogleUser({
-          sub: user.sub || '',
-          name: user.name || user.email,
-          email: user.email,
-          picture: user.picture || ''
-        });
-      } catch (err) {
-        console.error('Failed to decode Google credential:', err);
-        showAuthError('Sign-in token could not be decoded.');
-      }
-    }
-
-    function initGoogleIdentityButton(attempt = 0) {
-      const btnContainer = document.getElementById('g_id_signin');
-      if (!btnContainer) return;
-
+    async function signInWithGoogleFirebase() {
+      const btn = document.getElementById('firebaseGoogleBtn');
       if (window.location.protocol === 'file:') {
         showAuthError('Google Sign-In does not work on file:// URLs. Serve over http://localhost or HTTPS.');
         return;
       }
-
-      const gsiReady = Boolean(window.google && window.google.accounts && window.google.accounts.id);
-      if (!gsiReady) {
-        if (attempt < 25) {
-          clearTimeout(gsiRetryTimer);
-          gsiRetryTimer = setTimeout(() => initGoogleIdentityButton(attempt + 1), 250);
-        } else {
-          showAuthError('Google Sign-In script failed to load (check ad blocker / CSP).');
-        }
-        return;
-      }
-
-      if (!gsiInitialized) {
-        google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: handleCredentialResponse,
-          auto_select: false,
-          cancel_on_tap_outside: false,
-          use_fedcm_for_prompt: true
+      if (btn) btn.disabled = true;
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        const u = result.user;
+        const errEl = document.getElementById('gsiErrorMsg');
+        if (errEl) errEl.textContent = '';
+        saveGoogleUser({
+          uid: u.uid,
+          sub: u.uid,
+          name: u.displayName || u.email,
+          email: u.email,
+          picture: u.photoURL || ''
         });
-        gsiInitialized = true;
+      } catch (err) {
+        console.error('Firebase Google sign-in error:', err);
+        showAuthError(err && err.message ? err.message : 'Google Sign-In failed.');
+      } finally {
+        if (btn) btn.disabled = false;
       }
-
-      btnContainer.innerHTML = '';
-      google.accounts.id.renderButton(btnContainer, {
-        theme: 'outline',
-        size: 'large',
-        text: 'signin_with',
-        shape: 'rectangular'
-      });
     }
+
+    function initGoogleIdentityButton() {
+      const btnContainer = document.getElementById('g_id_signin');
+      if (!btnContainer) return;
+      btnContainer.innerHTML = '';
+
+      const btn = document.createElement('button');
+      btn.id = 'firebaseGoogleBtn';
+      btn.type = 'button';
+      btn.className = 'google-signin-btn';
+      btn.innerHTML = `
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span>Sign in with Google</span>
+      `;
+      btn.addEventListener('click', signInWithGoogleFirebase);
+      btnContainer.appendChild(btn);
+    }
+
+    onAuthStateChanged(auth, (u) => {
+      if (u && u.email) {
+        saveGoogleUser({
+          uid: u.uid,
+          sub: u.uid,
+          name: u.displayName || u.email,
+          email: u.email,
+          picture: u.photoURL || ''
+        });
+      }
+    });
 
     function loadGoogleUser() {
       try {
@@ -1841,9 +1871,11 @@
       renderStatsView();
     }
 
-    function signOutGoogle() {
-      if (window.google && window.google.accounts && window.google.accounts.id) {
-        google.accounts.id.disableAutoSelect();
+    async function signOutGoogle() {
+      try {
+        await signOut(auth);
+      } catch (err) {
+        console.warn("Firebase signOut error:", err);
       }
       saveGoogleUser(null);
       initGoogleIdentityButton();
@@ -1930,6 +1962,7 @@
         subtext.textContent = 'READY TO PLAY!';
         setTimeout(() => {
           screen.classList.add('hidden');
+          initGoogleIdentityButton();
           pullAndMergeCloudStats();
         }, 220);
       };
@@ -3446,10 +3479,21 @@
       }
     }
 
-    window.onload = function() {
-      initGoogleIdentityButton();
-      pullAndMergeCloudStats();
-    };
+    // Expose inline-handler functions to global scope for module script compatibility
+    Object.assign(window, {
+      showView,
+      goBack,
+      toggleFreePlayPanel,
+      selectFreeSection,
+      openDailyCalendar,
+      selectCalendarSection,
+      changeMonth,
+      openStatsView,
+      signOutGoogle,
+      makeCall,
+      nextPlay,
+      handleEndPrimary
+    });
 
     syncAuthUI();
     renderFreeDifficultyCards();
