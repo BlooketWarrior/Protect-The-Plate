@@ -328,14 +328,7 @@
       border: 2.5px solid #cbd5e1;
     }
 
-    .daily-sub-btn:hover:not(:disabled) { transform: translateY(-2px); border-color: #fde047; }
-    .daily-sub-btn:disabled,
-    .daily-sub-btn.locked-until-june {
-      opacity: 0.55;
-      cursor: not-allowed;
-      transform: none;
-      filter: grayscale(0.45);
-    }
+    .daily-sub-btn:hover { transform: translateY(-2px); border-color: #fde047; }
     .daily-sub-btn.host-btn { background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); border-color: #c4b5fd; }
     .daily-sub-btn.play-btn { background: linear-gradient(135deg, #059669 0%, #047857 100%); border-color: #6ee7b7; }
     .daily-sub-btn .ds-title { font-family: 'Titan One', cursive; font-size: 1.02rem; letter-spacing: 0.5px; }
@@ -812,13 +805,13 @@
             </div>
 
             <div class="daily-sub-actions">
-              <button id="menuHostBtn" class="daily-sub-btn host-btn" onclick="openMultiplayer('HOST')" disabled>
+              <button id="menuHostBtn" class="daily-sub-btn host-btn" onclick="openMultiplayer('HOST')">
                 <span class="ds-title">HOST</span>
-                <span id="hostLockLabel" class="ds-tag">🔒 JUNE 3, 2027</span>
+                <span id="hostLockLabel" class="ds-tag">HOST ROOM</span>
               </button>
-              <button id="menuPlayBtn" class="daily-sub-btn play-btn" onclick="openMultiplayer('PLAY')" disabled>
+              <button id="menuPlayBtn" class="daily-sub-btn play-btn" onclick="openMultiplayer('PLAY')">
                 <span class="ds-title">JOIN</span>
-                <span id="playLockLabel" class="ds-tag">🔒 JUNE 3, 2027</span>
+                <span id="playLockLabel" class="ds-tag">JOIN ROOM</span>
               </button>
             </div>
 
@@ -868,24 +861,10 @@
     <!-- 2. MULTIPLAYER (HOST / PLAY) VIEW -->
     <div id="viewMultiplayer" class="view-section">
       <div class="mp-view">
-        <div id="mpLockedBanner" class="google-gate-box">
-          <h2>HOST &amp; JOIN UNLOCK JUNE 3, 2027</h2>
-          <p>Multiplayer rooms are temporarily disabled for public users until <strong>06/03/2027</strong>. Tester access is limited to <strong>blooketlord71@gmail.com</strong>.</p>
-          <button class="mp-primary-btn" onclick="showView('MENU')">BACK TO MAIN MENU</button>
-        </div>
-
-        <div id="mpLoginGate" class="google-gate-box" style="display:none;">
-          <h2>GOOGLE SIGN-IN REQUIRED</h2>
-          <p id="mpGateDesc">Host and Play multiplayer require a Google account. Sign in with Google to host rooms, share code links, or join a match.</p>
-          <div class="gsi-btn-wrap">
-            <div id="mp_g_id_signin"></div>
-          </div>
-        </div>
-
-        <div id="mpShell" style="display:none;">
+        <div id="mpShell">
           <div class="mp-tabs-bar">
-            <button id="mpTabHostBtn" class="mp-tab-btn active" onclick="switchMultiplayerTab('HOST')">🎙️ HOST ROOM</button>
-            <button id="mpTabPlayBtn" class="mp-tab-btn" onclick="switchMultiplayerTab('PLAY')">🎮 JOIN WITH CODE</button>
+            <button id="mpTabHostBtn" class="mp-tab-btn active" onclick="switchMultiplayerTab('HOST')">🎙️ HOST PAGE</button>
+            <button id="mpTabPlayBtn" class="mp-tab-btn" onclick="switchMultiplayerTab('PLAY')">🎮 JOIN PAGE</button>
           </div>
 
           <!-- HOST SETUP -->
@@ -916,7 +895,7 @@
           <!-- HOST SPECTATOR ROOM (GRAPHS ONLY, NO GAMEPLAY) -->
           <div id="hostLiveCard" class="mp-card" style="display:none;">
             <div class="mp-title">HOST SPECTATOR CONSOLE</div>
-            <div class="mp-sub">Share the code or link below. Players must sign in with Google to join.</div>
+            <div class="mp-sub">Share the code or link below. Players can join with their username or Google account.</div>
 
             <div class="mp-code-box">
               <div style="font-size:0.76rem; font-weight:800; color:#94a3b8; text-transform:uppercase;">ROOM CODE</div>
@@ -990,6 +969,7 @@
             </div>
 
             <div id="playLobbyStatus" class="mp-sub" style="color:#fde047; font-weight:800;"></div>
+            <div class="panel-step-label">OTHER PLAYERS IN ROOM</div>
             <div id="playLobbyPlayers" class="mp-player-list"></div>
 
             <div id="playLeaderboardBox" class="leaderboard-box" style="display:none;">
@@ -1294,41 +1274,15 @@
     const db = getDatabase(app);
     const googleProvider = new GoogleAuthProvider();
 
-    // Multiplayer (Host & Join) disabled until June 3rd, 2027 except for tester blooketlord71@gmail.com
-    const MULTIPLAYER_UNLOCK_DATE_STR = '2027-06-03';
-    const MULTIPLAYER_TESTER_EMAIL = 'blooketlord71@gmail.com';
-
-    function getCurrentAuthEmail() {
-      return String((auth.currentUser && auth.currentUser.email) || (googleUser && googleUser.email) || '').trim().toLowerCase();
-    }
-
-    function isMultiplayerUnlocked() {
-      if (getRealTodayDateStr() >= MULTIPLAYER_UNLOCK_DATE_STR) return true;
-      return getCurrentAuthEmail() === MULTIPLAYER_TESTER_EMAIL;
-    }
-
     function applyMultiplayerLockUI() {
-      const unlocked = isMultiplayerUnlocked();
       const hostBtn = document.getElementById('menuHostBtn');
       const playBtn = document.getElementById('menuPlayBtn');
       const hostLock = document.getElementById('hostLockLabel');
       const playLock = document.getElementById('playLockLabel');
-
-      if (hostBtn) {
-        hostBtn.disabled = !unlocked;
-        hostBtn.classList.toggle('locked-until-june', !unlocked);
-      }
-      if (playBtn) {
-        playBtn.disabled = !unlocked;
-        playBtn.classList.toggle('locked-until-june', !unlocked);
-      }
-      if (unlocked && getRealTodayDateStr() < MULTIPLAYER_UNLOCK_DATE_STR) {
-        if (hostLock) hostLock.textContent = '✓ TESTER';
-        if (playLock) playLock.textContent = '✓ TESTER';
-      } else if (!unlocked) {
-        if (hostLock) hostLock.textContent = '🔒 JUNE 3, 2027';
-        if (playLock) playLock.textContent = '🔒 JUNE 3, 2027';
-      }
+      if (hostBtn) hostBtn.disabled = false;
+      if (playBtn) playBtn.disabled = false;
+      if (hostLock) hostLock.textContent = 'HOST ROOM';
+      if (playLock) playLock.textContent = 'JOIN ROOM';
     }
 
     // Settings persistence
@@ -1336,9 +1290,7 @@
     const DEFAULT_BG_COLOR = '#070c18';
     let userSettings = loadUserSettings();
 
-    // Background sound synthesis (subtle stadium ambience)
     let bgAudioCtx = null;
-    let bgGainNode = null;
     let bgNoiseSource = null;
 
     function startBackgroundSound() {
@@ -1349,9 +1301,7 @@
           if (!Ctx) return;
           bgAudioCtx = new Ctx();
         }
-        if (bgAudioCtx.state === 'suspended') {
-          bgAudioCtx.resume().catch(() => {});
-        }
+        if (bgAudioCtx.state === 'suspended') bgAudioCtx.resume().catch(() => {});
         if (bgNoiseSource) return;
 
         const bufferSize = bgAudioCtx.sampleRate * 2;
@@ -1374,9 +1324,7 @@
         filter.connect(gain);
         gain.connect(bgAudioCtx.destination);
         noise.start();
-
         bgNoiseSource = noise;
-        bgGainNode = gain;
       } catch {}
     }
 
@@ -1388,7 +1336,6 @@
           bgNoiseSource = null;
         }
       } catch {}
-      bgGainNode = null;
     }
 
     function loadUserSettings() {
@@ -1434,13 +1381,8 @@
       userSettings.bgSoundEnabled = Boolean(enabled);
       saveUserSettings();
       applySettingsUI();
-      if (userSettings.bgSoundEnabled) {
-        startBackgroundSound();
-        showToast('Background sound enabled');
-      } else {
-        stopBackgroundSound();
-        showToast('Background sound disabled');
-      }
+      if (userSettings.bgSoundEnabled) { startBackgroundSound(); showToast('Background sound enabled'); }
+      else { stopBackgroundSound(); showToast('Background sound disabled'); }
     }
 
     function updateBgColor(val) {
@@ -1640,14 +1582,13 @@
     const FIRST_DAILY_DATE_STR = '2027-01-01';
 
     let currentView = 'MENU';
-    let gameType = 'FREE'; // FREE | DAILY | MATCH
+    let gameType = 'FREE';
     let section = 'PITCHING';
     let calSection = 'PITCHING';
     let difficulty = 'EASY';
     let selectedDailyDateStr = FIRST_DAILY_DATE_STR;
 
-    // Multiplayer state
-    let mpTab = 'HOST'; // HOST | PLAY
+    let mpTab = 'HOST';
     let hostSection = 'PITCHING';
     let hostDiff = 'EASY';
     let activeRoomCode = null;
@@ -1809,21 +1750,13 @@
 
     /* MULTIPLAYER (HOST / PLAY) */
     function openMultiplayer(tab) {
-      if (!isMultiplayerUnlocked()) {
-        showToast('Host & Join are disabled until June 3rd, 2027.');
-        return;
-      }
-      mpTab = tab;
+      mpTab = tab === 'PLAY' ? 'PLAY' : 'HOST';
       showView('MULTIPLAYER');
       renderMultiplayerView();
     }
 
     function switchMultiplayerTab(tab) {
-      if (!isMultiplayerUnlocked()) {
-        showToast('Host & Join are disabled until June 3rd, 2027.');
-        return;
-      }
-      mpTab = tab;
+      mpTab = tab === 'PLAY' ? 'PLAY' : 'HOST';
       renderMultiplayerView();
     }
 
@@ -1884,7 +1817,7 @@
       el.innerHTML = '';
       const arr = Object.values(playersObj || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
       if (arr.length === 0) {
-        el.innerHTML = '<div class="mp-player-row"><span>No players yet</span></div>';
+        el.innerHTML = '<div class="mp-player-row"><span>No players in room yet</span></div>';
         return;
       }
       arr.forEach((p, idx) => el.appendChild(renderPlayerRow(p, idx)));
@@ -1921,7 +1854,7 @@
             const listEl = document.getElementById('hostPlayersList');
             listEl.innerHTML = '';
             if (playersArr.length === 0) {
-              listEl.innerHTML = '<div class="mp-player-row"><span>Waiting for Google-signed-in players to join...</span></div>';
+              listEl.innerHTML = '<div class="mp-player-row"><span>Waiting for players to join...</span></div>';
             } else {
               playersArr.forEach(p => listEl.appendChild(renderPlayerRow(p)));
             }
@@ -1941,9 +1874,7 @@
           }
 
           if (currentView === 'MULTIPLAYER' && mpTab === 'PLAY') {
-            const lobbyPlayers = document.getElementById('playLobbyPlayers');
-            lobbyPlayers.innerHTML = '';
-            playersArr.forEach(p => lobbyPlayers.appendChild(renderPlayerRow(p)));
+            renderLeaderboardList('playLobbyPlayers', playersObj);
 
             if (data.status === 'ACTIVE' && !matchStartedForPlayer) {
               matchStartedForPlayer = true;
@@ -1969,37 +1900,24 @@
       );
     }
 
-    async function ensureFirebaseGoogleSession() {
-      if (auth.currentUser && auth.currentUser.email) return auth.currentUser;
-      return await signInWithGoogleFirebase();
-    }
-
     async function createHostRoom() {
-      if (!isMultiplayerUnlocked()) {
-        showToast('Host & Join are disabled until June 3rd, 2027.');
-        return;
-      }
       if (isCreatingRoom) return;
       isCreatingRoom = true;
       const btn = document.getElementById('createHostRoomBtn');
       if (btn) btn.disabled = true;
 
       try {
-        const currentUser = await ensureFirebaseGoogleSession();
-        if (!currentUser || !currentUser.email) {
-          showToast('Google sign-in is required to host a room.');
-          renderMultiplayerView();
-          return;
-        }
-
+        const currentUser = auth.currentUser || googleUser;
+        const hostEmail = currentUser?.email || 'guest@local';
+        const hostUid = currentUser?.uid || `guest_${Date.now()}`;
         const code = generateRoomCode();
         activeRoomCode = code;
-        const hostUsername = getEmailUsername(currentUser.email);
+        const hostUsername = getEmailUsername(hostEmail);
 
         await set(ref(db, `ptp_rooms/${code}`), {
           code,
-          hostUid: currentUser.uid,
-          hostEmail: currentUser.email,
+          hostUid,
+          hostEmail,
           hostUsername,
           section: hostSection,
           difficulty: hostDiff,
@@ -2019,7 +1937,7 @@
       } catch (err) {
         console.error('createHostRoom error:', err);
         activeRoomCode = null;
-        showToast(`Create failed: ${err?.code || err?.message || 'Check Firebase rules & Authorized Domains'}`);
+        showToast(`Create failed: ${err?.code || err?.message || 'Check Firebase rules'}`);
       } finally {
         isCreatingRoom = false;
         if (btn) btn.disabled = false;
@@ -2046,16 +1964,6 @@
     }
 
     async function joinHostRoom(overrideCode = null) {
-      if (!isMultiplayerUnlocked()) {
-        showToast('Host & Join are disabled until June 3rd, 2027.');
-        return;
-      }
-      const currentUser = await ensureFirebaseGoogleSession();
-      if (!currentUser || !currentUser.email) {
-        showToast('Sign in with Google to join a room');
-        renderMultiplayerView();
-        return;
-      }
       const rawInput = overrideCode !== null ? overrideCode : (document.getElementById('joinRoomCodeInput').value || '');
       const code = String(rawInput).trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
       if (!code) { showToast('Enter a room code'); return; }
@@ -2069,13 +1977,14 @@
         pendingInviteRoomCode = '';
         matchStartedForPlayer = false;
 
-        const userKey = currentUser.uid;
-        const username = getEmailUsername(currentUser.email);
+        const currentUser = auth.currentUser || googleUser;
+        const userKey = currentUser?.uid || `guest_${getEmailUsername(currentUser?.email)}`;
+        const username = getEmailUsername(currentUser?.email);
 
         await set(ref(db, `ptp_rooms/${code}/players/${userKey}`), {
           uid: userKey,
           username,
-          picture: currentUser.photoURL || googleUser?.picture || '',
+          picture: currentUser?.photoURL || googleUser?.picture || '',
           score: 0,
           answered: 0,
           finished: false,
@@ -2108,8 +2017,9 @@
     }
 
     async function pushMatchCallTelemetry(playObj, wasCorrect) {
-      if (gameType !== 'MATCH' || !activeRoomCode || !auth.currentUser) return;
-      const userKey = auth.currentUser.uid;
+      if (gameType !== 'MATCH' || !activeRoomCode) return;
+      const currentUser = auth.currentUser || googleUser;
+      const userKey = currentUser?.uid || `guest_${getEmailUsername(currentUser?.email)}`;
       const correctCount = results.filter(Boolean).length;
       const finished = results.length >= TOTAL_PLAYS;
 
@@ -2126,7 +2036,7 @@
           correct: Boolean(wasCorrect),
           x: playObj.endX || null,
           y: playObj.endY || null,
-          by: getEmailUsername(auth.currentUser.email),
+          by: getEmailUsername(currentUser?.email),
           ts: Date.now()
         });
       } catch (err) {
@@ -2135,41 +2045,16 @@
     }
 
     function renderMultiplayerView() {
-      const lockedBanner = document.getElementById('mpLockedBanner');
-      const gate = document.getElementById('mpLoginGate');
       const shell = document.getElementById('mpShell');
-      const gateDesc = document.getElementById('mpGateDesc');
       const hostSetup = document.getElementById('hostSetupCard');
       const hostLive = document.getElementById('hostLiveCard');
       const playJoin = document.getElementById('playJoinCard');
       const tabHostBtn = document.getElementById('mpTabHostBtn');
       const tabPlayBtn = document.getElementById('mpTabPlayBtn');
 
-      if (!isMultiplayerUnlocked()) {
-        if (lockedBanner) lockedBanner.style.display = 'block';
-        if (gate) gate.style.display = 'none';
-        if (shell) shell.style.display = 'none';
-        return;
-      }
-      if (lockedBanner) lockedBanner.style.display = 'none';
-
+      if (shell) shell.style.display = 'block';
       const authedUser = auth.currentUser || googleUser;
-
-      if (!authedUser || !authedUser.email) {
-        gate.style.display = 'block';
-        shell.style.display = 'none';
-        if (gateDesc) {
-          gateDesc.innerHTML = pendingInviteRoomCode
-            ? `You were invited to room <strong>${pendingInviteRoomCode}</strong>. Sign in with Google to verify your account and join.`
-            : 'Host and Play multiplayer require a Google account. Sign in with Google to host rooms, share code links, or join a match.';
-        }
-        initGoogleIdentityButton();
-        return;
-      }
-
-      gate.style.display = 'none';
-      shell.style.display = 'block';
-      const username = getEmailUsername(authedUser.email);
+      const username = getEmailUsername(authedUser?.email);
       document.getElementById('playUsernamePreview').textContent = username;
 
       if (pendingInviteRoomCode && mpTab === 'PLAY') {
@@ -2191,6 +2076,7 @@
         hostSetup.style.display = 'none';
         hostLive.style.display = 'none';
         playJoin.style.display = 'block';
+        renderLeaderboardList('playLobbyPlayers', latestRoomData?.players || {});
       }
     }
 
@@ -2289,7 +2175,7 @@
         const u = result.user;
         const userObj = { uid: u.uid, sub: u.uid, name: u.displayName || u.email, email: u.email, picture: u.photoURL || '' };
         saveGoogleUser(userObj);
-        if (isMultiplayerUnlocked() && pendingInviteRoomCode) {
+        if (pendingInviteRoomCode) {
           mpTab = 'PLAY';
           renderMultiplayerView();
           joinHostRoom(pendingInviteRoomCode);
@@ -2319,7 +2205,7 @@
     onAuthStateChanged(auth, (u) => {
       if (u && u.email) {
         saveGoogleUser({ uid: u.uid, sub: u.uid, name: u.displayName || u.email, email: u.email, picture: u.photoURL || '' });
-        if (isMultiplayerUnlocked() && pendingInviteRoomCode && activeRoomCode !== pendingInviteRoomCode) {
+        if (pendingInviteRoomCode && activeRoomCode !== pendingInviteRoomCode) {
           mpTab = 'PLAY';
           showView('MULTIPLAYER');
           joinHostRoom(pendingInviteRoomCode);
@@ -2450,10 +2336,10 @@
           startBackgroundSound();
           initGoogleIdentityButton();
           pullAndMergeCloudStats();
-          if (isMultiplayerUnlocked() && pendingInviteRoomCode) {
+          if (pendingInviteRoomCode) {
             mpTab = 'PLAY';
             showView('MULTIPLAYER');
-            if (auth.currentUser && auth.currentUser.email) joinHostRoom(pendingInviteRoomCode);
+            joinHostRoom(pendingInviteRoomCode);
           }
         }, 220);
       };
