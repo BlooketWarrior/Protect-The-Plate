@@ -1593,8 +1593,26 @@
     let activePlayTickStart = null;
     let gsiInitialized = false;
 
+    let gsiRetryTimer = null;
+
+    function showAuthError(msg) {
+      const gate = document.getElementById('statsLoginGate');
+      if (!gate) return;
+      let errEl = document.getElementById('gsiErrorMsg');
+      if (!errEl) {
+        errEl = document.createElement('div');
+        errEl.id = 'gsiErrorMsg';
+        errEl.style.cssText = 'margin-top:12px;color:#fca5a5;font-size:0.8rem;font-weight:700;';
+        gate.appendChild(errEl);
+      }
+      errEl.textContent = msg;
+    }
+
     function decodeJwtPayload(token) {
-      const base64Url = token.split('.')[1];
+      if (!token || typeof token !== 'string') return null;
+      const parts = token.split('.');
+      if (parts.length !== 3) return null;
+      const base64Url = parts[1];
       const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
       const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
       const jsonStr = decodeURIComponent(
@@ -1607,10 +1625,18 @@
     }
 
     function handleCredentialResponse(response) {
-      if (!response || !response.credential) return;
+      if (!response || !response.credential) {
+        showAuthError('Google did not return a sign-in credential. Check authorized origins.');
+        return;
+      }
       try {
         const user = decodeJwtPayload(response.credential);
-        if (!user.email) return;
+        if (!user || !user.email) {
+          showAuthError('Could not read email from Google account.');
+          return;
+        }
+        const errEl = document.getElementById('gsiErrorMsg');
+        if (errEl) errEl.textContent = '';
         saveGoogleUser({
           sub: user.sub || '',
           name: user.name || user.email,
@@ -1619,29 +1645,48 @@
         });
       } catch (err) {
         console.error('Failed to decode Google credential:', err);
+        showAuthError('Sign-in token could not be decoded.');
       }
     }
 
-    function initGoogleIdentityButton() {
+    function initGoogleIdentityButton(attempt = 0) {
       const btnContainer = document.getElementById('g_id_signin');
       if (!btnContainer) return;
-      if (window.google && window.google.accounts && window.google.accounts.id) {
-        if (!gsiInitialized) {
-          google.accounts.id.initialize({
-            client_id: GOOGLE_CLIENT_ID,
-            callback: handleCredentialResponse
-          });
-          gsiInitialized = true;
-        }
-        btnContainer.innerHTML = '';
-        google.accounts.id.renderButton(btnContainer, {
-          theme: 'outline',
-          size: 'large'
-        });
-        if (!googleUser) {
-          google.accounts.id.prompt();
-        }
+
+      if (window.location.protocol === 'file:') {
+        showAuthError('Google Sign-In does not work on file:// URLs. Serve over http://localhost or HTTPS.');
+        return;
       }
+
+      const gsiReady = Boolean(window.google && window.google.accounts && window.google.accounts.id);
+      if (!gsiReady) {
+        if (attempt < 25) {
+          clearTimeout(gsiRetryTimer);
+          gsiRetryTimer = setTimeout(() => initGoogleIdentityButton(attempt + 1), 250);
+        } else {
+          showAuthError('Google Sign-In script failed to load (check ad blocker / CSP).');
+        }
+        return;
+      }
+
+      if (!gsiInitialized) {
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleCredentialResponse,
+          auto_select: false,
+          cancel_on_tap_outside: false,
+          use_fedcm_for_prompt: true
+        });
+        gsiInitialized = true;
+      }
+
+      btnContainer.innerHTML = '';
+      google.accounts.id.renderButton(btnContainer, {
+        theme: 'outline',
+        size: 'large',
+        text: 'signin_with',
+        shape: 'rectangular'
+      });
     }
 
     function loadGoogleUser() {
@@ -1885,7 +1930,6 @@
         subtext.textContent = 'READY TO PLAY!';
         setTimeout(() => {
           screen.classList.add('hidden');
-          initGoogleIdentityButton();
           pullAndMergeCloudStats();
         }, 220);
       };
