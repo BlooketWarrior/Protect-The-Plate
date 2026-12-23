@@ -15,7 +15,10 @@
     }
 
     body {
-      background: #0f172a;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(217, 141, 6, 0.22), transparent 42%),
+        radial-gradient(circle at 85% 100%, rgba(37, 99, 235, 0.2), transparent 45%),
+        #070c18;
       color: #ffffff;
       font-family: 'Inter', sans-serif;
       display: flex;
@@ -103,22 +106,23 @@
 
     .game-container {
       width: 100%;
-      max-width: 760px;
-      background: #1e293b;
-      border: 4px solid #334155;
-      border-radius: 22px;
+      max-width: 820px;
+      background: #162033;
+      border: 3px solid #334155;
+      border-radius: 24px;
       overflow: hidden;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(253, 224, 71, 0.12);
     }
 
     .header {
-      background: linear-gradient(135deg, #d98d06 0%, #b87807 100%);
+      background: linear-gradient(135deg, #d98d06 0%, #b45309 100%);
       padding: 14px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       border-bottom: 4px solid #78350f;
+      flex-wrap: wrap;
     }
 
     .title {
@@ -133,6 +137,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .auth-chip {
@@ -158,8 +163,8 @@
 
     .menu-nav-btn {
       font-family: 'Titan One', cursive;
-      font-size: 0.88rem;
-      padding: 8px 16px;
+      font-size: 0.85rem;
+      padding: 8px 14px;
       border-radius: 10px;
       border: 2px solid #fef3c7;
       background: rgba(0, 0, 0, 0.35);
@@ -175,6 +180,30 @@
 
     .menu-nav-btn:active {
       transform: scale(0.96);
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fde047;
+      border: 2px solid #fde047;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 10000;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     /* VIEWS */
@@ -193,17 +222,33 @@
       background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
     }
 
-    .menu-subtitle {
+    .hero-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(253, 224, 71, 0.12);
+      border: 1.5px solid rgba(253, 224, 71, 0.45);
       color: #fde047;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .menu-subtitle {
+      color: #e2e8f0;
       font-weight: 800;
-      font-size: 0.9rem;
-      letter-spacing: 1px;
+      font-size: 0.92rem;
+      letter-spacing: 0.8px;
       text-transform: uppercase;
       margin-bottom: 18px;
     }
 
     .resume-banner {
-      max-width: 660px;
+      max-width: 720px;
       margin: 0 auto 18px;
       background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
       border: 3px solid #86efac;
@@ -247,7 +292,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 16px;
-      max-width: 660px;
+      max-width: 720px;
       margin: 0 auto 16px;
     }
 
@@ -277,10 +322,6 @@
       border-color: #fde047;
     }
 
-    .stats-sub-btn:active {
-      transform: scale(0.98);
-    }
-
     .stats-sub-btn-left {
       display: flex;
       align-items: center;
@@ -288,24 +329,9 @@
       text-align: left;
     }
 
-    .stats-sub-btn .sb-icon {
-      font-size: 1.45rem;
-    }
-
-    .stats-sub-btn .sb-title {
-      font-family: 'Titan One', cursive;
-      font-size: 1.1rem;
-      letter-spacing: 0.5px;
-      display: block;
-    }
-
-    .stats-sub-btn .sb-sub {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: #dbeafe;
-      display: block;
-    }
-
+    .stats-sub-btn .sb-icon { font-size: 1.45rem; }
+    .stats-sub-btn .sb-title { font-family: 'Titan One', cursive; font-size: 1.1rem; letter-spacing: 0.5px; display: block; }
+    .stats-sub-btn .sb-sub { font-size: 0.74rem; font-weight: 700; color: #dbeafe; display: block; }
     .stats-sub-btn .sb-lock {
       font-size: 0.75rem;
       font-weight: 900;
@@ -317,17 +343,12 @@
     }
 
     @media (max-width: 560px) {
-      .menu-cards {
-        grid-template-columns: 1fr;
-      }
-      .resume-banner {
-        flex-direction: column;
-        text-align: center;
-      }
+      .menu-cards { grid-template-columns: 1fr; }
+      .resume-banner { flex-direction: column; text-align: center; }
     }
 
     .menu-card {
-      background: #1e293b;
+      background: linear-gradient(180deg, #1e293b 0%, #162033 100%);
       border: 3px solid #334155;
       border-radius: 18px;
       padding: 20px 16px;
@@ -342,29 +363,49 @@
     .menu-card:hover {
       transform: translateY(-4px);
       border-color: #fde047;
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
     }
 
-    .menu-card-icon {
-      font-size: 2.2rem;
+    .menu-card-icon { font-size: 2.2rem; }
+    .menu-card h2 { font-family: 'Titan One', cursive; font-size: 1.35rem; color: #ffffff; letter-spacing: 0.5px; }
+    .menu-card p { font-size: 0.83rem; color: #94a3b8; line-height: 1.38; }
+
+    .share-strip {
+      max-width: 720px;
+      margin: 14px auto 0;
+      background: rgba(15, 23, 42, 0.72);
+      border: 2px solid #334155;
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .menu-card h2 {
+    .share-strip span {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      text-align: left;
+    }
+
+    .share-btn {
       font-family: 'Titan One', cursive;
-      font-size: 1.35rem;
+      font-size: 0.86rem;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 2px solid #fde047;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
       color: #ffffff;
+      cursor: pointer;
       letter-spacing: 0.5px;
-    }
-
-    .menu-card p {
-      font-size: 0.83rem;
-      color: #94a3b8;
-      line-height: 1.38;
     }
 
     /* FREE PLAY SECTION + DIFFICULTY PANEL */
     .mode-select-panel {
-      max-width: 660px;
+      max-width: 720px;
       margin: 0 auto;
       background: #1e293b;
       border: 3px solid #334155;
@@ -373,18 +414,8 @@
       display: none;
     }
 
-    .mode-select-panel.open {
-      display: block;
-    }
-
-    .panel-step-label {
-      font-family: 'Titan One', cursive;
-      color: #fde047;
-      font-size: 1.05rem;
-      margin-bottom: 10px;
-      letter-spacing: 0.5px;
-      text-align: left;
-    }
+    .mode-select-panel.open { display: block; }
+    .panel-step-label { font-family: 'Titan One', cursive; color: #fde047; font-size: 1.05rem; margin-bottom: 10px; letter-spacing: 0.5px; text-align: left; }
 
     .section-pills {
       display: grid;
@@ -393,11 +424,7 @@
       margin-bottom: 16px;
     }
 
-    @media (max-width: 540px) {
-      .section-pills {
-        grid-template-columns: 1fr;
-      }
-    }
+    @media (max-width: 540px) { .section-pills { grid-template-columns: 1fr; } }
 
     .section-pill-btn {
       font-family: 'Titan One', cursive;
@@ -411,63 +438,23 @@
       transition: all 0.15s;
     }
 
-    .section-pill-btn.active {
-      background: #d98d06;
-      border-color: #fef08a;
-      color: #ffffff;
-    }
+    .section-pill-btn.active { background: #d98d06; border-color: #fef08a; color: #ffffff; }
 
-    .mode-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 500px) { .mode-grid { grid-template-columns: 1fr; } }
 
-    @media (max-width: 500px) {
-      .mode-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .mode-choice-btn {
-      padding: 13px 12px;
-      border-radius: 12px;
-      border: none;
-      color: #ffffff;
-      cursor: pointer;
-      text-align: left;
-      transition: transform 0.1s;
-    }
-
-    .mode-choice-btn:active {
-      transform: scale(0.97);
-    }
-
-    .mode-choice-btn .m-title {
-      font-family: 'Titan One', cursive;
-      font-size: 1.1rem;
-      display: block;
-      margin-bottom: 3px;
-    }
-
-    .mode-choice-btn .m-desc {
-      font-size: 0.76rem;
-      font-weight: 600;
-      opacity: 0.94;
-      display: block;
-      line-height: 1.3;
-    }
+    .mode-choice-btn { padding: 13px 12px; border-radius: 12px; border: none; color: #ffffff; cursor: pointer; text-align: left; transition: transform 0.1s; }
+    .mode-choice-btn:active { transform: scale(0.97); }
+    .mode-choice-btn .m-title { font-family: 'Titan One', cursive; font-size: 1.1rem; display: block; margin-bottom: 3px; }
+    .mode-choice-btn .m-desc { font-size: 0.76rem; font-weight: 600; opacity: 0.94; display: block; line-height: 1.3; }
 
     .bg-easy { background: #16a34a; border-bottom: 4px solid #14532d; }
     .bg-medium { background: #2563eb; border-bottom: 4px solid #1e3a8a; }
     .bg-hard { background: #ea580c; border-bottom: 4px solid #7c2d12; }
     .bg-challenge { background: #dc2626; border-bottom: 4px solid #7f1d1d; }
 
-    /* STATS VIEW & GOOGLE LOGIN GATE */
-    .stats-view {
-      padding: 20px;
-      background: #0f172a;
-    }
+    /* STATS VIEW & DAILY ANALYTICS */
+    .stats-view { padding: 20px; background: #0f172a; }
 
     .google-gate-box {
       background: #1e293b;
@@ -479,26 +466,9 @@
       margin: 12px auto;
     }
 
-    .google-gate-box h2 {
-      font-family: 'Titan One', cursive;
-      font-size: 1.5rem;
-      color: #fde047;
-      margin-bottom: 8px;
-    }
-
-    .google-gate-box p {
-      font-size: 0.9rem;
-      color: #cbd5e1;
-      line-height: 1.45;
-      margin-bottom: 18px;
-    }
-
-    .gsi-btn-wrap {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 46px;
-    }
+    .google-gate-box h2 { font-family: 'Titan One', cursive; font-size: 1.5rem; color: #fde047; margin-bottom: 8px; }
+    .google-gate-box p { font-size: 0.9rem; color: #cbd5e1; line-height: 1.45; margin-bottom: 18px; }
+    .gsi-btn-wrap { display: flex; justify-content: center; align-items: center; min-height: 46px; }
 
     .google-signin-btn {
       display: inline-flex;
@@ -513,22 +483,6 @@
       font-weight: 800;
       font-size: 0.95rem;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-      transition: transform 0.1s, background 0.15s;
-    }
-
-    .google-signin-btn:hover {
-      background: #f8fafc;
-      transform: translateY(-1px);
-    }
-
-    .google-signin-btn:active {
-      transform: scale(0.98);
-    }
-
-    .google-signin-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
     }
 
     .stats-top-bar {
@@ -544,656 +498,241 @@
       margin-bottom: 16px;
     }
 
-    .stats-user-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 0.9rem;
-      color: #fde047;
-    }
+    .stats-user-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.9rem; color: #fde047; }
+    .stats-user-label img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+    .signout-btn { background: #334155; color: #f8fafc; border: none; border-radius: 8px; padding: 7px 12px; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
 
-    .stats-user-label img {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
+    .stats-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    @media (max-width: 600px) { .stats-kpi-grid { grid-template-columns: 1fr 1fr; } }
 
-    .signout-btn {
-      background: #334155;
-      color: #f8fafc;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-weight: 800;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
+    .stat-card { background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 14px 12px; text-align: center; }
+    .stat-card .sc-label { font-size: 0.72rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .stat-card .sc-value { font-family: 'Titan One', cursive; font-size: 1.45rem; color: #fde047; }
+    .stat-card .sc-sub { font-size: 0.74rem; color: #cbd5e1; font-weight: 700; margin-top: 2px; }
 
-    .stats-kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+    .daily-graphs-section {
+      background: #162033;
+      border: 2px solid #d98d06;
+      border-radius: 16px;
+      padding: 16px;
       margin-bottom: 16px;
     }
 
-    @media (max-width: 600px) {
-      .stats-kpi-grid {
-        grid-template-columns: 1fr 1fr;
-      }
+    .daily-graphs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
-    .stat-card {
-      background: #1e293b;
-      border: 2px solid #334155;
-      border-radius: 14px;
-      padding: 14px 12px;
-      text-align: center;
-    }
-
-    .stat-card .sc-label {
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: #94a3b8;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 4px;
-    }
-
-    .stat-card .sc-value {
+    .daily-graphs-header h3 {
       font-family: 'Titan One', cursive;
-      font-size: 1.45rem;
+      font-size: 1.08rem;
       color: #fde047;
-    }
-
-    .stat-card .sc-sub {
-      font-size: 0.74rem;
-      color: #cbd5e1;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    .stats-panels-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 620px) {
-      .stats-panels-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .stats-panel {
-      background: #1e293b;
-      border: 2px solid #334155;
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .stats-panel h3 {
-      font-family: 'Titan One', cursive;
-      font-size: 1rem;
-      color: #fde047;
-      margin-bottom: 10px;
       letter-spacing: 0.4px;
     }
 
-    .daily-time-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 210px;
-      overflow-y: auto;
-    }
-
-    .daily-time-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.82rem;
-      font-weight: 800;
-    }
-
-    .daily-time-row span:last-child {
-      color: #38bdf8;
-    }
-
-    .section-breakdown-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .section-stat-item {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .section-stat-item span:last-child {
-      color: #4ade80;
-    }
-
-    /* DAILY CALENDAR VIEW */
-    .calendar-view {
-      padding: 18px;
-      background: #0f172a;
-    }
-
-    .cal-launch-banner {
-      background: rgba(217, 141, 6, 0.16);
-      border: 2px solid #d98d06;
-      color: #fde68a;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      text-align: center;
-      margin-bottom: 12px;
-    }
-
-    .cal-section-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 540px) {
-      .cal-section-tabs {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .cal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      background: #1e293b;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 2px solid #334155;
-    }
-
-    .cal-month-title {
-      font-family: 'Titan One', cursive;
-      font-size: 1.2rem;
-      color: #fde047;
-      letter-spacing: 0.5px;
-    }
-
-    .cal-arrow {
-      font-family: 'Titan One', cursive;
-      background: #334155;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      cursor: pointer;
-      font-size: 0.95rem;
-    }
-
-    .cal-arrow:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-    }
-
-    .cal-weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      text-align: center;
-      font-weight: 800;
-      font-size: 0.76rem;
-      color: #94a3b8;
-      margin-bottom: 6px;
-    }
-
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      margin-bottom: 16px;
-    }
-
-    .cal-day {
-      aspect-ratio: 1 / 1;
-      border-radius: 10px;
-      background: #1e293b;
-      border: 2px solid #334155;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.92rem;
-      color: #f8fafc;
-      cursor: pointer;
-      position: relative;
-      transition: transform 0.1s, border-color 0.15s;
-    }
-
-    .cal-day.empty {
-      background: transparent;
-      border-color: transparent;
-      cursor: default;
-    }
-
-    .cal-day.disabled {
-      background: #0b1120;
-      border-color: #1e293b;
-      color: #475569;
-      cursor: not-allowed;
-    }
-
-    .cal-day:not(.empty):not(.disabled):hover {
-      border-color: #fde047;
-      transform: scale(1.04);
-    }
-
-    .cal-day.selected {
-      background: #d98d06;
-      border-color: #fef08a;
-      color: #ffffff;
-    }
-
-    .cal-day.today-ring::after {
-      content: 'TODAY';
-      position: absolute;
-      bottom: 3px;
-      font-size: 0.5rem;
+    .daily-only-pill {
+      font-size: 0.72rem;
       font-weight: 900;
-      color: #fde047;
-      letter-spacing: 0.3px;
-    }
-
-    .cal-day.selected.today-ring::after {
-      color: #ffffff;
-    }
-
-    .cal-day-dots {
-      display: flex;
-      gap: 2px;
-      margin-top: 2px;
-    }
-
-    .cal-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #22c55e;
-    }
-
-    .cal-dot.in-progress {
-      background: #fde047;
-    }
-
-    .selected-day-panel {
-      background: #1e293b;
-      border: 2px solid #334155;
-      border-radius: 14px;
-      padding: 15px;
-    }
-
-    .selected-day-title {
-      font-family: 'Titan One', cursive;
-      font-size: 1.05rem;
-      color: #fde047;
-      margin-bottom: 12px;
-      text-align: center;
-    }
-
-    .locked-day-notice {
-      text-align: center;
-      color: #94a3b8;
-      font-weight: 700;
-      font-size: 0.9rem;
-      padding: 14px 8px;
-      background: #0f172a;
-      border-radius: 10px;
-      border: 1px dashed #334155;
-    }
-
-    .daily-modes-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    @media (max-width: 500px) {
-      .daily-modes-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .daily-mode-card {
-      padding: 12px 14px;
-      border-radius: 12px;
-      color: #ffffff;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border: none;
-      transition: transform 0.1s;
-    }
-
-    .daily-mode-card:active {
-      transform: scale(0.97);
-    }
-
-    .daily-mode-card .dm-name {
-      font-family: 'Titan One', cursive;
-      font-size: 1.02rem;
-    }
-
-    .daily-mode-card .dm-status {
-      font-size: 0.76rem;
-      font-weight: 800;
-      background: rgba(0, 0, 0, 0.35);
-      padding: 5px 9px;
-      border-radius: 8px;
-    }
-
-    .daily-mode-card .dm-status.resume-pill {
-      background: #fde047;
-      color: #0f172a;
-    }
-
-    /* GAMEPLAY VIEW */
-    .tracker-bar {
-      background: #1e293b;
-      padding: 12px 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      border-bottom: 2px solid #334155;
-    }
-
-    .tracker-top-row {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .session-badge {
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: #fde047;
-      letter-spacing: 0.5px;
+      background: rgba(217, 141, 6, 0.22);
+      color: #fde68a;
+      border: 1px solid #d98d06;
+      padding: 4px 10px;
+      border-radius: 999px;
       text-transform: uppercase;
     }
 
-    .timer-badge {
-      font-family: 'Titan One', cursive;
-      font-size: 0.92rem;
-      background: #0f172a;
-      border: 2px solid #475569;
-      color: #38bdf8;
-      padding: 4px 12px;
-      border-radius: 999px;
-      min-width: 94px;
-      text-align: center;
-    }
-
-    .timer-badge.urgent {
-      color: #f87171;
-      border-color: #ef4444;
-      animation: pulseTimer 0.5s infinite alternate;
-    }
-
-    .timer-bar-track {
-      width: 100%;
-      height: 6px;
-      background: #0f172a;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .timer-bar-fill {
-      height: 100%;
-      width: 100%;
-      background: #38bdf8;
-      transition: width 0.08s linear, background-color 0.2s;
-    }
-
-    .timer-bar-fill.urgent {
-      background: #ef4444;
-    }
-
-    .circles-row {
-      display: flex;
-      gap: 7px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .call-circle {
-      width: 33px;
-      height: 33px;
-      border-radius: 50%;
-      background: #0f172a;
-      border: 3px solid #475569;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 1.05rem;
-      color: transparent;
-      transition: all 0.2s ease;
-    }
-
-    .call-circle.current {
-      border-color: #fde047;
-      box-shadow: 0 0 10px rgba(253, 224, 71, 0.5);
-      transform: scale(1.1);
-    }
-
-    .call-circle.correct {
-      background: #16a34a;
-      border-color: #bbf7d0;
-      color: #ffffff;
-    }
-
-    .call-circle.wrong {
-      background: #dc2626;
-      border-color: #fecaca;
-      color: #ffffff;
-    }
-
-    .canvas-wrapper {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #14532d;
-    }
-
-    canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .overlay-banner {
-      position: absolute;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 9px 20px;
-      border-radius: 12px;
-      font-family: 'Titan One', cursive;
-      font-size: 1.12rem;
-      letter-spacing: 0.7px;
-      text-align: center;
-      display: none;
-      z-index: 10;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
-      white-space: nowrap;
-    }
-
-    .banner-correct {
-      background: #16a34a;
-      border: 3px solid #bbf7d0;
-      color: #ffffff;
-    }
-
-    .banner-challenge {
-      background: #dc2626;
-      border: 3px solid #fecaca;
-      color: #ffffff;
-      animation: shake 0.4s ease-in-out;
-    }
-
-    .play-info {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid #475569;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: #f8fafc;
-      display: none;
-    }
-
-    .controls {
-      padding: 16px 20px 20px;
-      background: #0f172a;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+    .graphs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
     }
 
-    .prompt-text {
-      font-weight: 800;
-      font-size: 0.98rem;
-      color: #e2e8f0;
-      text-align: center;
-      min-height: 22px;
-    }
+    @media (max-width: 720px) { .graphs-grid { grid-template-columns: 1fr; } }
 
-    .btn-row {
-      display: flex;
-      gap: 14px;
-      width: 100%;
-      max-width: 460px;
-    }
-
-    .action-btn {
-      flex: 1;
-      padding: 15px;
-      font-family: 'Titan One', cursive;
-      font-size: 1.25rem;
-      border: none;
+    .graph-card {
+      background: #0f172a;
+      border: 2px solid #334155;
       border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .graph-card h4 {
+      font-family: 'Titan One', cursive;
+      font-size: 0.92rem;
+      color: #f8fafc;
+      text-align: center;
+    }
+
+    .graph-card canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      background: #070d18;
+      border: 1px solid #1e293b;
+    }
+
+    .graph-legend {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .stats-panels-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 620px) { .stats-panels-grid { grid-template-columns: 1fr; } }
+
+    .stats-panel { background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 14px; }
+    .stats-panel h3 { font-family: 'Titan One', cursive; font-size: 1rem; color: #fde047; margin-bottom: 10px; letter-spacing: 0.4px; }
+    .daily-time-list { display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; }
+    .daily-time-row { display: flex; justify-content: space-between; align-items: center; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; font-size: 0.82rem; font-weight: 800; }
+    .daily-time-row span:last-child { color: #38bdf8; }
+    .section-breakdown-list { display: flex; flex-direction: column; gap: 8px; }
+    .section-stat-item { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; font-size: 0.82rem; font-weight: 800; display: flex; justify-content: space-between; }
+    .section-stat-item span:last-child { color: #4ade80; }
+
+    /* DAILY CALENDAR VIEW */
+    .calendar-view { padding: 18px; background: #0f172a; }
+    .cal-launch-banner { background: rgba(217, 141, 6, 0.16); border: 2px solid #d98d06; color: #fde68a; border-radius: 10px; padding: 8px 12px; font-size: 0.82rem; font-weight: 800; text-align: center; margin-bottom: 12px; }
+    .cal-section-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 540px) { .cal-section-tabs { grid-template-columns: 1fr; } }
+
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; background: #1e293b; padding: 10px 14px; border-radius: 12px; border: 2px solid #334155; }
+    .cal-month-title { font-family: 'Titan One', cursive; font-size: 1.2rem; color: #fde047; letter-spacing: 0.5px; }
+    .cal-arrow { font-family: 'Titan One', cursive; background: #334155; color: #ffffff; border: none; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 0.95rem; }
+    .cal-arrow:disabled { opacity: 0.3; cursor: not-allowed; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: 800; font-size: 0.76rem; color: #94a3b8; margin-bottom: 6px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 16px; }
+
+    .cal-day { aspect-ratio: 1 / 1; border-radius: 10px; background: #1e293b; border: 2px solid #334155; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 0.92rem; color: #f8fafc; cursor: pointer; position: relative; transition: transform 0.1s, border-color 0.15s; }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.disabled { background: #0b1120; border-color: #1e293b; color: #475569; cursor: not-allowed; }
+    .cal-day:not(.empty):not(.disabled):hover { border-color: #fde047; transform: scale(1.04); }
+    .cal-day.selected { background: #d98d06; border-color: #fef08a; color: #ffffff; }
+    .cal-day.today-ring::after { content: 'TODAY'; position: absolute; bottom: 3px; font-size: 0.5rem; font-weight: 900; color: #fde047; letter-spacing: 0.3px; }
+    .cal-day.selected.today-ring::after { color: #ffffff; }
+    .cal-day-dots { display: flex; gap: 2px; margin-top: 2px; }
+    .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: #22c55e; }
+    .cal-dot.in-progress { background: #fde047; }
+
+    .selected-day-panel { background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 15px; }
+    .selected-day-title { font-family: 'Titan One', cursive; font-size: 1.05rem; color: #fde047; margin-bottom: 12px; text-align: center; }
+    .locked-day-notice { text-align: center; color: #94a3b8; font-weight: 700; font-size: 0.9rem; padding: 14px 8px; background: #0f172a; border-radius: 10px; border: 1px dashed #334155; }
+    .daily-modes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 500px) { .daily-modes-grid { grid-template-columns: 1fr; } }
+
+    .daily-mode-card { padding: 12px 14px; border-radius: 12px; color: #ffffff; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border: none; transition: transform 0.1s; }
+    .daily-mode-card:active { transform: scale(0.97); }
+    .daily-mode-card .dm-name { font-family: 'Titan One', cursive; font-size: 1.02rem; }
+    .daily-mode-card .dm-status { font-size: 0.76rem; font-weight: 800; background: rgba(0, 0, 0, 0.35); padding: 5px 9px; border-radius: 8px; }
+    .daily-mode-card .dm-status.resume-pill { background: #fde047; color: #0f172a; }
+
+    /* GAMEPLAY VIEW */
+    .tracker-bar { background: #1e293b; padding: 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; border-bottom: 2px solid #334155; }
+    .tracker-top-row { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .session-badge { font-size: 0.8rem; font-weight: 800; color: #fde047; letter-spacing: 0.5px; text-transform: uppercase; }
+
+    .tracker-right-controls { display: flex; align-items: center; gap: 8px; }
+
+    .sound-toggle-btn {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 2px solid #475569;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
       cursor: pointer;
-      transition: transform 0.1s, filter 0.1s;
-      color: white;
-      letter-spacing: 1px;
     }
 
-    .action-btn:active {
-      transform: scale(0.96);
-    }
+    .timer-badge { font-family: 'Titan One', cursive; font-size: 0.92rem; background: #0f172a; border: 2px solid #475569; color: #38bdf8; padding: 4px 12px; border-radius: 999px; min-width: 94px; text-align: center; }
+    .timer-badge.urgent { color: #f87171; border-color: #ef4444; animation: pulseTimer 0.5s infinite alternate; }
+    .timer-bar-track { width: 100%; height: 6px; background: #0f172a; border-radius: 999px; overflow: hidden; }
+    .timer-bar-fill { height: 100%; width: 100%; background: #38bdf8; transition: width 0.08s linear, background-color 0.2s; }
+    .timer-bar-fill.urgent { background: #ef4444; }
 
-    .action-btn:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-      transform: none;
-    }
+    .circles-row { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; }
+    .call-circle { width: 33px; height: 33px; border-radius: 50%; background: #0f172a; border: 3px solid #475569; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.05rem; color: transparent; transition: all 0.2s ease; }
+    .call-circle.current { border-color: #fde047; box-shadow: 0 0 10px rgba(253, 224, 71, 0.5); transform: scale(1.1); }
+    .call-circle.correct { background: #16a34a; border-color: #bbf7d0; color: #ffffff; }
+    .call-circle.wrong { background: #dc2626; border-color: #fecaca; color: #ffffff; }
 
-    .btn-red {
-      background: #dc2626;
-      border-bottom: 5px solid #991b1b;
-    }
+    .canvas-wrapper { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #14532d; }
+    canvas#fieldCanvas { width: 100%; height: 100%; display: block; }
 
-    .btn-blue {
-      background: #2563eb;
-      border-bottom: 5px solid #1e40af;
-    }
+    .overlay-banner { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 9px 20px; border-radius: 12px; font-family: 'Titan One', cursive; font-size: 1.12rem; letter-spacing: 0.7px; text-align: center; display: none; z-index: 10; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55); white-space: nowrap; }
+    .banner-correct { background: #16a34a; border: 3px solid #bbf7d0; color: #ffffff; }
+    .banner-challenge { background: #dc2626; border: 3px solid #fecaca; color: #ffffff; animation: shake 0.4s ease-in-out; }
+    .play-info { position: absolute; bottom: 12px; left: 12px; background: rgba(15, 23, 42, 0.88); border: 1px solid #475569; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; color: #f8fafc; display: none; }
 
-    .btn-next {
-      background: linear-gradient(135deg, #d98d06 0%, #b87807 100%);
-      border-bottom: 5px solid #78350f;
-      display: none;
-    }
+    .controls { padding: 16px 20px 20px; background: #0f172a; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .prompt-text { font-weight: 800; font-size: 0.98rem; color: #e2e8f0; text-align: center; min-height: 22px; }
+    .btn-row { display: flex; gap: 14px; width: 100%; max-width: 480px; }
+
+    .action-btn { flex: 1; padding: 15px; font-family: 'Titan One', cursive; font-size: 1.25rem; border: none; border-radius: 14px; cursor: pointer; transition: transform 0.1s, filter 0.1s; color: white; letter-spacing: 1px; }
+    .action-btn:active { transform: scale(0.96); }
+    .action-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+    .btn-red { background: #dc2626; border-bottom: 5px solid #991b1b; }
+    .btn-blue { background: #2563eb; border-bottom: 5px solid #1e40af; }
+    .btn-next { background: linear-gradient(135deg, #d98d06 0%, #b87807 100%); border-bottom: 5px solid #78350f; display: none; }
 
     .end-screen {
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(15, 23, 42, 0.97);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px;
+      padding: 18px 20px;
       z-index: 20;
+      overflow-y: auto;
     }
 
-    .end-screen h2 {
-      font-family: 'Titan One', cursive;
-      font-size: 1.95rem;
-      color: #fde047;
-      margin-bottom: 8px;
-    }
+    .end-screen h2 { font-family: 'Titan One', cursive; font-size: 1.85rem; color: #fde047; margin-bottom: 6px; }
+    .end-screen p { font-size: 0.98rem; margin-bottom: 12px; color: #e2e8f0; }
+    .end-circles { display: flex; gap: 7px; margin-bottom: 14px; flex-wrap: wrap; justify-content: center; }
 
-    .end-screen p {
-      font-size: 1.02rem;
-      margin-bottom: 16px;
-      color: #e2e8f0;
-    }
-
-    .end-circles {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .end-btn-group {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .end-screen button {
-      padding: 13px 24px;
-      font-family: 'Titan One', cursive;
-      font-size: 1rem;
-      background: #16a34a;
-      color: #ffffff;
-      border: none;
-      border-bottom: 5px solid #14532d;
+    .end-daily-graph-box {
+      width: 100%;
+      max-width: 360px;
+      background: #070d18;
+      border: 2px solid #d98d06;
       border-radius: 14px;
-      cursor: pointer;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      display: none;
     }
 
-    .end-screen button.secondary {
-      background: #334155;
-      border-bottom: 5px solid #0f172a;
+    .end-daily-graph-box .ed-title {
+      font-family: 'Titan One', cursive;
+      font-size: 0.86rem;
+      color: #fde047;
+      margin-bottom: 6px;
     }
+
+    .end-btn-group { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .end-screen button { padding: 12px 20px; font-family: 'Titan One', cursive; font-size: 0.95rem; background: #16a34a; color: #ffffff; border: none; border-bottom: 5px solid #14532d; border-radius: 14px; cursor: pointer; }
+    .end-screen button.share-end-btn { background: #2563eb; border-bottom: 5px solid #1e3a8a; }
+    .end-screen button.secondary { background: #334155; border-bottom: 5px solid #0f172a; }
 
     @keyframes shake {
       0%, 100% { transform: translateX(-50%); }
@@ -1222,6 +761,8 @@
     <div id="loadingSubtext" class="loading-subtext">LOADING STADIUM &amp; UMPIRE CREW...</div>
   </div>
 
+  <div id="toastBanner" class="toast-banner">Copied to clipboard!</div>
+
   <div class="game-container">
     <div class="header">
       <div class="title" onclick="showView('MENU')">PROTECT THE PLATE</div>
@@ -1237,6 +778,7 @@
     <!-- 1. MAIN MENU VIEW -->
     <div id="viewMenu" class="view-section active">
       <div class="main-menu">
+        <div class="hero-strip">⚡ Keyboard: A / D or ← / → to Call • Space for Next</div>
         <div class="menu-subtitle">Balls &amp; Strikes • Safe or Out • Fair or Foul</div>
 
         <div id="menuResumeBanner" class="resume-banner">
@@ -1251,22 +793,22 @@
           <div class="menu-card" onclick="toggleFreePlayPanel()">
             <div class="menu-card-icon">⚾</div>
             <h2>FREE PLAY</h2>
-            <p>Choose your umpire section and difficulty (Easy, Medium, Hard, Challenge).</p>
+            <p>Quick signed-out practice. No Daily analytics graphs in Free Play.</p>
           </div>
 
           <div class="daily-column">
             <div class="menu-card" onclick="openDailyCalendar()">
               <div class="menu-card-icon">📅</div>
               <h2>DAILY CHALLENGE</h2>
-              <p>Starts 01/01/2027! Every daily game stays locked until its day arrives.</p>
+              <p>Starts 01/01/2027! Unlocks strike zone, bar &amp; line consistency graphs.</p>
             </div>
 
             <button class="stats-sub-btn" onclick="openStatsView()">
               <div class="stats-sub-btn-left">
                 <span class="sb-icon">📊</span>
                 <div>
-                  <span class="sb-title">STATS</span>
-                  <span class="sb-sub">Daily play time, free &amp; daily pitches, streaks</span>
+                  <span class="sb-title">STATS &amp; GRAPHS</span>
+                  <span class="sb-sub">Daily strike zone, safe/out bars &amp; fair/foul lines</span>
                 </div>
               </div>
               <span id="menuStatsLockBadge" class="sb-lock">🔒 GOOGLE LOGIN</span>
@@ -1285,6 +827,11 @@
           <div class="panel-step-label">2. CHOOSE DIFFICULTY</div>
           <div class="mode-grid" id="freeDifficultyGrid"></div>
         </div>
+
+        <div class="share-strip">
+          <span>Challenge your crew to beat your Daily umpire calls.</span>
+          <button class="share-btn" onclick="shareInviteCard()">SHARE CHALLENGE</button>
+        </div>
       </div>
     </div>
 
@@ -1293,7 +840,7 @@
       <div class="stats-view">
         <div id="statsLoginGate" class="google-gate-box">
           <h2>GOOGLE SIGN-IN REQUIRED</h2>
-          <p>Log in with your Google account to continue and view your Umpire Stats—daily play time, free play pitches, daily pitches, accuracy, and streaks.</p>
+          <p>Log in with your Google account to view your Umpire Stats and your Daily Challenge-only graphs (Strike Zone placement, Safe/Out consistency bar graph, and Fair/Foul consistency line graph).</p>
           <div class="gsi-btn-wrap">
             <div id="g_id_signin"></div>
           </div>
@@ -1312,13 +859,13 @@
             <div class="stat-card">
               <div class="sc-label">Free Play Pitches</div>
               <div id="statFreePitches" class="sc-value">0</div>
-              <div class="sc-sub">Pitches / Plays in Free Play</div>
+              <div class="sc-sub">No Analytics Graphs</div>
             </div>
 
             <div class="stat-card">
               <div class="sc-label">Daily Pitches</div>
               <div id="statDailyPitches" class="sc-value">0</div>
-              <div class="sc-sub">Pitches / Plays in Daily</div>
+              <div class="sc-sub">Tracked in Graphs</div>
             </div>
 
             <div class="stat-card">
@@ -1346,6 +893,41 @@
             </div>
           </div>
 
+          <!-- DAILY CHALLENGE ONLY GRAPHS -->
+          <div class="daily-graphs-section">
+            <div class="daily-graphs-header">
+              <h3>DAILY CHALLENGE ANALYTICS</h3>
+              <span class="daily-only-pill">Daily Challenges Only • Free Play Excluded</span>
+            </div>
+            <div class="graphs-grid">
+              <div class="graph-card">
+                <h4>STRIKE ZONE (BALLS &amp; STRIKES)</h4>
+                <canvas id="dailyStrikeZoneCanvas" width="240" height="220"></canvas>
+                <div class="graph-legend">
+                  <span><i class="legend-dot" style="background:#22c55e;"></i>Correct Placement</span>
+                  <span><i class="legend-dot" style="background:#ef4444;"></i>Incorrect Placement</span>
+                </div>
+              </div>
+
+              <div class="graph-card">
+                <h4>SAFE / OUT BAR GRAPH</h4>
+                <canvas id="dailySafeOutBarCanvas" width="240" height="220"></canvas>
+                <div class="graph-legend">
+                  <span><i class="legend-dot" style="background:#22c55e;"></i>Right</span>
+                  <span><i class="legend-dot" style="background:#ef4444;"></i>Wrong</span>
+                </div>
+              </div>
+
+              <div class="graph-card">
+                <h4>FAIR / FOUL LINE GRAPH</h4>
+                <canvas id="dailyFairFoulLineCanvas" width="240" height="220"></canvas>
+                <div class="graph-legend">
+                  <span><i class="legend-dot" style="background:#38bdf8;"></i>Consistency %</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="stats-panels-grid">
             <div class="stats-panel">
               <h3>TIME PLAYED BY DAY</h3>
@@ -1365,7 +947,7 @@
     <div id="viewCalendar" class="view-section">
       <div class="calendar-view">
         <div class="cal-launch-banner">
-          FIRST DAILY CHALLENGE: 01/01/2027 — ALL DAILY GAMES ARE LOCKED UNTIL THEIR CALENDAR DAY ARRIVES.
+          FIRST DAILY CHALLENGE: 01/01/2027 — DAILY CHALLENGES UNLOCK STRIKE ZONE, BAR &amp; LINE GRAPHS.
         </div>
 
         <div class="cal-section-tabs">
@@ -1397,7 +979,10 @@
       <div class="tracker-bar">
         <div class="tracker-top-row">
           <div id="sessionBadge" class="session-badge">FREE PLAY • BALLS &amp; STRIKES • EASY</div>
-          <div id="timerBadge" class="timer-badge">⏱ 10.0s</div>
+          <div class="tracker-right-controls">
+            <button id="soundToggleBtn" class="sound-toggle-btn" onclick="toggleSound()">🔊 SFX ON</button>
+            <div id="timerBadge" class="timer-badge">⏱ 10.0s</div>
+          </div>
         </div>
         <div class="timer-bar-track">
           <div id="timerBarFill" class="timer-bar-fill"></div>
@@ -1414,8 +999,15 @@
           <h2 id="finalGrade">BIG LEAGUE UMP!</h2>
           <p id="finalStats">You called 9 out of 10 plays correctly.</p>
           <div id="endCircles" class="end-circles"></div>
+
+          <div id="endDailyGraphBox" class="end-daily-graph-box">
+            <div id="endDailyGraphTitle" class="ed-title">DAILY CHALLENGE GRAPH</div>
+            <canvas id="endDailyGraphCanvas" width="320" height="175"></canvas>
+          </div>
+
           <div class="end-btn-group">
             <button id="endPrimaryBtn" onclick="handleEndPrimary()">PLAY AGAIN</button>
+            <button class="share-end-btn" onclick="shareScoreCard()">SHARE SCORE</button>
             <button class="secondary" onclick="goBack()">BACK</button>
           </div>
         </div>
@@ -1627,6 +1219,7 @@
 
     let currentPlayIndex = 0;
     let results = [];
+    let callTelemetry = []; // Daily Challenge telemetry only
     let playDeck = [];
 
     let gameState = 'IDLE';
@@ -1640,10 +1233,334 @@
 
     const AUTH_STORAGE_KEY = 'ptp_google_user_v3';
     const STATS_STORAGE_KEY = 'ptp_umpire_stats_v1';
+    const DAILY_ANALYTICS_KEY = 'ptp_daily_analytics_v1';
+
+    let soundEnabled = true;
+    let audioCtx = null;
 
     let googleUser = loadGoogleUser();
     let statsData = loadStatsData();
+    let dailyAnalytics = loadDailyAnalytics();
     let activePlayTickStart = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2100);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      if (btn) btn.textContent = soundEnabled ? '🔊 SFX ON' : '🔇 SFX OFF';
+      showToast(soundEnabled ? 'Umpire SFX enabled' : 'Umpire SFX muted');
+    }
+
+    function playCue(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        } else {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      } catch {}
+    }
+
+    function shareInviteCard() {
+      const text = `Can you beat my umpire calls on Protect The Plate? Daily Challenges unlock strike zone, safe/out bar & fair/foul line graphs: ${window.location.href}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Challenge link copied!')).catch(() => showToast('Share link ready!'));
+      } else {
+        showToast('Share link ready!');
+      }
+    }
+
+    function shareScoreCard() {
+      const correctCount = results.filter(Boolean).length;
+      const emojiRow = results.map(r => r ? '🟩' : '🟥').join('');
+      const modeText = gameType === 'DAILY'
+        ? `Daily (${formatDisplayDate(selectedDailyDateStr)}) ${SECTION_LABELS[section]} ${difficulty}`
+        : `Free Play ${SECTION_LABELS[section]} ${difficulty}`;
+      const text = `PROTECT THE PLATE\n${modeText}: ${correctCount}/${TOTAL_PLAYS}\n${emojiRow}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Score card copied!')).catch(() => showToast('Score card copied!'));
+      }
+    }
+
+    function loadDailyAnalytics() {
+      const fallback = { pitches: [], safeOut: [], fairFoul: [] };
+      try {
+        const raw = localStorage.getItem(DAILY_ANALYTICS_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return {
+          pitches: Array.isArray(parsed.pitches) ? parsed.pitches : [],
+          safeOut: Array.isArray(parsed.safeOut) ? parsed.safeOut : [],
+          fairFoul: Array.isArray(parsed.fairFoul) ? parsed.fairFoul : []
+        };
+      } catch {
+        return fallback;
+      }
+    }
+
+    function recordDailyChallengeAnalytics(playObj, wasCorrect, dateStr, mode) {
+      // STRICTLY DAILY CHALLENGES ONLY — Free Play is never recorded here
+      if (gameType !== 'DAILY') return;
+
+      const entry = {
+        dateStr,
+        mode,
+        correct: Boolean(wasCorrect),
+        ts: Date.now()
+      };
+
+      if (playObj.section === 'PITCHING') {
+        dailyAnalytics.pitches.push({
+          ...entry,
+          x: playObj.endX,
+          y: playObj.endY
+        });
+        if (dailyAnalytics.pitches.length > 180) dailyAnalytics.pitches.shift();
+      } else if (playObj.section === 'SAFE_OUT') {
+        dailyAnalytics.safeOut.push({
+          ...entry,
+          actual: playObj.actualAnswer
+        });
+        if (dailyAnalytics.safeOut.length > 180) dailyAnalytics.safeOut.shift();
+      } else if (playObj.section === 'FAIR_FOUL') {
+        dailyAnalytics.fairFoul.push({
+          ...entry,
+          actual: playObj.actualAnswer
+        });
+        if (dailyAnalytics.fairFoul.length > 180) dailyAnalytics.fairFoul.shift();
+      }
+
+      localStorage.setItem(DAILY_ANALYTICS_KEY, JSON.stringify(dailyAnalytics));
+    }
+
+    function drawDailyStrikeZoneGraph(targetCanvas, entries) {
+      const gctx = targetCanvas.getContext('2d');
+      const w = targetCanvas.width;
+      const h = targetCanvas.height;
+      gctx.clearRect(0, 0, w, h);
+
+      gctx.fillStyle = '#070d18';
+      gctx.fillRect(0, 0, w, h);
+
+      const zLeft = Math.round(w * 0.27);
+      const zRight = Math.round(w * 0.73);
+      const zTop = Math.round(h * 0.2);
+      const zBottom = Math.round(h * 0.8);
+
+      // Strike zone box
+      gctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      gctx.fillRect(zLeft, zTop, zRight - zLeft, zBottom - zTop);
+      gctx.strokeStyle = '#fde047';
+      gctx.lineWidth = 2.5;
+      gctx.strokeRect(zLeft, zTop, zRight - zLeft, zBottom - zTop);
+
+      // 3x3 grid
+      gctx.strokeStyle = 'rgba(253, 224, 71, 0.28)';
+      gctx.lineWidth = 1;
+      for (let i = 1; i <= 2; i++) {
+        const gx = zLeft + ((zRight - zLeft) / 3) * i;
+        const gy = zTop + ((zBottom - zTop) / 3) * i;
+        gctx.beginPath(); gctx.moveTo(gx, zTop); gctx.lineTo(gx, zBottom); gctx.stroke();
+        gctx.beginPath(); gctx.moveTo(zLeft, gy); gctx.lineTo(zRight, gy); gctx.stroke();
+      }
+
+      if (!entries || entries.length === 0) {
+        gctx.fillStyle = '#94a3b8';
+        gctx.font = '700 11px Inter, sans-serif';
+        gctx.textAlign = 'center';
+        gctx.fillText('No Daily pitches yet', w / 2, h - 10);
+        return;
+      }
+
+      entries.forEach(pt => {
+        const normX = (pt.x - ZONE.left) / (ZONE.right - ZONE.left);
+        const normY = (pt.y - ZONE.top) / (ZONE.bottom - ZONE.top);
+        const px = zLeft + normX * (zRight - zLeft);
+        const py = zTop + normY * (zBottom - zTop);
+        const clampedX = Math.max(12, Math.min(w - 12, px));
+        const clampedY = Math.max(14, Math.min(h - 14, py));
+
+        gctx.beginPath();
+        gctx.arc(clampedX, clampedY, 6, 0, Math.PI * 2);
+        gctx.fillStyle = pt.correct ? 'rgba(34, 197, 94, 0.88)' : 'rgba(239, 68, 68, 0.92)';
+        gctx.fill();
+        gctx.lineWidth = 1.5;
+        gctx.strokeStyle = '#ffffff';
+        gctx.stroke();
+      });
+    }
+
+    function drawSafeOutBarGraph(targetCanvas, entries) {
+      const gctx = targetCanvas.getContext('2d');
+      const w = targetCanvas.width;
+      const h = targetCanvas.height;
+      gctx.clearRect(0, 0, w, h);
+      gctx.fillStyle = '#070d18';
+      gctx.fillRect(0, 0, w, h);
+
+      const safeRight = entries.filter(e => e.actual === 'SAFE' && e.correct).length;
+      const safeWrong = entries.filter(e => e.actual === 'SAFE' && !e.correct).length;
+      const outRight = entries.filter(e => e.actual === 'OUT' && e.correct).length;
+      const outWrong = entries.filter(e => e.actual === 'OUT' && !e.correct).length;
+
+      const maxVal = Math.max(1, safeRight + safeWrong, outRight + outWrong);
+      const baseY = h - 34;
+      const maxBarH = h - 68;
+
+      const groups = [
+        { label: 'SAFE', right: safeRight, wrong: safeWrong, x: w * 0.28 },
+        { label: 'OUT', right: outRight, wrong: outWrong, x: w * 0.72 }
+      ];
+
+      gctx.strokeStyle = '#334155';
+      gctx.lineWidth = 1.5;
+      gctx.beginPath();
+      gctx.moveTo(22, baseY);
+      gctx.lineTo(w - 18, baseY);
+      gctx.stroke();
+
+      groups.forEach(grp => {
+        const rightH = (grp.right / maxVal) * maxBarH;
+        const wrongH = (grp.wrong / maxVal) * maxBarH;
+
+        gctx.fillStyle = '#22c55e';
+        gctx.fillRect(grp.x - 28, baseY - rightH, 24, rightH);
+
+        gctx.fillStyle = '#ef4444';
+        gctx.fillRect(grp.x + 4, baseY - wrongH, 24, wrongH);
+
+        gctx.fillStyle = '#e2e8f0';
+        gctx.font = '800 10px Inter, sans-serif';
+        gctx.textAlign = 'center';
+        gctx.fillText(String(grp.right), grp.x - 16, Math.max(14, baseY - rightH - 4));
+        gctx.fillText(String(grp.wrong), grp.x + 16, Math.max(14, baseY - wrongH - 4));
+
+        gctx.fillStyle = '#fde047';
+        gctx.font = '900 11px Inter, sans-serif';
+        gctx.fillText(grp.label, grp.x, baseY + 18);
+      });
+
+      if (entries.length === 0) {
+        gctx.fillStyle = '#94a3b8';
+        gctx.font = '700 11px Inter, sans-serif';
+        gctx.textAlign = 'center';
+        gctx.fillText('No Daily Safe/Out calls yet', w / 2, 24);
+      }
+    }
+
+    function drawFairFoulLineGraph(targetCanvas, entries) {
+      const gctx = targetCanvas.getContext('2d');
+      const w = targetCanvas.width;
+      const h = targetCanvas.height;
+      gctx.clearRect(0, 0, w, h);
+      gctx.fillStyle = '#070d18';
+      gctx.fillRect(0, 0, w, h);
+
+      const padL = 32;
+      const padR = 14;
+      const padT = 20;
+      const padB = 30;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      // Grid lines (0%, 50%, 100%)
+      gctx.strokeStyle = '#1e293b';
+      gctx.lineWidth = 1;
+      [0, 0.5, 1].forEach(p => {
+        const y = padT + plotH * (1 - p);
+        gctx.beginPath();
+        gctx.moveTo(padL, y);
+        gctx.lineTo(w - padR, y);
+        gctx.stroke();
+
+        gctx.fillStyle = '#94a3b8';
+        gctx.font = '700 9px Inter, sans-serif';
+        gctx.textAlign = 'right';
+        gctx.fillText(`${Math.round(p * 100)}%`, padL - 4, y + 3);
+      });
+
+      if (!entries || entries.length === 0) {
+        gctx.fillStyle = '#94a3b8';
+        gctx.font = '700 11px Inter, sans-serif';
+        gctx.textAlign = 'center';
+        gctx.fillText('No Daily Fair/Foul calls yet', w / 2, h / 2);
+        return;
+      }
+
+      // Cumulative consistency % across calls
+      let rightSoFar = 0;
+      const points = entries.map((e, idx) => {
+        if (e.correct) rightSoFar++;
+        const pct = rightSoFar / (idx + 1);
+        const x = entries.length === 1
+          ? padL + plotW / 2
+          : padL + (idx / (entries.length - 1)) * plotW;
+        const y = padT + plotH * (1 - pct);
+        return { x, y, correct: e.correct };
+      });
+
+      gctx.strokeStyle = '#38bdf8';
+      gctx.lineWidth = 2.5;
+      gctx.beginPath();
+      points.forEach((pt, i) => {
+        if (i === 0) gctx.moveTo(pt.x, pt.y);
+        else gctx.lineTo(pt.x, pt.y);
+      });
+      gctx.stroke();
+
+      points.forEach(pt => {
+        gctx.beginPath();
+        gctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+        gctx.fillStyle = pt.correct ? '#22c55e' : '#ef4444';
+        gctx.fill();
+      });
+
+      const finalPct = Math.round((rightSoFar / entries.length) * 100);
+      gctx.fillStyle = '#fde047';
+      gctx.font = '800 10px Inter, sans-serif';
+      gctx.textAlign = 'center';
+      gctx.fillText(`Consistency: ${finalPct}% (${entries.length} calls)`, w / 2, h - 8);
+    }
+
+    function renderDailyAnalyticsGraphs() {
+      const szCanvas = document.getElementById('dailyStrikeZoneCanvas');
+      const barCanvas = document.getElementById('dailySafeOutBarCanvas');
+      const lineCanvas = document.getElementById('dailyFairFoulLineCanvas');
+      if (szCanvas) drawDailyStrikeZoneGraph(szCanvas, dailyAnalytics.pitches);
+      if (barCanvas) drawSafeOutBarGraph(barCanvas, dailyAnalytics.safeOut);
+      if (lineCanvas) drawFairFoulLineGraph(lineCanvas, dailyAnalytics.fairFoul);
+    }
 
     function showAuthError(msg) {
       const gate = document.getElementById('statsLoginGate');
@@ -1847,9 +1764,7 @@
           headerAuthAvatar.style.display = 'none';
         }
 
-        if (userTextEl) {
-          userTextEl.textContent = `${googleUser.name} • ${googleUser.email}`;
-        }
+        if (userTextEl) userTextEl.textContent = `${googleUser.name} • ${googleUser.email}`;
         if (userAvatarEl) {
           if (googleUser.picture) {
             userAvatarEl.src = googleUser.picture;
@@ -1917,6 +1832,8 @@
       document.getElementById('statBestStreak').textContent = statsData.bestStreak;
       document.getElementById('statCurrentStreak').textContent = `Current: ${statsData.currentStreak}`;
       document.getElementById('statWrongCalls').textContent = statsData.wrongCalls;
+
+      renderDailyAnalyticsGraphs();
 
       const timeListEl = document.getElementById('dailyTimeList');
       timeListEl.innerHTML = '';
@@ -2240,17 +2157,10 @@
       let newMonth = calViewMonth + delta;
       let newYear = calViewYear;
 
-      if (newMonth < 0) {
-        newMonth = 11;
-        newYear--;
-      } else if (newMonth > 11) {
-        newMonth = 0;
-        newYear++;
-      }
+      if (newMonth < 0) { newMonth = 11; newYear--; }
+      else if (newMonth > 11) { newMonth = 0; newYear++; }
 
-      if (newYear < FIRST_DAILY_YEAR || (newYear === FIRST_DAILY_YEAR && newMonth < FIRST_DAILY_MONTH)) {
-        return;
-      }
+      if (newYear < FIRST_DAILY_YEAR || (newYear === FIRST_DAILY_YEAR && newMonth < FIRST_DAILY_MONTH)) return;
 
       calViewYear = newYear;
       calViewMonth = newMonth;
@@ -2263,9 +2173,7 @@
         "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
       ];
       document.getElementById('calMonthTitle').textContent = `${monthNames[calViewMonth]} ${calViewYear}`;
-
-      const prevBtn = document.getElementById('prevMonthBtn');
-      prevBtn.disabled = (calViewYear === FIRST_DAILY_YEAR && calViewMonth === FIRST_DAILY_MONTH);
+      document.getElementById('prevMonthBtn').disabled = (calViewYear === FIRST_DAILY_YEAR && calViewMonth === FIRST_DAILY_MONTH);
 
       const calGrid = document.getElementById('calGrid');
       calGrid.innerHTML = '';
@@ -2307,9 +2215,7 @@
               dotsWrap.appendChild(dot);
             }
           });
-          if (dotsWrap.children.length > 0) {
-            cell.appendChild(dotsWrap);
-          }
+          if (dotsWrap.children.length > 0) cell.appendChild(dotsWrap);
         }
 
         cell.onclick = () => {
@@ -2324,8 +2230,7 @@
 
     function renderSelectedDayModes() {
       const displayDate = formatDisplayDate(selectedDailyDateStr);
-      document.getElementById('selectedDayTitle').textContent =
-        `${SECTION_LABELS[calSection]} • ${displayDate}`;
+      document.getElementById('selectedDayTitle').textContent = `${SECTION_LABELS[calSection]} • ${displayDate}`;
 
       const container = document.getElementById('dailyModesContainer');
       container.innerHTML = '';
@@ -2412,19 +2317,10 @@
       if (isBorderline) {
         const edgeChoice = Math.floor(rng() * 4);
         const offset = (rng() * 46) - 23;
-        if (edgeChoice === 0) {
-          targetX = ZONE.left + offset;
-          targetY = ZONE.top + rng() * (ZONE.bottom - ZONE.top);
-        } else if (edgeChoice === 1) {
-          targetX = ZONE.right + offset;
-          targetY = ZONE.top + rng() * (ZONE.bottom - ZONE.top);
-        } else if (edgeChoice === 2) {
-          targetX = ZONE.left + rng() * (ZONE.right - ZONE.left);
-          targetY = ZONE.top + offset;
-        } else {
-          targetX = ZONE.left + rng() * (ZONE.right - ZONE.left);
-          targetY = ZONE.bottom + offset;
-        }
+        if (edgeChoice === 0) { targetX = ZONE.left + offset; targetY = ZONE.top + rng() * (ZONE.bottom - ZONE.top); }
+        else if (edgeChoice === 1) { targetX = ZONE.right + offset; targetY = ZONE.top + rng() * (ZONE.bottom - ZONE.top); }
+        else if (edgeChoice === 2) { targetX = ZONE.left + rng() * (ZONE.right - ZONE.left); targetY = ZONE.top + offset; }
+        else { targetX = ZONE.left + rng() * (ZONE.right - ZONE.left); targetY = ZONE.bottom + offset; }
       } else {
         targetX = 285 + rng() * 230;
         targetY = 245 + rng() * 235;
@@ -2449,59 +2345,44 @@
 
     function createSafeOutPlay(rng) {
       const roll = rng();
-      let playKind;
-      if (roll < 0.44) playKind = 'SINGLE_OUT';
-      else if (roll < 0.78) playKind = 'DOUBLE_PLAY';
-      else playKind = 'TRIPLE_PLAY';
-
+      let playKind = roll < 0.44 ? 'SINGLE_OUT' : (roll < 0.78 ? 'DOUBLE_PLAY' : 'TRIPLE_PLAY');
       const isSafe = rng() < 0.5;
       const isTight = (difficulty === 'HARD' || difficulty === 'CHALLENGE');
       const gap = isTight ? (0.035 + rng() * 0.045) : (0.095 + rng() * 0.11);
 
       let finalRunnerArrival, finalThrowArrival;
-      if (isSafe) {
-        finalRunnerArrival = 0.88;
-        finalThrowArrival = Math.min(1.0, finalRunnerArrival + gap);
-      } else {
-        finalThrowArrival = 0.88;
-        finalRunnerArrival = Math.min(1.0, finalThrowArrival + gap);
-      }
+      if (isSafe) { finalRunnerArrival = 0.88; finalThrowArrival = Math.min(1.0, finalRunnerArrival + gap); }
+      else { finalThrowArrival = 0.88; finalRunnerArrival = Math.min(1.0, finalThrowArrival + gap); }
 
-      let fielderRole, fielderStart, detailLabel, promptLabel, targetBaseKey;
+      let fielderRole, fielderStart, detailLabel, promptLabel;
 
       if (playKind === 'SINGLE_OUT') {
-        targetBaseKey = 'first';
         const fielderOptions = [
           { role: 'SS', pos: { x: 315, y: 295 }, desc: 'Grounder to Shortstop -> Throw to 1B' },
           { role: '3B', pos: { x: 225, y: 345 }, desc: 'Grounder to 3rd Baseman -> Throw to 1B' },
           { role: '2B', pos: { x: 485, y: 295 }, desc: 'Grounder to 2nd Baseman -> Throw to 1B' }
         ];
         const chosen = fielderOptions[Math.floor(rng() * fielderOptions.length)];
-        fielderRole = chosen.role;
-        fielderStart = chosen.pos;
+        fielderRole = chosen.role; fielderStart = chosen.pos;
         detailLabel = `Regular Play (0 On) • ${chosen.desc}`;
         promptLabel = `Ball hit to ${chosen.role}—watch the throw to 1st Base!`;
       } else if (playKind === 'DOUBLE_PLAY') {
-        targetBaseKey = 'first';
         const dpOptions = [
           { role: 'SS', pos: { x: 310, y: 292 }, desc: '6-4-3 Double Play Attempt (Runner on 1B)' },
           { role: '2B', pos: { x: 488, y: 292 }, desc: '4-6-3 Double Play Attempt (Runner on 1B)' },
           { role: '3B', pos: { x: 220, y: 342 }, desc: '5-4-3 Double Play Attempt (Runner on 1B)' }
         ];
         const chosen = dpOptions[Math.floor(rng() * dpOptions.length)];
-        fielderRole = chosen.role;
-        fielderStart = chosen.pos;
+        fielderRole = chosen.role; fielderStart = chosen.pos;
         detailLabel = `Double Play • ${chosen.desc}`;
         promptLabel = `Runner on 1st! Grounder to ${chosen.role}—watch 2B to 1B relay!`;
       } else {
-        targetBaseKey = 'first';
         const tpOptions = [
           { role: '3B', pos: { x: 212, y: 355 }, desc: '5-4-3 Triple Play Attempt (Runners on 1B & 2B)' },
           { role: 'SS', pos: { x: 295, y: 302 }, desc: '6-5-4-3 Triple Play Attempt (Runners on 1B & 2B)' }
         ];
         const chosen = tpOptions[Math.floor(rng() * tpOptions.length)];
-        fielderRole = chosen.role;
-        fielderStart = chosen.pos;
+        fielderRole = chosen.role; fielderStart = chosen.pos;
         detailLabel = `Triple Play • ${chosen.desc}`;
         promptLabel = `Runners on 1st & 2nd! Grounder to ${chosen.role}—watch 3B -> 2B -> 1B!`;
       }
@@ -2511,7 +2392,6 @@
         playKind,
         fielderRole,
         fielderStart,
-        targetBaseKey,
         detailLabel,
         promptLabel,
         finalRunnerArrival,
@@ -2522,26 +2402,13 @@
 
     function createFairFoulPlay(rng) {
       const side = rng() < 0.5 ? 'LEFT_LINE' : 'RIGHT_LINE';
-      let finalT;
-      if (difficulty === 'CHALLENGE' || difficulty === 'HARD') {
-        finalT = (rng() * 0.24) - 0.12;
-      } else {
-        finalT = (rng() * 0.44) - 0.22;
-      }
-      finalT = Math.round(finalT * 1000) / 1000;
-
+      const finalT = Math.round(((rng() * (difficulty === 'CHALLENGE' || difficulty === 'HARD' ? 0.24 : 0.44)) - (difficulty === 'CHALLENGE' || difficulty === 'HARD' ? 0.12 : 0.22)) * 1000) / 1000;
       const isFair = finalT >= -0.005;
       const detailLabel = side === 'LEFT_LINE'
         ? (isFair ? "Left Foul Line / Pole • Fair Ball" : "Left Foul Line / Pole • Foul Ball")
         : (isFair ? "Right Foul Line / Pole • Fair Ball" : "Right Foul Line / Pole • Foul Ball");
 
-      return {
-        section: 'FAIR_FOUL',
-        side,
-        detailLabel,
-        finalT,
-        actualAnswer: isFair ? 'FAIR' : 'FOUL'
-      };
+      return { section: 'FAIR_FOUL', side, detailLabel, finalT, actualAnswer: isFair ? 'FAIR' : 'FOUL' };
     }
 
     function generateDeck() {
@@ -2559,16 +2426,9 @@
     }
 
     function configureCallButtonsForSection() {
-      if (section === 'PITCHING') {
-        leftCallBtn.textContent = "STRIKE!";
-        rightCallBtn.textContent = "BALL!";
-      } else if (section === 'SAFE_OUT') {
-        leftCallBtn.textContent = "SAFE!";
-        rightCallBtn.textContent = "OUT!";
-      } else if (section === 'FAIR_FOUL') {
-        leftCallBtn.textContent = "FAIR!";
-        rightCallBtn.textContent = "FOUL!";
-      }
+      if (section === 'PITCHING') { leftCallBtn.textContent = "STRIKE!"; rightCallBtn.textContent = "BALL!"; }
+      else if (section === 'SAFE_OUT') { leftCallBtn.textContent = "SAFE!"; rightCallBtn.textContent = "OUT!"; }
+      else { leftCallBtn.textContent = "FAIR!"; rightCallBtn.textContent = "FOUL!"; }
     }
 
     function mapButtonToAnswer(btnSide) {
@@ -2583,15 +2443,9 @@
       for (let i = 0; i < TOTAL_PLAYS; i++) {
         const circle = document.createElement('div');
         circle.className = 'call-circle';
-
         if (i < results.length) {
-          if (results[i]) {
-            circle.classList.add('correct');
-            circle.textContent = '✓';
-          } else {
-            circle.classList.add('wrong');
-            circle.textContent = '✕';
-          }
+          circle.classList.add(results[i] ? 'correct' : 'wrong');
+          circle.textContent = results[i] ? '✓' : '✕';
         } else if (i === currentPlayIndex && container === circlesRow) {
           circle.classList.add('current');
         }
@@ -2603,6 +2457,7 @@
       gameType = 'FREE';
       section = sec;
       difficulty = mode;
+      callTelemetry = [];
       sessionBadge.textContent = `FREE PLAY • ${SECTION_LABELS[sec]} • ${mode}`;
       configureCallButtonsForSection();
       showView('GAME');
@@ -2615,6 +2470,7 @@
       section = sec;
       selectedDailyDateStr = dateStr;
       difficulty = mode;
+      callTelemetry = [];
       sessionBadge.textContent = `DAILY (${formatDisplayDate(dateStr)}) • ${SECTION_LABELS[sec]} • ${mode}`;
       configureCallButtonsForSection();
       showView('GAME');
@@ -2624,7 +2480,9 @@
     function initGameplay() {
       stopAllTimers();
       endScreen.style.display = 'none';
+      document.getElementById('endDailyGraphBox').style.display = 'none';
       playDeck = generateDeck();
+      callTelemetry = [];
 
       if (gameType === 'DAILY') {
         const rec = getDailyRecord(selectedDailyDateStr, section, difficulty);
@@ -2654,135 +2512,59 @@
     }
 
     function drawPlayerFigure(footX, footY, options = {}) {
-      const {
-        scale = 1.0,
-        facing = 1,
-        hasBat = true,
-        swingProgress = null,
-        stridePhase = 0,
-        isChallenging = false
-      } = options;
-
+      const { scale = 1.0, facing = 1, hasBat = true, swingProgress = null, stridePhase = 0, isChallenging = false } = options;
       ctx.save();
       ctx.translate(footX, footY);
       ctx.scale(scale * facing, scale);
-
       ctx.fillStyle = '#0f172a';
       ctx.strokeStyle = '#334155';
       ctx.lineWidth = 2;
-
       const legSwing = Math.sin(stridePhase) * 14;
       const bodyBob = Math.abs(Math.cos(stridePhase)) * -4;
-
       ctx.translate(0, bodyBob);
 
-      ctx.save();
-      ctx.translate(-21, -95);
-      ctx.rotate((legSwing * Math.PI) / 180);
-      ctx.fillRect(-9, 0, 18, 95);
-      ctx.restore();
-
-      ctx.save();
-      ctx.translate(9, -95);
-      ctx.rotate((-legSwing * Math.PI) / 180);
-      ctx.fillRect(-9, 0, 18, 95);
-      ctx.restore();
-
+      ctx.save(); ctx.translate(-21, -95); ctx.rotate((legSwing * Math.PI) / 180); ctx.fillRect(-9, 0, 18, 95); ctx.restore();
+      ctx.save(); ctx.translate(9, -95); ctx.rotate((-legSwing * Math.PI) / 180); ctx.fillRect(-9, 0, 18, 95); ctx.restore();
       ctx.fillRect(-33, -195, 54, 105);
-
-      ctx.beginPath();
-      ctx.arc(0, -222, 22, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillRect(0, -228, 32, 7);
+      ctx.beginPath(); ctx.arc(0, -222, 22, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(0, -228, 32, 7);
 
       if (isChallenging) {
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(0, -248, 16, Math.PI, 0);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, -256, 24, Math.PI * 1.1, -Math.PI * 0.1);
-        ctx.stroke();
-
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(13, -235, 14, 55);
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(0, -248, 16, Math.PI, 0); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -256, 24, Math.PI * 1.1, -Math.PI * 0.1); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(13, -235, 14, 55);
       } else if (swingProgress !== null) {
         const swingAngle = (-125 + swingProgress * 175) * (Math.PI / 180);
-        ctx.save();
-        ctx.translate(16, -178);
-        ctx.rotate(swingAngle);
-
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 9;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(24, -6);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#d97706';
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.moveTo(16, -4);
-        ctx.lineTo(74, -10);
-        ctx.stroke();
-        ctx.restore();
+        ctx.save(); ctx.translate(16, -178); ctx.rotate(swingAngle);
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(24, -6); ctx.stroke();
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(16, -4); ctx.lineTo(74, -10); ctx.stroke(); ctx.restore();
       } else if (hasBat) {
-        ctx.strokeStyle = '#d97706';
-        ctx.lineWidth = 8;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(20, -175);
-        ctx.lineTo(-15, -280);
-        ctx.stroke();
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(20, -175); ctx.lineTo(-15, -280); ctx.stroke();
       } else {
         const armSwing = Math.sin(stridePhase) * 26 * (Math.PI / 180);
-        ctx.save();
-        ctx.translate(6, -182);
-        ctx.rotate(armSwing);
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 10;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(14, 34);
-        ctx.stroke();
-        ctx.restore();
+        ctx.save(); ctx.translate(6, -182); ctx.rotate(armSwing);
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(14, 34); ctx.stroke(); ctx.restore();
       }
-
       ctx.restore();
     }
 
     function drawFullBaseballDiamond(options = {}) {
-      const {
-        showPitcher = true,
-        showBases = true,
-        showFoulPoles = false,
-        showOutfieldWall = false,
-        showFoulLines = true
-      } = options;
-
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(0, 0, canvas.width, 165);
-
-      ctx.fillStyle = '#15803d';
-      ctx.fillRect(0, 165, canvas.width, 435);
+      const { showPitcher = true, showBases = true, showFoulPoles = false, showOutfieldWall = false, showFoulLines = true } = options;
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, canvas.width, 165);
+      ctx.fillStyle = '#15803d'; ctx.fillRect(0, 165, canvas.width, 435);
 
       if (showOutfieldWall) {
-        ctx.save();
-        ctx.fillStyle = '#064e3b';
-        ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 4;
+        ctx.save(); ctx.fillStyle = '#064e3b'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.moveTo(FOUL_POLES.left.x, FOUL_POLES.left.y);
         ctx.quadraticCurveTo(400, 148, FOUL_POLES.right.x, FOUL_POLES.right.y);
         ctx.lineTo(FOUL_POLES.right.x, FOUL_POLES.right.y - 16);
         ctx.quadraticCurveTo(400, 132, FOUL_POLES.left.x, FOUL_POLES.left.y - 16);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
+        ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
       }
 
       ctx.fillStyle = '#92400e';
@@ -2790,8 +2572,7 @@
       ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y + 42);
       ctx.lineTo(DIAMOND.first.x + 56, DIAMOND.first.y + 6);
       ctx.quadraticCurveTo(DIAMOND.second.x, DIAMOND.second.y - 68, DIAMOND.third.x - 56, DIAMOND.third.y + 6);
-      ctx.closePath();
-      ctx.fill();
+      ctx.closePath(); ctx.fill();
 
       ctx.fillStyle = '#16a34a';
       ctx.beginPath();
@@ -2799,267 +2580,112 @@
       ctx.lineTo(DIAMOND.first.x - 28, DIAMOND.first.y);
       ctx.lineTo(DIAMOND.second.x, DIAMOND.second.y + 22);
       ctx.lineTo(DIAMOND.third.x + 28, DIAMOND.third.y);
-      ctx.closePath();
-      ctx.fill();
+      ctx.closePath(); ctx.fill();
 
       if (showFoulLines) {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
-        ctx.lineWidth = 4;
+        ctx.save(); ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)'; ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y);
-        ctx.lineTo(FOUL_POLES.left.x, FOUL_POLES.left.y);
-        ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y);
-        ctx.lineTo(FOUL_POLES.right.x, FOUL_POLES.right.y);
-        ctx.stroke();
-        ctx.restore();
+        ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y); ctx.lineTo(FOUL_POLES.left.x, FOUL_POLES.left.y);
+        ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y); ctx.lineTo(FOUL_POLES.right.x, FOUL_POLES.right.y);
+        ctx.stroke(); ctx.restore();
       }
 
       if (showBases) {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'; ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.moveTo(DIAMOND.first.x, DIAMOND.first.y);
-        ctx.lineTo(DIAMOND.second.x, DIAMOND.second.y);
-        ctx.lineTo(DIAMOND.third.x, DIAMOND.third.y);
+        ctx.moveTo(DIAMOND.first.x, DIAMOND.first.y); ctx.lineTo(DIAMOND.second.x, DIAMOND.second.y); ctx.lineTo(DIAMOND.third.x, DIAMOND.third.y);
         ctx.stroke();
       }
 
       ctx.fillStyle = '#b45309';
-      ctx.beginPath();
-      ctx.ellipse(DIAMOND.mound.x, DIAMOND.mound.y, 34, 14, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(DIAMOND.mound.x - 10, DIAMOND.mound.y - 2, 20, 4);
+      ctx.beginPath(); ctx.ellipse(DIAMOND.mound.x, DIAMOND.mound.y, 34, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(DIAMOND.mound.x - 10, DIAMOND.mound.y - 2, 20, 4);
 
-      if (showPitcher) {
-        drawPlayerFigure(DIAMOND.mound.x, DIAMOND.mound.y - 2, {
-          scale: 0.24,
-          facing: 1,
-          hasBat: false
-        });
-      }
+      if (showPitcher) drawPlayerFigure(DIAMOND.mound.x, DIAMOND.mound.y - 2, { scale: 0.24, facing: 1, hasBat: false });
 
       if (showBases) {
-        function drawBaseBag(pos, label) {
-          ctx.save();
-          ctx.translate(pos.x, pos.y);
-          ctx.rotate(Math.PI / 4);
-          ctx.fillStyle = '#ffffff';
-          ctx.strokeStyle = '#1f2937';
-          ctx.lineWidth = 2;
-          ctx.fillRect(-10, -10, 20, 20);
-          ctx.strokeRect(-10, -10, 20, 20);
-          ctx.restore();
-
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-          ctx.font = '800 11px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          const labelOffsetY = label === '2B' ? -16 : 22;
-          ctx.fillText(label, pos.x, pos.y + labelOffsetY);
-        }
-
-        drawBaseBag(DIAMOND.first, '1B');
-        drawBaseBag(DIAMOND.second, '2B');
-        drawBaseBag(DIAMOND.third, '3B');
+        const drawBaseBag = (pos, label) => {
+          ctx.save(); ctx.translate(pos.x, pos.y); ctx.rotate(Math.PI / 4);
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2;
+          ctx.fillRect(-10, -10, 20, 20); ctx.strokeRect(-10, -10, 20, 20); ctx.restore();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'; ctx.font = '800 11px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(label, pos.x, pos.y + (label === '2B' ? -16 : 22));
+        };
+        drawBaseBag(DIAMOND.first, '1B'); drawBaseBag(DIAMOND.second, '2B'); drawBaseBag(DIAMOND.third, '3B');
       }
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(346, 502, 30, 44);
-      ctx.strokeRect(424, 502, 30, 44);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)'; ctx.lineWidth = 2.5;
+      ctx.strokeRect(346, 502, 30, 44); ctx.strokeRect(424, 502, 30, 44);
 
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#1f2937';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(386, 515);
-      ctx.lineTo(414, 515);
-      ctx.lineTo(414, 527);
-      ctx.lineTo(400, 536);
-      ctx.lineTo(386, 527);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(386, 515); ctx.lineTo(414, 515); ctx.lineTo(414, 527); ctx.lineTo(400, 536); ctx.lineTo(386, 527); ctx.closePath();
+      ctx.fill(); ctx.stroke();
 
-      if (showFoulPoles) {
-        drawFoulPoles();
-      }
+      if (showFoulPoles) drawFoulPoles();
     }
 
     function drawSingleFoulPole(pole, isLeft) {
       ctx.save();
       const screenDir = isLeft ? 1 : -1;
-      ctx.fillStyle = 'rgba(250, 204, 21, 0.24)';
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(pole.x, pole.topY + 8);
-      ctx.lineTo(pole.x + screenDir * 22, pole.topY + 14);
-      ctx.lineTo(pole.x + screenDir * 22, pole.y - 26);
-      ctx.lineTo(pole.x, pole.y - 22);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.24)'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(pole.x, pole.topY + 8); ctx.lineTo(pole.x + screenDir * 22, pole.topY + 14); ctx.lineTo(pole.x + screenDir * 22, pole.y - 26); ctx.lineTo(pole.x, pole.y - 22); ctx.closePath();
+      ctx.fill(); ctx.stroke();
 
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 6;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(pole.x, pole.y);
-      ctx.lineTo(pole.x, pole.topY);
-      ctx.stroke();
-
-      ctx.strokeStyle = '#78350f';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(pole.x, pole.y);
-      ctx.lineTo(pole.x, pole.topY);
-      ctx.stroke();
-
-      ctx.fillStyle = '#f97316';
-      ctx.beginPath();
-      ctx.arc(pole.x, pole.topY, 5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(pole.x - 7, pole.y - 4, 14, 7);
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(pole.x, pole.y); ctx.lineTo(pole.x, pole.topY); ctx.stroke();
+      ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(pole.x, pole.topY, 5, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
-    function drawFoulPoles() {
-      drawSingleFoulPole(FOUL_POLES.left, true);
-      drawSingleFoulPole(FOUL_POLES.right, false);
-    }
+    function drawFoulPoles() { drawSingleFoulPole(FOUL_POLES.left, true); drawSingleFoulPole(FOUL_POLES.right, false); }
 
     function drawSafeOutDiamondPlay() {
-      drawFullBaseballDiamond({
-        showPitcher: true,
-        showBases: true,
-        showFoulPoles: false,
-        showOutfieldWall: false,
-        showFoulLines: true
-      });
-
+      drawFullBaseballDiamond({ showPitcher: true, showBases: true, showFoulPoles: false, showOutfieldWall: false, showFoulLines: true });
       const p = currentPlay;
-      const hitStart = 0.14;
-      const fieldDone = 0.36;
-
-      const fScale = 0.25;
-      const rScale = 0.25;
-
+      const hitStart = 0.14, fieldDone = 0.36, fScale = 0.25, rScale = 0.25;
       const firstBaseman = { x: DIAMOND.first.x - 10, y: DIAMOND.first.y - 4 };
       const secondBaseman = { x: DIAMOND.second.x + 12, y: DIAMOND.second.y - 2 };
       const thirdBaseman = { x: DIAMOND.third.x + 10, y: DIAMOND.third.y - 4 };
-
       const batterBoxPos = { x: 365, y: 525 };
 
       if (animProgress < hitStart) {
-        const swingProg = (animProgress / hitStart) * 0.35;
-        drawPlayerFigure(batterBoxPos.x, batterBoxPos.y, {
-          scale: rScale,
-          facing: 1,
-          hasBat: true,
-          swingProgress: swingProg
-        });
+        drawPlayerFigure(batterBoxPos.x, batterBoxPos.y, { scale: rScale, facing: 1, hasBat: true, swingProgress: (animProgress / hitStart) * 0.35 });
       } else if (animProgress < hitStart + 0.08) {
-        const swingProg = 0.35 + ((animProgress - hitStart) / 0.08) * 0.65;
-        drawPlayerFigure(batterBoxPos.x, batterBoxPos.y, {
-          scale: rScale,
-          facing: 1,
-          hasBat: true,
-          swingProgress: Math.min(1, swingProg)
-        });
+        drawPlayerFigure(batterBoxPos.x, batterBoxPos.y, { scale: rScale, facing: 1, hasBat: true, swingProgress: Math.min(1, 0.35 + ((animProgress - hitStart) / 0.08) * 0.65) });
       } else {
         const runStart = hitStart + 0.08;
         const r1Prog = Math.min(1, Math.max(0, (animProgress - runStart) / (p.finalRunnerArrival - runStart)));
         const bRunX = batterBoxPos.x + (DIAMOND.first.x - 6 - batterBoxPos.x) * r1Prog;
         const bRunY = batterBoxPos.y + (DIAMOND.first.y + 4 - batterBoxPos.y) * r1Prog;
-        const isMoving = gameState === 'ANIMATING' && r1Prog < 1;
-
-        drawPlayerFigure(bRunX, bRunY, {
-          scale: rScale,
-          facing: 1,
-          hasBat: false,
-          stridePhase: isMoving ? animProgress * 55 : 0,
-          isChallenging: (gameState === 'REVEALED' && !lastCallCorrect && p.actualAnswer === 'OUT')
-        });
+        drawPlayerFigure(bRunX, bRunY, { scale: rScale, facing: 1, hasBat: false, stridePhase: (gameState === 'ANIMATING' && r1Prog < 1) ? animProgress * 55 : 0, isChallenging: (gameState === 'REVEALED' && !lastCallCorrect && p.actualAnswer === 'OUT') });
       }
 
       if (p.playKind === 'DOUBLE_PLAY' || p.playKind === 'TRIPLE_PLAY') {
-        const r2Start = hitStart;
         const r2End = p.playKind === 'DOUBLE_PLAY' ? 0.64 : 0.72;
-        const r2Prog = Math.min(1, Math.max(0, (animProgress - r2Start) / (r2End - r2Start)));
-        const r1to2X = DIAMOND.first.x + (DIAMOND.second.x + 8 - DIAMOND.first.x) * r2Prog;
-        const r1to2Y = DIAMOND.first.y + (DIAMOND.second.y + 4 - DIAMOND.first.y) * r2Prog;
-        const r1Moving = gameState === 'ANIMATING' && r2Prog < 1;
-
-        drawPlayerFigure(r1to2X, r1to2Y, {
-          scale: rScale,
-          facing: -1,
-          hasBat: false,
-          stridePhase: r1Moving ? animProgress * 55 : 0
-        });
+        const r2Prog = Math.min(1, Math.max(0, (animProgress - hitStart) / (r2End - hitStart)));
+        drawPlayerFigure(DIAMOND.first.x + (DIAMOND.second.x + 8 - DIAMOND.first.x) * r2Prog, DIAMOND.first.y + (DIAMOND.second.y + 4 - DIAMOND.first.y) * r2Prog, { scale: rScale, facing: -1, hasBat: false, stridePhase: (gameState === 'ANIMATING' && r2Prog < 1) ? animProgress * 55 : 0 });
       }
 
       if (p.playKind === 'TRIPLE_PLAY') {
-        const r3Start = hitStart;
-        const r3End = 0.54;
-        const r3Prog = Math.min(1, Math.max(0, (animProgress - r3Start) / (r3End - r3Start)));
-        const r2to3X = DIAMOND.second.x + (DIAMOND.third.x + 8 - DIAMOND.second.x) * r3Prog;
-        const r2to3Y = DIAMOND.second.y + (DIAMOND.third.y + 4 - DIAMOND.second.y) * r3Prog;
-        const r2Moving = gameState === 'ANIMATING' && r3Prog < 1;
-
-        drawPlayerFigure(r2to3X, r2to3Y, {
-          scale: rScale,
-          facing: -1,
-          hasBat: false,
-          stridePhase: r2Moving ? animProgress * 55 : 0
-        });
+        const r3Prog = Math.min(1, Math.max(0, (animProgress - hitStart) / (0.54 - hitStart)));
+        drawPlayerFigure(DIAMOND.second.x + (DIAMOND.third.x + 8 - DIAMOND.second.x) * r3Prog, DIAMOND.second.y + (DIAMOND.third.y + 4 - DIAMOND.second.y) * r3Prog, { scale: rScale, facing: -1, hasBat: false, stridePhase: (gameState === 'ANIMATING' && r3Prog < 1) ? animProgress * 55 : 0 });
       }
 
       const fMoveProg = Math.min(1, Math.max(0, (animProgress - hitStart) / (fieldDone - hitStart)));
-      const fielderX = p.fielderStart.x + (fMoveProg * 8);
-      const fielderY = p.fielderStart.y + (fMoveProg * 4);
-      drawPlayerFigure(fielderX, fielderY, {
-        scale: fScale,
-        facing: fielderX > 400 ? -1 : 1,
-        hasBat: false,
-        stridePhase: (gameState === 'ANIMATING' && fMoveProg < 1) ? animProgress * 45 : 0
-      });
-
-      drawPlayerFigure(firstBaseman.x, firstBaseman.y, {
-        scale: fScale,
-        facing: -1,
-        hasBat: false,
-        isChallenging: (gameState === 'REVEALED' && !lastCallCorrect && p.actualAnswer === 'SAFE')
-      });
-
-      if (p.playKind === 'DOUBLE_PLAY' || p.playKind === 'TRIPLE_PLAY') {
-        drawPlayerFigure(secondBaseman.x, secondBaseman.y, {
-          scale: fScale,
-          facing: -1,
-          hasBat: false
-        });
-      }
-
-      if (p.playKind === 'TRIPLE_PLAY' && p.fielderRole !== '3B') {
-        drawPlayerFigure(thirdBaseman.x, thirdBaseman.y, {
-          scale: fScale,
-          facing: 1,
-          hasBat: false
-        });
-      }
+      const fielderX = p.fielderStart.x + fMoveProg * 8;
+      const fielderY = p.fielderStart.y + fMoveProg * 4;
+      drawPlayerFigure(fielderX, fielderY, { scale: fScale, facing: fielderX > 400 ? -1 : 1, hasBat: false, stridePhase: (gameState === 'ANIMATING' && fMoveProg < 1) ? animProgress * 45 : 0 });
+      drawPlayerFigure(firstBaseman.x, firstBaseman.y, { scale: fScale, facing: -1, hasBat: false, isChallenging: (gameState === 'REVEALED' && !lastCallCorrect && p.actualAnswer === 'SAFE') });
+      if (p.playKind === 'DOUBLE_PLAY' || p.playKind === 'TRIPLE_PLAY') drawPlayerFigure(secondBaseman.x, secondBaseman.y, { scale: fScale, facing: -1, hasBat: false });
+      if (p.playKind === 'TRIPLE_PLAY' && p.fielderRole !== '3B') drawPlayerFigure(thirdBaseman.x, thirdBaseman.y, { scale: fScale, facing: 1, hasBat: false });
 
       if (gameState === 'REVEALED') {
-        ctx.beginPath();
-        ctx.arc(DIAMOND.first.x, DIAMOND.first.y, 24, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(DIAMOND.first.x, DIAMOND.first.y, 24, 0, Math.PI * 2);
         ctx.fillStyle = p.actualAnswer === 'SAFE' ? 'rgba(34, 197, 94, 0.45)' : 'rgba(239, 68, 68, 0.45)';
         ctx.fill();
       }
 
-      let ballX, ballY, ballR = 6.5;
-
+      let ballX, ballY;
       if (animProgress < hitStart) {
         const t = animProgress / hitStart;
         ballX = DIAMOND.mound.x + (DIAMOND.home.x - DIAMOND.mound.x) * t;
@@ -3084,8 +2710,7 @@
           ballY = (secondBaseman.y - 18) + ((firstBaseman.y - 18) - (secondBaseman.y - 18)) * t;
         }
       } else {
-        const t1End = 0.52;
-        const t2End = 0.72;
+        const t1End = 0.52, t2End = 0.72;
         if (animProgress < t1End) {
           const t = (animProgress - fieldDone) / (t1End - fieldDone);
           ballX = fielderX + (thirdBaseman.x - fielderX) * t;
@@ -3100,155 +2725,56 @@
           ballY = (secondBaseman.y - 18) + ((firstBaseman.y - 18) - (secondBaseman.y - 18)) * t;
         }
       }
-
-      drawPitchBaseball(ballX, ballY, ballR, gameState === 'REVEALED');
+      drawPitchBaseball(ballX, ballY, 6.5, gameState === 'REVEALED');
     }
 
     function drawFairFoulFullField(isChallenging) {
-      const linesVisibleByMode =
-        (difficulty === 'EASY' || difficulty === 'MEDIUM') ||
-        (gameState === 'REVEALED' && !lastCallCorrect);
+      const linesVisibleByMode = (difficulty === 'EASY' || difficulty === 'MEDIUM') || (gameState === 'REVEALED' && !lastCallCorrect);
+      drawFullBaseballDiamond({ showPitcher: true, showBases: false, showFoulPoles: true, showOutfieldWall: true, showFoulLines: linesVisibleByMode });
+      drawPlayerFigure(365, 525, { scale: 0.25, facing: 1, hasBat: true, isChallenging });
 
-      drawFullBaseballDiamond({
-        showPitcher: true,
-        showBases: false,
-        showFoulPoles: true,
-        showOutfieldWall: true,
-        showFoulLines: linesVisibleByMode
-      });
-
-      const batterBoxPos = { x: 365, y: 525 };
-      drawPlayerFigure(batterBoxPos.x, batterBoxPos.y, {
-        scale: 0.25,
-        facing: 1,
-        hasBat: true,
-        swingProgress: null,
-        isChallenging
-      });
-
-      const home = { x: DIAMOND.home.x, y: DIAMOND.home.y };
-      const polePt = currentPlay.side === 'LEFT_LINE'
-        ? { x: FOUL_POLES.left.x, y: FOUL_POLES.left.y }
-        : { x: FOUL_POLES.right.x, y: FOUL_POLES.right.y };
-
+      const polePt = currentPlay.side === 'LEFT_LINE' ? FOUL_POLES.left : FOUL_POLES.right;
       const distT = Math.min(1, animProgress);
-      const baseLineX = home.x + (polePt.x - home.x) * distT;
-      const baseLineY = home.y + (polePt.y - home.y) * distT;
-
+      const baseLineX = DIAMOND.home.x + (polePt.x - DIAMOND.home.x) * distT;
+      const baseLineY = DIAMOND.home.y + (polePt.y - DIAMOND.home.y) * distT;
       const inwardSign = currentPlay.side === 'LEFT_LINE' ? 1 : -1;
-      const lateralShift = currentPlay.finalT * 120 * distT * inwardSign;
-
-      const ballX = baseLineX + lateralShift;
-      const ballY = baseLineY;
-      const ballRadius = 6.5;
-
-      drawPitchBaseball(ballX, ballY, ballRadius, gameState === 'REVEALED');
+      const ballX = baseLineX + currentPlay.finalT * 120 * distT * inwardSign;
+      drawPitchBaseball(ballX, baseLineY, 6.5, gameState === 'REVEALED');
     }
 
     function drawBaseStadiumField(batterOptions = {}) {
-      const {
-        showHomeBatter = true,
-        hasBat = true,
-        swingProgress = null,
-        isChallenging = false
-      } = batterOptions;
-
-      ctx.fillStyle = '#064e3b';
-      ctx.fillRect(0, 0, canvas.width, 220);
-
-      ctx.fillStyle = '#022c22';
-      ctx.fillRect(0, 145, canvas.width, 75);
-
-      ctx.fillStyle = '#15803d';
-      ctx.fillRect(0, 220, canvas.width, 130);
-
-      ctx.fillStyle = '#92400e';
-      ctx.beginPath();
-      ctx.moveTo(0, 310);
-      ctx.lineTo(800, 310);
-      ctx.lineTo(800, 600);
-      ctx.lineTo(0, 600);
-      ctx.fill();
-
-      ctx.fillStyle = '#b45309';
-      ctx.beginPath();
-      ctx.ellipse(400, 250, 75, 22, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(382, 245, 36, 5);
-
-      ctx.fillStyle = '#1e293b';
-      ctx.beginPath();
-      ctx.arc(400, 200, 11, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillRect(388, 212, 24, 34);
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(180, 440, 110, 130);
-      ctx.strokeRect(510, 440, 110, 130);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#1f2937';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(335, 485);
-      ctx.lineTo(465, 485);
-      ctx.lineTo(465, 515);
-      ctx.lineTo(400, 545);
-      ctx.lineTo(335, 515);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      if (showHomeBatter) {
-        drawPlayerFigure(255, 490, {
-          scale: 1.0,
-          facing: 1,
-          hasBat,
-          swingProgress,
-          isChallenging
-        });
-      }
+      const { showHomeBatter = true, hasBat = true, swingProgress = null, isChallenging = false } = batterOptions;
+      ctx.fillStyle = '#064e3b'; ctx.fillRect(0, 0, canvas.width, 220);
+      ctx.fillStyle = '#022c22'; ctx.fillRect(0, 145, canvas.width, 75);
+      ctx.fillStyle = '#15803d'; ctx.fillRect(0, 220, canvas.width, 130);
+      ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.moveTo(0, 310); ctx.lineTo(800, 310); ctx.lineTo(800, 600); ctx.lineTo(0, 600); ctx.fill();
+      ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.ellipse(400, 250, 75, 22, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(382, 245, 36, 5);
+      ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(400, 200, 11, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(388, 212, 24, 34);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)'; ctx.lineWidth = 4; ctx.strokeRect(180, 440, 110, 130); ctx.strokeRect(510, 440, 110, 130);
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(335, 485); ctx.lineTo(465, 485); ctx.lineTo(465, 515); ctx.lineTo(400, 545); ctx.lineTo(335, 515); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (showHomeBatter) drawPlayerFigure(255, 490, { scale: 1.0, facing: 1, hasBat, swingProgress, isChallenging });
     }
 
     function getPitchZoneOpacity() {
       if (gameState === 'REVEALED' && !lastCallCorrect) return 1.0;
       if (difficulty === 'EASY') return 1.0;
-      if (difficulty === 'MEDIUM') {
-        return gameState === 'ANIMATING' ? Math.max(0.18, 1.0 - animProgress * 1.3) : 0.18;
-      }
-      if (difficulty === 'HARD') {
-        return gameState === 'ANIMATING' ? Math.max(0, 1.0 - animProgress * 2.4) : 0;
-      }
+      if (difficulty === 'MEDIUM') return gameState === 'ANIMATING' ? Math.max(0.18, 1.0 - animProgress * 1.3) : 0.18;
+      if (difficulty === 'HARD') return gameState === 'ANIMATING' ? Math.max(0, 1.0 - animProgress * 2.4) : 0;
       return 0;
     }
 
     function drawStrikeZone(opacity) {
       if (opacity <= 0.01) return;
-      ctx.save();
-      ctx.globalAlpha = opacity;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-      ctx.fillRect(ZONE.left, ZONE.top, ZONE.right - ZONE.left, ZONE.bottom - ZONE.top);
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 3.5;
-      ctx.strokeRect(ZONE.left, ZONE.top, ZONE.right - ZONE.left, ZONE.bottom - ZONE.top);
-
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
-      ctx.lineWidth = 1.5;
-      const wThird = (ZONE.right - ZONE.left) / 3;
-      const hThird = (ZONE.bottom - ZONE.top) / 3;
+      ctx.save(); ctx.globalAlpha = opacity;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)'; ctx.fillRect(ZONE.left, ZONE.top, ZONE.right - ZONE.left, ZONE.bottom - ZONE.top);
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3.5; ctx.strokeRect(ZONE.left, ZONE.top, ZONE.right - ZONE.left, ZONE.bottom - ZONE.top);
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)'; ctx.lineWidth = 1.5;
+      const wThird = (ZONE.right - ZONE.left) / 3, hThird = (ZONE.bottom - ZONE.top) / 3;
       for (let i = 1; i <= 2; i++) {
-        ctx.beginPath();
-        ctx.moveTo(ZONE.left + wThird * i, ZONE.top);
-        ctx.lineTo(ZONE.left + wThird * i, ZONE.bottom);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(ZONE.left, ZONE.top + hThird * i);
-        ctx.lineTo(ZONE.right, ZONE.top + hThird * i);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ZONE.left + wThird * i, ZONE.top); ctx.lineTo(ZONE.left + wThird * i, ZONE.bottom); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ZONE.left, ZONE.top + hThird * i); ctx.lineTo(ZONE.right, ZONE.top + hThird * i); ctx.stroke();
       }
       ctx.restore();
     }
@@ -3256,69 +2782,39 @@
     function drawPitchBaseball(x, y, radius, isFinalReveal) {
       ctx.save();
       if (isFinalReveal) {
-        ctx.beginPath();
-        ctx.arc(x, y, radius + 6, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(x, y, radius + 6, 0, Math.PI * 2);
         const col = section === 'PITCHING'
           ? (currentPlay.actualAnswer === 'STRIKE' ? 'rgba(220, 38, 38, 0.55)' : 'rgba(37, 99, 235, 0.55)')
-          : (currentPlay.actualAnswer === 'FAIR' || currentPlay.actualAnswer === 'SAFE'
-              ? 'rgba(34, 197, 94, 0.55)'
-              : 'rgba(239, 68, 68, 0.55)');
-        ctx.fillStyle = col;
-        ctx.fill();
+          : (currentPlay.actualAnswer === 'FAIR' || currentPlay.actualAnswer === 'SAFE' ? 'rgba(34, 197, 94, 0.55)' : 'rgba(239, 68, 68, 0.55)');
+        ctx.fillStyle = col; ctx.fill();
       }
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = '#374151';
-      ctx.stroke();
-
-      ctx.strokeStyle = '#dc2626';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(x - radius * 0.45, y, radius * 0.55, -0.8, 0.8);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(x + radius * 0.45, y, radius * 0.55, Math.PI - 0.8, Math.PI + 0.8);
-      ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#374151'; ctx.stroke();
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(x - radius * 0.45, y, radius * 0.55, -0.8, 0.8); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x + radius * 0.45, y, radius * 0.55, Math.PI - 0.8, Math.PI + 0.8); ctx.stroke();
       ctx.restore();
     }
 
     function drawScene() {
       const isOverturned = (gameState === 'REVEALED' && !lastCallCorrect);
-
       if (section === 'PITCHING') {
-        drawBaseStadiumField({
-          showHomeBatter: true,
-          hasBat: true,
-          swingProgress: null,
-          isChallenging: isOverturned
-        });
+        drawBaseStadiumField({ showHomeBatter: true, hasBat: true, swingProgress: null, isChallenging: isOverturned });
         drawStrikeZone(getPitchZoneOpacity());
-        if (gameState === 'REVEALED') {
-          drawPitchBaseball(currentPlay.endX, currentPlay.endY, BALL_RADIUS, true);
-        }
+        if (gameState === 'REVEALED') drawPitchBaseball(currentPlay.endX, currentPlay.endY, BALL_RADIUS, true);
       } else if (section === 'SAFE_OUT') {
         drawSafeOutDiamondPlay();
-      } else if (section === 'FAIR_FOUL') {
+      } else {
         drawFairFoulFullField(isOverturned);
       }
     }
 
     function animatePlay() {
       let speedStep;
-      if (section === 'PITCHING') {
-        speedStep = (currentPlay.speed / 95) * 0.032;
-      } else if (section === 'SAFE_OUT') {
-        const baseStep = currentPlay.playKind === 'SINGLE_OUT' ? 0.015 : 0.012;
-        speedStep = difficulty === 'CHALLENGE' ? baseStep * 1.25 : baseStep;
-      } else {
-        speedStep = difficulty === 'CHALLENGE' ? 0.022 : 0.017;
-      }
+      if (section === 'PITCHING') speedStep = (currentPlay.speed / 95) * 0.032;
+      else if (section === 'SAFE_OUT') speedStep = (currentPlay.playKind === 'SINGLE_OUT' ? 0.015 : 0.012) * (difficulty === 'CHALLENGE' ? 1.25 : 1);
+      else speedStep = difficulty === 'CHALLENGE' ? 0.022 : 0.017;
 
       animProgress += speedStep;
-
       if (animProgress >= 1) {
         animProgress = 1;
         drawScene();
@@ -3331,41 +2827,31 @@
       }
 
       drawScene();
-
       if (section === 'PITCHING') {
-        const t = animProgress;
-        const curveFactor = Math.sin(t * Math.PI) * 0.65;
+        const t = animProgress, curveFactor = Math.sin(t * Math.PI) * 0.65;
         const curX = currentPlay.startX + (currentPlay.endX - currentPlay.startX) * t - (currentPlay.breakX * curveFactor);
         const curY = currentPlay.startY + (currentPlay.endY - currentPlay.startY) * t - (currentPlay.breakY * curveFactor);
-        const curRadius = 4 + (BALL_RADIUS - 4) * t;
-        drawPitchBaseball(curX, curY, curRadius, false);
+        drawPitchBaseball(curX, curY, 4 + (BALL_RADIUS - 4) * t, false);
       }
-
       animFrameId = requestAnimationFrame(animatePlay);
     }
 
     function startPlay() {
       stopAllTimers();
       resetTimerDisplay();
-
       currentPlay = playDeck[currentPlayIndex];
       animProgress = 0;
       gameState = 'ANIMATING';
       activePlayTickStart = Date.now();
-
       resultBanner.style.display = 'none';
       playInfoEl.style.display = 'none';
       nextBtn.style.display = 'none';
       leftCallBtn.disabled = true;
       rightCallBtn.disabled = true;
 
-      if (section === 'PITCHING') {
-        promptText.textContent = "Watch the pitch...";
-      } else if (section === 'SAFE_OUT') {
-        promptText.textContent = currentPlay.promptLabel;
-      } else {
-        promptText.textContent = "Watch the ball toward the foul line & pole!";
-      }
+      if (section === 'PITCHING') promptText.textContent = "Watch the pitch...";
+      else if (section === 'SAFE_OUT') promptText.textContent = currentPlay.promptLabel;
+      else promptText.textContent = "Watch the ball toward the foul line & pole!";
 
       animatePlay();
     }
@@ -3375,15 +2861,10 @@
       gameState = 'REVEALED';
 
       if (activePlayTickStart) {
-        const elapsed = (Date.now() - activePlayTickStart) / 1000;
-        recordPlayTimeSeconds(elapsed);
+        recordPlayTimeSeconds((Date.now() - activePlayTickStart) / 1000);
         activePlayTickStart = null;
       }
-
-      if (countdownIntervalId) {
-        clearInterval(countdownIntervalId);
-        countdownIntervalId = null;
-      }
+      if (countdownIntervalId) { clearInterval(countdownIntervalId); countdownIntervalId = null; }
 
       leftCallBtn.disabled = true;
       rightCallBtn.disabled = true;
@@ -3394,9 +2875,12 @@
       lastCallCorrect = (!timedOut && playerAnswer === actualAnswer);
       results.push(lastCallCorrect);
 
+      playCue(lastCallCorrect ? 'correct' : 'wrong');
       recordPitchAttempt(gameType, section, lastCallCorrect);
 
       if (gameType === 'DAILY') {
+        recordDailyChallengeAnalytics(currentPlay, lastCallCorrect, selectedDailyDateStr, difficulty);
+        callTelemetry.push({ ...currentPlay, correct: lastCallCorrect });
         saveDailyProgress(selectedDailyDateStr, section, difficulty, results);
       }
 
@@ -3406,28 +2890,20 @@
       if (lastCallCorrect) {
         resultBanner.textContent = `CORRECT! (${actualAnswer})`;
         resultBanner.className = 'overlay-banner banner-correct';
-        resultBanner.style.display = 'block';
         promptText.textContent = "Spot-on umpire call!";
       } else if (timedOut) {
         resultBanner.textContent = `TIME EXPIRED! IT WAS ${actualAnswer}`;
         resultBanner.className = 'overlay-banner banner-challenge';
-        resultBanner.style.display = 'block';
         promptText.textContent = "10-second clock expired!";
       } else {
         const prefix = section === 'PITCHING' ? 'BATTER CHALLENGES! ' : 'CHALLENGED! ';
         resultBanner.textContent = `${prefix}IT WAS ${actualAnswer}`;
         resultBanner.className = 'overlay-banner banner-challenge';
-        resultBanner.style.display = 'block';
         promptText.textContent = "Call overturned on review!";
       }
+      resultBanner.style.display = 'block';
 
-      if (section === 'PITCHING') {
-        playInfoEl.textContent = `${currentPlay.name} • ${currentPlay.speed} MPH`;
-      } else if (section === 'SAFE_OUT') {
-        playInfoEl.textContent = currentPlay.detailLabel;
-      } else {
-        playInfoEl.textContent = currentPlay.detailLabel;
-      }
+      playInfoEl.textContent = section === 'PITCHING' ? `${currentPlay.name} • ${currentPlay.speed} MPH` : currentPlay.detailLabel;
       playInfoEl.style.display = 'block';
 
       nextBtn.textContent = currentPlayIndex >= TOTAL_PLAYS - 1 ? "SEE FINAL RESULTS" : "NEXT PLAY";
@@ -3448,10 +2924,7 @@
 
     function showEndScreen(alreadyCompleted) {
       const correctCount = results.filter(Boolean).length;
-
-      if (gameType === 'DAILY' && !alreadyCompleted) {
-        saveDailyProgress(selectedDailyDateStr, section, difficulty, results);
-      }
+      if (gameType === 'DAILY' && !alreadyCompleted) saveDailyProgress(selectedDailyDateStr, section, difficulty, results);
 
       let grade = "ROOKIE UMP";
       if (correctCount === 10) grade = "PERFECT 10/10! HALL OF FAME!";
@@ -3465,21 +2938,50 @@
 
       renderCircles(document.getElementById('endCircles'));
 
-      document.getElementById('endPrimaryBtn').textContent =
-        gameType === 'DAILY' ? "DAILY CALENDAR" : "PLAY AGAIN";
+      const graphBox = document.getElementById('endDailyGraphBox');
+      const graphCanvas = document.getElementById('endDailyGraphCanvas');
+      const graphTitle = document.getElementById('endDailyGraphTitle');
 
+      // STRICTLY DAILY CHALLENGE ONLY
+      if (gameType === 'DAILY') {
+        graphBox.style.display = 'block';
+        if (section === 'PITCHING') {
+          graphTitle.textContent = 'DAILY STRIKE ZONE (GREEN = RIGHT, RED = WRONG)';
+          const pts = callTelemetry.length > 0 ? callTelemetry.map(t => ({ x: t.endX, y: t.endY, correct: t.correct })) : dailyAnalytics.pitches.slice(-10);
+          drawDailyStrikeZoneGraph(graphCanvas, pts);
+        } else if (section === 'SAFE_OUT') {
+          graphTitle.textContent = 'DAILY SAFE / OUT CONSISTENCY BAR GRAPH';
+          const items = callTelemetry.length > 0 ? callTelemetry.map(t => ({ actual: t.actualAnswer, correct: t.correct })) : dailyAnalytics.safeOut.slice(-10);
+          drawSafeOutBarGraph(graphCanvas, items);
+        } else {
+          graphTitle.textContent = 'DAILY FAIR / FOUL CONSISTENCY LINE GRAPH';
+          const items = callTelemetry.length > 0 ? callTelemetry.map(t => ({ actual: t.actualAnswer, correct: t.correct })) : dailyAnalytics.fairFoul.slice(-10);
+          drawFairFoulLineGraph(graphCanvas, items);
+        }
+      } else {
+        graphBox.style.display = 'none';
+      }
+
+      document.getElementById('endPrimaryBtn').textContent = gameType === 'DAILY' ? "DAILY CALENDAR" : "PLAY AGAIN";
       endScreen.style.display = 'flex';
     }
 
     function handleEndPrimary() {
-      if (gameType === 'DAILY') {
-        openDailyCalendar(section);
-      } else {
-        initGameplay();
-      }
+      if (gameType === 'DAILY') openDailyCalendar(section);
+      else initGameplay();
     }
 
-    // Expose inline-handler functions to global scope for module script compatibility
+    document.addEventListener('keydown', (e) => {
+      if (currentView !== 'GAME') return;
+      if (gameState === 'WAITING_CALL') {
+        if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') makeCall('LEFT');
+        else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') makeCall('RIGHT');
+      } else if (gameState === 'REVEALED' && (e.key === ' ' || e.key === 'Enter')) {
+        e.preventDefault();
+        nextPlay();
+      }
+    });
+
     Object.assign(window, {
       showView,
       goBack,
@@ -3492,7 +2994,10 @@
       signOutGoogle,
       makeCall,
       nextPlay,
-      handleEndPrimary
+      handleEndPrimary,
+      toggleSound,
+      shareInviteCard,
+      shareScoreCard
     });
 
     syncAuthUI();
