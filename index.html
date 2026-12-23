@@ -324,7 +324,14 @@
       border: 2.5px solid #cbd5e1;
     }
 
-    .daily-sub-btn:hover { transform: translateY(-2px); border-color: #fde047; }
+    .daily-sub-btn:hover:not(:disabled) { transform: translateY(-2px); border-color: #fde047; }
+    .daily-sub-btn:disabled,
+    .daily-sub-btn.locked-until-june {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+      filter: grayscale(0.45);
+    }
     .daily-sub-btn.host-btn { background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); border-color: #c4b5fd; }
     .daily-sub-btn.play-btn { background: linear-gradient(135deg, #059669 0%, #047857 100%); border-color: #6ee7b7; }
     .daily-sub-btn .ds-title { font-family: 'Titan One', cursive; font-size: 1.02rem; letter-spacing: 0.5px; }
@@ -776,13 +783,13 @@
             </div>
 
             <div class="daily-sub-actions">
-              <button class="daily-sub-btn host-btn" onclick="openMultiplayer('HOST')">
+              <button id="menuHostBtn" class="daily-sub-btn host-btn" onclick="openMultiplayer('HOST')" disabled>
                 <span class="ds-title">HOST</span>
-                <span id="hostLockLabel" class="ds-tag">🔒 GOOGLE LOGIN</span>
+                <span id="hostLockLabel" class="ds-tag">🔒 JUNE 3, 2027</span>
               </button>
-              <button class="daily-sub-btn play-btn" onclick="openMultiplayer('PLAY')">
-                <span class="ds-title">PLAY</span>
-                <span id="playLockLabel" class="ds-tag">🔒 GOOGLE LOGIN</span>
+              <button id="menuPlayBtn" class="daily-sub-btn play-btn" onclick="openMultiplayer('PLAY')" disabled>
+                <span class="ds-title">JOIN</span>
+                <span id="playLockLabel" class="ds-tag">🔒 JUNE 3, 2027</span>
               </button>
             </div>
 
@@ -821,7 +828,13 @@
     <!-- 2. MULTIPLAYER (HOST / PLAY) VIEW -->
     <div id="viewMultiplayer" class="view-section">
       <div class="mp-view">
-        <div id="mpLoginGate" class="google-gate-box">
+        <div id="mpLockedBanner" class="google-gate-box">
+          <h2>HOST &amp; JOIN UNLOCK JUNE 3, 2027</h2>
+          <p>Multiplayer rooms are temporarily disabled while we finish fixes. Host and Join will unlock on <strong>06/03/2027</strong>.</p>
+          <button class="mp-primary-btn" onclick="showView('MENU')">BACK TO MAIN MENU</button>
+        </div>
+
+        <div id="mpLoginGate" class="google-gate-box" style="display:none;">
           <h2>GOOGLE SIGN-IN REQUIRED</h2>
           <p id="mpGateDesc">Host and Play multiplayer require a Google account. Sign in with Google to host rooms, share code links, or join a match.</p>
           <div class="gsi-btn-wrap">
@@ -1183,6 +1196,33 @@
     const db = getDatabase(app);
     const googleProvider = new GoogleAuthProvider();
 
+    // Multiplayer (Host & Join) disabled until June 3rd, 2027 (local calendar date)
+    const MULTIPLAYER_UNLOCK_DATE_STR = '2027-06-03';
+    function isMultiplayerUnlocked() {
+      return getRealTodayDateStr() >= MULTIPLAYER_UNLOCK_DATE_STR;
+    }
+
+    function applyMultiplayerLockUI() {
+      const unlocked = isMultiplayerUnlocked();
+      const hostBtn = document.getElementById('menuHostBtn');
+      const playBtn = document.getElementById('menuPlayBtn');
+      const hostLock = document.getElementById('hostLockLabel');
+      const playLock = document.getElementById('playLockLabel');
+
+      if (hostBtn) {
+        hostBtn.disabled = !unlocked;
+        hostBtn.classList.toggle('locked-until-june', !unlocked);
+      }
+      if (playBtn) {
+        playBtn.disabled = !unlocked;
+        playBtn.classList.toggle('locked-until-june', !unlocked);
+      }
+      if (!unlocked) {
+        if (hostLock) hostLock.textContent = '🔒 JUNE 3, 2027';
+        if (playLock) playLock.textContent = '🔒 JUNE 3, 2027';
+      }
+    }
+
     function getUserCloudKey(user) {
       if (user && user.uid) return String(user.uid).replace(/[.#$\[\]]/g, "_");
       const rawId = (user && (user.sub || user.email)) ? String(user.sub || user.email).toLowerCase() : "";
@@ -1487,12 +1527,20 @@
 
     /* MULTIPLAYER (HOST / PLAY) */
     function openMultiplayer(tab) {
+      if (!isMultiplayerUnlocked()) {
+        showToast('Host & Join are disabled until June 3rd, 2027.');
+        return;
+      }
       mpTab = tab;
       showView('MULTIPLAYER');
       renderMultiplayerView();
     }
 
     function switchMultiplayerTab(tab) {
+      if (!isMultiplayerUnlocked()) {
+        showToast('Host & Join are disabled until June 3rd, 2027.');
+        return;
+      }
       mpTab = tab;
       renderMultiplayerView();
     }
@@ -1645,6 +1693,10 @@
     }
 
     async function createHostRoom() {
+      if (!isMultiplayerUnlocked()) {
+        showToast('Host & Join are disabled until June 3rd, 2027.');
+        return;
+      }
       if (isCreatingRoom) return;
       isCreatingRoom = true;
       const btn = document.getElementById('createHostRoomBtn');
@@ -1712,6 +1764,10 @@
     }
 
     async function joinHostRoom(overrideCode = null) {
+      if (!isMultiplayerUnlocked()) {
+        showToast('Host & Join are disabled until June 3rd, 2027.');
+        return;
+      }
       const currentUser = await ensureFirebaseGoogleSession();
       if (!currentUser || !currentUser.email) {
         showToast('Sign in with Google to join a room');
@@ -1797,6 +1853,7 @@
     }
 
     function renderMultiplayerView() {
+      const lockedBanner = document.getElementById('mpLockedBanner');
       const gate = document.getElementById('mpLoginGate');
       const shell = document.getElementById('mpShell');
       const gateDesc = document.getElementById('mpGateDesc');
@@ -1805,6 +1862,14 @@
       const playJoin = document.getElementById('playJoinCard');
       const tabHostBtn = document.getElementById('mpTabHostBtn');
       const tabPlayBtn = document.getElementById('mpTabPlayBtn');
+
+      if (!isMultiplayerUnlocked()) {
+        if (lockedBanner) lockedBanner.style.display = 'block';
+        if (gate) gate.style.display = 'none';
+        if (shell) shell.style.display = 'none';
+        return;
+      }
+      if (lockedBanner) lockedBanner.style.display = 'none';
 
       const authedUser = auth.currentUser || googleUser;
 
@@ -1942,7 +2007,7 @@
         const u = result.user;
         const userObj = { uid: u.uid, sub: u.uid, name: u.displayName || u.email, email: u.email, picture: u.photoURL || '' };
         saveGoogleUser(userObj);
-        if (pendingInviteRoomCode) {
+        if (isMultiplayerUnlocked() && pendingInviteRoomCode) {
           mpTab = 'PLAY';
           renderMultiplayerView();
           joinHostRoom(pendingInviteRoomCode);
@@ -1972,7 +2037,7 @@
     onAuthStateChanged(auth, (u) => {
       if (u && u.email) {
         saveGoogleUser({ uid: u.uid, sub: u.uid, name: u.displayName || u.email, email: u.email, picture: u.photoURL || '' });
-        if (pendingInviteRoomCode && activeRoomCode !== pendingInviteRoomCode) {
+        if (isMultiplayerUnlocked() && pendingInviteRoomCode && activeRoomCode !== pendingInviteRoomCode) {
           mpTab = 'PLAY';
           showView('MULTIPLAYER');
           joinHostRoom(pendingInviteRoomCode);
@@ -2034,8 +2099,6 @@
 
     function syncAuthUI() {
       const lockBadge = document.getElementById('menuStatsLockBadge');
-      const hostLock = document.getElementById('hostLockLabel');
-      const playLock = document.getElementById('playLockLabel');
       const userAvatarEl = document.getElementById('statsUserAvatar');
       const userTextEl = document.getElementById('statsUserText');
 
@@ -2047,15 +2110,12 @@
         if (userTextEl) userTextEl.textContent = `${getEmailUsername(googleUser.email)} • ${googleUser.email}`;
         if (userAvatarEl) { if (googleUser.picture) { userAvatarEl.src = googleUser.picture; userAvatarEl.style.display = 'block'; } else userAvatarEl.style.display = 'none'; }
         if (lockBadge) lockBadge.textContent = '✓ UNLOCKED';
-        if (hostLock) hostLock.textContent = '✓ GOOGLE READY';
-        if (playLock) playLock.textContent = '✓ GOOGLE READY';
       } else {
         headerAuthChip.style.display = 'none';
         if (lockBadge) lockBadge.textContent = '🔒 GOOGLE LOGIN';
-        if (hostLock) hostLock.textContent = '🔒 GOOGLE LOGIN';
-        if (playLock) playLock.textContent = '🔒 GOOGLE LOGIN';
         initGoogleIdentityButton();
       }
+      applyMultiplayerLockUI();
       renderStatsView();
       if (currentView === 'MULTIPLAYER') renderMultiplayerView();
     }
@@ -2107,7 +2167,7 @@
           screen.classList.add('hidden');
           initGoogleIdentityButton();
           pullAndMergeCloudStats();
-          if (pendingInviteRoomCode) {
+          if (isMultiplayerUnlocked() && pendingInviteRoomCode) {
             mpTab = 'PLAY';
             showView('MULTIPLAYER');
             if (auth.currentUser && auth.currentUser.email) joinHostRoom(pendingInviteRoomCode);
