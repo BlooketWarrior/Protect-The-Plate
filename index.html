@@ -732,11 +732,11 @@
             </div>
 
             <div class="daily-sub-actions">
-              <button id="menuHostBtn" type="button" class="daily-sub-btn host-btn" onclick="openMultiplayer('HOST')">
+              <button id="menuHostBtn" type="button" class="daily-sub-btn host-btn">
                 <span class="ds-title">HOST</span>
                 <span id="hostLockLabel" class="ds-tag">HOST ROOM</span>
               </button>
-              <button id="menuPlayBtn" type="button" class="daily-sub-btn play-btn" onclick="openMultiplayer('PLAY')">
+              <button id="menuPlayBtn" type="button" class="daily-sub-btn play-btn">
                 <span class="ds-title">JOIN</span>
                 <span id="playLockLabel" class="ds-tag">JOIN ROOM</span>
               </button>
@@ -790,8 +790,8 @@
       <div class="mp-view">
         <div id="mpShell">
           <div class="mp-tabs-bar">
-            <button id="mpTabHostBtn" type="button" class="mp-tab-btn active" onclick="switchMultiplayerTab('HOST')">🎙️ HOST PAGE</button>
-            <button id="mpTabPlayBtn" type="button" class="mp-tab-btn" onclick="switchMultiplayerTab('PLAY')">🎮 JOIN PAGE</button>
+            <button id="mpTabHostBtn" type="button" class="mp-tab-btn active">🎙️ HOST PAGE</button>
+            <button id="mpTabPlayBtn" type="button" class="mp-tab-btn">🎮 JOIN PAGE</button>
           </div>
 
           <!-- HOST SETUP -->
@@ -1195,14 +1195,17 @@
       measurementId: "G-7P2VEVQC2K"
     };
 
-    const app = initializeApp(firebaseConfig);
-    isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
+    let app = null, auth = null, db = null, googleProvider = null;
+    try {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getDatabase(app);
+      googleProvider = new GoogleAuthProvider();
+      isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
+    } catch (e) {
+      console.warn("Firebase init fallback:", e);
+    }
 
-    const auth = getAuth(app);
-    const db = getDatabase(app);
-    const googleProvider = new GoogleAuthProvider();
-
-    /* Local/Tab Room Sync Fallback (Code 1 reliable flow + Firebase RTDB) */
     const ROOM_LOCAL_PREFIX = 'ptp_room_v2_';
     const roomChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('ptp_room_channel_v2') : null;
     let localRoomPollTimer = null;
@@ -1429,7 +1432,7 @@
     }
 
     async function pushStatsToCloud() {
-      if (!auth.currentUser || !auth.currentUser.email) return;
+      if (!auth?.currentUser || !auth.currentUser.email || !db) return;
       const key = getUserCloudKey(auth.currentUser);
       if (!key) return;
       try {
@@ -1438,7 +1441,7 @@
     }
 
     async function pullAndMergeCloudStats() {
-      if (!auth.currentUser || !auth.currentUser.email) return;
+      if (!auth?.currentUser || !auth.currentUser.email || !db) return;
       const key = getUserCloudKey(auth.currentUser);
       if (!key) return;
       try {
@@ -1699,6 +1702,7 @@
     /* MULTIPLAYER (HOST / PLAY) */
     function openMultiplayer(tab) {
       mpTab = tab === 'PLAY' ? 'PLAY' : 'HOST';
+      pendingInviteRoomCode = pendingInviteRoomCode || getInviteRoomCodeFromUrl();
       showView('MULTIPLAYER');
       renderMultiplayerView();
     }
@@ -1846,14 +1850,18 @@
         if (localData) handleRoomSnapshot(code, localData);
       }, 1000);
 
-      const roomRef = ref(db, `ptp_rooms/${code}`);
-      roomUnsubscribe = onValue(
-        roomRef,
-        (snap) => {
-          if (snap.exists()) handleRoomSnapshot(code, snap.val());
-        },
-        () => {}
-      );
+      if (db) {
+        try {
+          const roomRef = ref(db, `ptp_rooms/${code}`);
+          roomUnsubscribe = onValue(
+            roomRef,
+            (snap) => {
+              if (snap.exists()) handleRoomSnapshot(code, snap.val());
+            },
+            () => {}
+          );
+        } catch {}
+      }
     }
 
     if (roomChannel) {
@@ -1872,7 +1880,7 @@
       if (btn) btn.disabled = true;
 
       try {
-        const currentUser = auth.currentUser || googleUser;
+        const currentUser = auth?.currentUser || googleUser;
         const hostEmail = currentUser?.email || 'host@local';
         const hostUid = currentUser?.uid || `host_${Date.now()}`;
         const code = generateRoomCode();
@@ -1894,10 +1902,12 @@
         };
 
         writeLocalRoom(code, roomPayload);
-        try {
-          await set(ref(db, `ptp_rooms/${code}`), roomPayload);
-        } catch (fbErr) {
-          console.warn('Firebase host write fallback to local sync:', fbErr);
+        if (db) {
+          try {
+            await set(ref(db, `ptp_rooms/${code}`), roomPayload);
+          } catch (fbErr) {
+            console.warn('Firebase host write fallback to local sync:', fbErr);
+          }
         }
 
         document.getElementById('hostSetupCard').style.display = 'none';
@@ -1919,9 +1929,11 @@
       const next = { ...current, ...patch };
       writeLocalRoom(code, next);
       handleRoomSnapshot(code, next);
-      try {
-        await update(ref(db, `ptp_rooms/${code}`), patch);
-      } catch {}
+      if (db) {
+        try {
+          await update(ref(db, `ptp_rooms/${code}`), patch);
+        } catch {}
+      }
     }
 
     async function startHostedMatch() {
@@ -1936,16 +1948,19 @@
     }
 
     async function joinHostRoom(overrideCode = null) {
-      const rawInput = overrideCode !== null ? overrideCode : (document.getElementById('joinRoomCodeInput').value || '');
+      const rawInput = overrideCode !== null ? overrideCode : (document.getElementById('joinRoomCodeInput')?.value || '');
       const code = String(rawInput).trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
       if (!code) { showToast('Enter a 6-character room code'); return; }
-      document.getElementById('joinRoomCodeInput').value = code;
+      const codeInput = document.getElementById('joinRoomCodeInput');
+      if (codeInput) codeInput.value = code;
 
       let data = readLocalRoom(code);
-      try {
-        const snap = await get(ref(db, `ptp_rooms/${code}`));
-        if (snap.exists()) data = snap.val();
-      } catch {}
+      if (db) {
+        try {
+          const snap = await get(ref(db, `ptp_rooms/${code}`));
+          if (snap.exists()) data = snap.val();
+        } catch {}
+      }
 
       if (!data) {
         data = {
@@ -1964,7 +1979,7 @@
       pendingInviteRoomCode = '';
       matchStartedForPlayer = false;
 
-      const currentUser = auth.currentUser || googleUser;
+      const currentUser = auth?.currentUser || googleUser;
       const userKey = currentUser?.uid || localPlayerId;
       const username = getEmailUsername(currentUser?.email);
 
@@ -1982,9 +1997,11 @@
       const nextRoom = { ...data, players: nextPlayers };
       writeLocalRoom(code, nextRoom);
 
-      try {
-        await set(ref(db, `ptp_rooms/${code}/players/${userKey}`), playerObj);
-      } catch {}
+      if (db) {
+        try {
+          await set(ref(db, `ptp_rooms/${code}/players/${userKey}`), playerObj);
+        } catch {}
+      }
 
       document.getElementById('playLobbyStatus').textContent = `Joined ${code} (${SECTION_LABELS[nextRoom.section] || nextRoom.section} • ${nextRoom.difficulty}). Waiting for host to start...`;
       document.getElementById('playLeaderboardBox').style.display = 'none';
@@ -2010,7 +2027,7 @@
 
     async function pushMatchCallTelemetry(playObj, wasCorrect) {
       if (gameType !== 'MATCH' || !activeRoomCode) return;
-      const currentUser = auth.currentUser || googleUser;
+      const currentUser = auth?.currentUser || googleUser;
       const userKey = currentUser?.uid || localPlayerId;
       const correctCount = results.filter(Boolean).length;
       const finished = results.length >= TOTAL_PLAYS;
@@ -2043,14 +2060,16 @@
       writeLocalRoom(activeRoomCode, nextRoom);
       handleRoomSnapshot(activeRoomCode, nextRoom);
 
-      try {
-        await update(ref(db, `ptp_rooms/${activeRoomCode}/players/${userKey}`), {
-          score: correctCount,
-          answered: results.length,
-          finished
-        });
-        await set(ref(db, `ptp_rooms/${activeRoomCode}/events/${evId}`), evObj);
-      } catch {}
+      if (db) {
+        try {
+          await update(ref(db, `ptp_rooms/${activeRoomCode}/players/${userKey}`), {
+            score: correctCount,
+            answered: results.length,
+            finished
+          });
+          await set(ref(db, `ptp_rooms/${activeRoomCode}/events/${evId}`), evObj);
+        } catch {}
+      }
     }
 
     function renderMultiplayerView() {
@@ -2062,29 +2081,31 @@
       const tabPlayBtn = document.getElementById('mpTabPlayBtn');
 
       if (shell) shell.style.display = 'block';
-      const authedUser = auth.currentUser || googleUser;
+      const authedUser = auth?.currentUser || googleUser;
       const username = getEmailUsername(authedUser?.email);
-      document.getElementById('playUsernamePreview').textContent = username;
+      const preview = document.getElementById('playUsernamePreview');
+      if (preview) preview.textContent = username;
 
-      if (pendingInviteRoomCode && mpTab === 'PLAY') {
-        document.getElementById('joinRoomCodeInput').value = pendingInviteRoomCode;
+      const codeInput = document.getElementById('joinRoomCodeInput');
+      if (pendingInviteRoomCode && mpTab === 'PLAY' && codeInput) {
+        codeInput.value = pendingInviteRoomCode;
       }
 
-      tabHostBtn.classList.toggle('active', mpTab === 'HOST');
-      tabPlayBtn.classList.toggle('active', mpTab === 'PLAY');
+      tabHostBtn?.classList.toggle('active', mpTab === 'HOST');
+      tabPlayBtn?.classList.toggle('active', mpTab === 'PLAY');
 
       if (mpTab === 'HOST') {
-        hostSetup.style.display = activeRoomCode ? 'none' : 'block';
-        hostLive.style.display = activeRoomCode ? 'block' : 'none';
-        playJoin.style.display = 'none';
+        if (hostSetup) hostSetup.style.display = activeRoomCode ? 'none' : 'block';
+        if (hostLive) hostLive.style.display = activeRoomCode ? 'block' : 'none';
+        if (playJoin) playJoin.style.display = 'none';
         if (activeRoomCode) {
           document.getElementById('hostRoomCodeDisplay').textContent = activeRoomCode;
           document.getElementById('hostInviteLinkInput').value = buildRoomInviteLink(activeRoomCode);
         }
       } else {
-        hostSetup.style.display = 'none';
-        hostLive.style.display = 'none';
-        playJoin.style.display = 'block';
+        if (hostSetup) hostSetup.style.display = 'none';
+        if (hostLive) hostLive.style.display = 'none';
+        if (playJoin) playJoin.style.display = 'block';
         renderLeaderboardList('playLobbyPlayers', latestRoomData?.players || {});
       }
     }
@@ -2179,6 +2200,7 @@
 
     async function signInWithGoogleFirebase() {
       if (window.location.protocol === 'file:') { showToast('Serve over http://localhost or HTTPS for Google Sign-In'); return null; }
+      if (!auth || !googleProvider) { showToast('Google Sign-In unavailable'); return null; }
       try {
         const result = await signInWithPopup(auth, googleProvider);
         const u = result.user;
@@ -2211,16 +2233,18 @@
       });
     }
 
-    onAuthStateChanged(auth, (u) => {
-      if (u && u.email) {
-        saveGoogleUser({ uid: u.uid, sub: u.uid, name: u.displayName || u.email, email: u.email, picture: u.photoURL || '' });
-        if (pendingInviteRoomCode && activeRoomCode !== pendingInviteRoomCode) {
-          mpTab = 'PLAY';
-          showView('MULTIPLAYER');
-          joinHostRoom(pendingInviteRoomCode);
+    if (auth) {
+      onAuthStateChanged(auth, (u) => {
+        if (u && u.email) {
+          saveGoogleUser({ uid: u.uid, sub: u.uid, name: u.displayName || u.email, email: u.email, picture: u.photoURL || '' });
+          if (pendingInviteRoomCode && activeRoomCode !== pendingInviteRoomCode) {
+            mpTab = 'PLAY';
+            showView('MULTIPLAYER');
+            joinHostRoom(pendingInviteRoomCode);
+          }
         }
-      }
-    });
+      });
+    }
 
     function loadGoogleUser() {
       try {
@@ -2300,7 +2324,7 @@
     }
 
     async function signOutGoogle() {
-      try { await signOut(auth); } catch {}
+      if (auth) { try { await signOut(auth); } catch {} }
       saveGoogleUser(null);
       initGoogleIdentityButton();
     }
@@ -2739,6 +2763,24 @@
       signOutGoogle, makeCall, nextPlay, handleEndPrimary, toggleSound, shareInviteCard, shareScoreCard,
       openMultiplayer, switchMultiplayerTab, selectHostSection, selectHostDiff, createHostRoom, startHostedMatch,
       endHostedMatchToLeaderboard, joinHostRoom, copyHostCode, copyHostInviteLink, newHostRoom
+    });
+
+    /* Direct click listeners so HOST, JOIN, and tabs always fire reliably */
+    document.getElementById('menuHostBtn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      openMultiplayer('HOST');
+    });
+    document.getElementById('menuPlayBtn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      openMultiplayer('PLAY');
+    });
+    document.getElementById('mpTabHostBtn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      switchMultiplayerTab('HOST');
+    });
+    document.getElementById('mpTabPlayBtn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      switchMultiplayerTab('PLAY');
     });
 
     applySettingsUI(); syncAuthUI(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); runLoadingScreen();
