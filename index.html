@@ -14,11 +14,15 @@
       padding: 0;
     }
 
+    :root {
+      --bg-color: #070c18;
+    }
+
     body {
       background:
         radial-gradient(circle at 20% 0%, rgba(217, 141, 6, 0.22), transparent 42%),
         radial-gradient(circle at 85% 100%, rgba(37, 99, 235, 0.2), transparent 45%),
-        #070c18;
+        var(--bg-color);
       color: #ffffff;
       font-family: 'Inter', sans-serif;
       display: flex;
@@ -367,6 +371,21 @@
       white-space: nowrap;
     }
 
+    .settings-sub-btn {
+      background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+      border: 3px solid #94a3b8;
+      border-radius: 16px;
+      padding: 13px 16px;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .settings-sub-btn:hover { transform: translateY(-2px); border-color: #fde047; }
+
     @media (max-width: 560px) {
       .menu-cards { grid-template-columns: 1fr; }
       .resume-banner { flex-direction: column; text-align: center; }
@@ -589,7 +608,7 @@
 
     .leaderboard-box h3 { font-family: 'Titan One', cursive; color: #fde047; font-size: 1.2rem; text-align: center; margin-bottom: 10px; }
 
-    /* STATS VIEW & DAILY ANALYTICS */
+    /* STATS & SETTINGS VIEWS */
     .stats-view { padding: 20px; background: #0f172a; }
     .google-gate-box { background: #1e293b; border: 3px solid #334155; border-radius: 18px; padding: 28px 20px; text-align: center; max-width: 520px; margin: 12px auto; }
     .google-gate-box h2 { font-family: 'Titan One', cursive; font-size: 1.5rem; color: #fde047; margin-bottom: 8px; }
@@ -597,6 +616,16 @@
     .gsi-btn-wrap { display: flex; justify-content: center; align-items: center; min-height: 46px; }
 
     .google-signin-btn { display: inline-flex; align-items: center; gap: 10px; background: #ffffff; color: #0f172a; border: 2px solid #cbd5e1; border-radius: 10px; padding: 11px 18px; font-family: 'Inter', sans-serif; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
+
+    .settings-card { max-width: 640px; margin: 0 auto; background: #1e293b; border: 3px solid #334155; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+    .settings-row { background: #0f172a; border: 1.5px solid #334155; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .settings-row-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .settings-label { font-family: 'Titan One', cursive; color: #fde047; font-size: 1.02rem; }
+    .settings-desc { font-size: 0.8rem; color: #cbd5e1; font-weight: 600; }
+    .settings-input { background: #1e293b; border: 2px solid #475569; border-radius: 10px; padding: 10px 12px; color: #ffffff; font-weight: 800; font-size: 0.95rem; flex: 1; min-width: 180px; }
+    .voice-toggle-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    .voice-choice-btn { font-family: 'Titan One', cursive; padding: 10px 16px; border-radius: 10px; border: 2px solid #475569; background: #1e293b; color: #e2e8f0; cursor: pointer; }
+    .voice-choice-btn.active { background: #2563eb; border-color: #fde047; color: #ffffff; }
 
     .stats-top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; }
     .stats-user-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.9rem; color: #fde047; }
@@ -803,6 +832,17 @@
               </div>
               <span id="menuStatsLockBadge" class="sb-lock">🔒 GOOGLE LOGIN</span>
             </button>
+
+            <button class="settings-sub-btn" onclick="openSettingsView()">
+              <div class="stats-sub-btn-left">
+                <span class="sb-icon">⚙️</span>
+                <div>
+                  <span class="sb-title">SETTINGS</span>
+                  <span class="sb-sub">Background color, umpire voice &amp; username</span>
+                </div>
+              </div>
+              <span class="sb-lock">CUSTOMIZE</span>
+            </button>
           </div>
         </div>
 
@@ -830,7 +870,7 @@
       <div class="mp-view">
         <div id="mpLockedBanner" class="google-gate-box">
           <h2>HOST &amp; JOIN UNLOCK JUNE 3, 2027</h2>
-          <p>Multiplayer rooms are temporarily disabled while we finish fixes. Host and Join will unlock on <strong>06/03/2027</strong>.</p>
+          <p>Multiplayer rooms are temporarily disabled for public users until <strong>06/03/2027</strong>. Tester access is limited to <strong>blooketlord71@gmail.com</strong>.</p>
           <button class="mp-primary-btn" onclick="showView('MENU')">BACK TO MAIN MENU</button>
         </div>
 
@@ -1072,6 +1112,51 @@
       </div>
     </div>
 
+    <!-- 3B. SETTINGS VIEW -->
+    <div id="viewSettings" class="view-section">
+      <div class="stats-view">
+        <div class="settings-card">
+          <div class="mp-title">SETTINGS</div>
+
+          <div class="settings-row">
+            <div class="settings-row-top">
+              <div>
+                <div class="settings-label">BACKGROUND COLOR</div>
+                <div class="settings-desc">Pick any color for the stadium backdrop.</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <input id="bgColorPicker" type="color" value="#070c18" onchange="updateBgColor(this.value)" style="width:54px; height:40px; border:none; border-radius:8px; cursor:pointer; background:transparent;" />
+                <button class="signout-btn" onclick="resetBgColor()">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row-top">
+              <div>
+                <div class="settings-label">UMPIRE VOICE ("PLAY BALL" &amp; CALLS)</div>
+                <div class="settings-desc">Choose male or female voice for umpire announcements in games.</div>
+              </div>
+              <button class="mp-mini-btn" onclick="speakUmpirePhrase('Play ball!')">TEST "PLAY BALL"</button>
+            </div>
+            <div class="voice-toggle-group">
+              <button id="voiceMaleBtn" class="voice-choice-btn active" onclick="setUmpireVoiceGender('MALE')">MALE VOICE</button>
+              <button id="voiceFemaleBtn" class="voice-choice-btn" onclick="setUmpireVoiceGender('FEMALE')">FEMALE VOICE</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-label">CUSTOM USERNAME</div>
+            <div class="settings-desc">6 to 10 letters/numbers only (example: js8200). No #, @, spaces, or symbols.</div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <input id="customUsernameInput" class="settings-input" maxlength="10" placeholder="js8200" />
+              <button class="mp-primary-btn" onclick="saveCustomUsername()">SAVE</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- 4. DAILY CALENDAR VIEW -->
     <div id="viewCalendar" class="view-section">
       <div class="calendar-view">
@@ -1196,10 +1281,17 @@
     const db = getDatabase(app);
     const googleProvider = new GoogleAuthProvider();
 
-    // Multiplayer (Host & Join) disabled until June 3rd, 2027 (local calendar date)
+    // Multiplayer (Host & Join) disabled until June 3rd, 2027 except for tester blooketlord71@gmail.com
     const MULTIPLAYER_UNLOCK_DATE_STR = '2027-06-03';
+    const MULTIPLAYER_TESTER_EMAIL = 'blooketlord71@gmail.com';
+
+    function getCurrentAuthEmail() {
+      return String((auth.currentUser && auth.currentUser.email) || (googleUser && googleUser.email) || '').trim().toLowerCase();
+    }
+
     function isMultiplayerUnlocked() {
-      return getRealTodayDateStr() >= MULTIPLAYER_UNLOCK_DATE_STR;
+      if (getRealTodayDateStr() >= MULTIPLAYER_UNLOCK_DATE_STR) return true;
+      return getCurrentAuthEmail() === MULTIPLAYER_TESTER_EMAIL;
     }
 
     function applyMultiplayerLockUI() {
@@ -1217,10 +1309,104 @@
         playBtn.disabled = !unlocked;
         playBtn.classList.toggle('locked-until-june', !unlocked);
       }
-      if (!unlocked) {
+      if (unlocked && getRealTodayDateStr() < MULTIPLAYER_UNLOCK_DATE_STR) {
+        if (hostLock) hostLock.textContent = '✓ TESTER';
+        if (playLock) playLock.textContent = '✓ TESTER';
+      } else if (!unlocked) {
         if (hostLock) hostLock.textContent = '🔒 JUNE 3, 2027';
         if (playLock) playLock.textContent = '🔒 JUNE 3, 2027';
       }
+    }
+
+    // Settings persistence
+    const SETTINGS_STORAGE_KEY = 'ptp_user_settings_v1';
+    const DEFAULT_BG_COLOR = '#070c18';
+    let userSettings = loadUserSettings();
+
+    function loadUserSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+        if (!raw) return { bgColor: DEFAULT_BG_COLOR, voiceGender: 'MALE', customUsername: '' };
+        const p = JSON.parse(raw);
+        return {
+          bgColor: p.bgColor || DEFAULT_BG_COLOR,
+          voiceGender: p.voiceGender === 'FEMALE' ? 'FEMALE' : 'MALE',
+          customUsername: typeof p.customUsername === 'string' ? p.customUsername : ''
+        };
+      } catch {
+        return { bgColor: DEFAULT_BG_COLOR, voiceGender: 'MALE', customUsername: '' };
+      }
+    }
+
+    function saveUserSettings() {
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(userSettings));
+    }
+
+    function applySettingsUI() {
+      document.documentElement.style.setProperty('--bg-color', userSettings.bgColor || DEFAULT_BG_COLOR);
+      const picker = document.getElementById('bgColorPicker');
+      if (picker) picker.value = userSettings.bgColor || DEFAULT_BG_COLOR;
+
+      const maleBtn = document.getElementById('voiceMaleBtn');
+      const femaleBtn = document.getElementById('voiceFemaleBtn');
+      if (maleBtn) maleBtn.classList.toggle('active', userSettings.voiceGender === 'MALE');
+      if (femaleBtn) femaleBtn.classList.toggle('active', userSettings.voiceGender === 'FEMALE');
+
+      const unameInput = document.getElementById('customUsernameInput');
+      if (unameInput) unameInput.value = userSettings.customUsername || '';
+    }
+
+    function updateBgColor(val) {
+      userSettings.bgColor = val || DEFAULT_BG_COLOR;
+      saveUserSettings();
+      applySettingsUI();
+    }
+
+    function resetBgColor() {
+      updateBgColor(DEFAULT_BG_COLOR);
+      showToast('Background color reset');
+    }
+
+    function setUmpireVoiceGender(gender) {
+      userSettings.voiceGender = gender === 'FEMALE' ? 'FEMALE' : 'MALE';
+      saveUserSettings();
+      applySettingsUI();
+      speakUmpirePhrase(gender === 'FEMALE' ? 'Play ball!' : 'Play ball!');
+    }
+
+    function speakUmpirePhrase(phrase) {
+      if (!soundEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(phrase);
+        const voices = window.speechSynthesis.getVoices() || [];
+        const femaleHints = ['female', 'zira', 'samantha', 'victoria', 'google uk english female', 'susan', 'karen'];
+        const maleHints = ['male', 'david', 'mark', 'daniel', 'google uk english male', 'alex'];
+        const hints = userSettings.voiceGender === 'FEMALE' ? femaleHints : maleHints;
+        const chosen = voices.find(v => hints.some(h => v.name.toLowerCase().includes(h))) || voices[0];
+        if (chosen) utter.voice = chosen;
+        utter.pitch = userSettings.voiceGender === 'FEMALE' ? 1.25 : 0.85;
+        utter.rate = 1.02;
+        window.speechSynthesis.speak(utter);
+      } catch {}
+    }
+
+    function saveCustomUsername() {
+      const input = document.getElementById('customUsernameInput');
+      const raw = String((input && input.value) || '').trim();
+      if (!/^[A-Za-z0-9]{6,10}$/.test(raw)) {
+        showToast('Username must be 6-10 letters/numbers (no #, @, spaces).');
+        return;
+      }
+      userSettings.customUsername = raw;
+      saveUserSettings();
+      syncAuthUI();
+      showToast(`Username updated to ${raw}`);
+    }
+
+    function openSettingsView() {
+      applySettingsUI();
+      showView('SETTINGS');
     }
 
     function getUserCloudKey(user) {
@@ -1230,6 +1416,9 @@
     }
 
     function getEmailUsername(email) {
+      if (userSettings && /^[A-Za-z0-9]{6,10}$/.test(userSettings.customUsername)) {
+        return userSettings.customUsername;
+      }
       if (!email) return "player";
       return String(email).split("@")[0].trim() || "player";
     }
@@ -1462,7 +1651,10 @@
       soundEnabled = !soundEnabled;
       const btn = document.getElementById('soundToggleBtn');
       if (btn) btn.textContent = soundEnabled ? '🔊 SFX ON' : '🔇 SFX OFF';
-      if (!soundEnabled) stopCrowdAudio();
+      if (!soundEnabled) {
+        stopCrowdAudio();
+        try { window.speechSynthesis?.cancel(); } catch {}
+      }
       showToast(soundEnabled ? 'Umpire SFX enabled' : 'Umpire SFX muted');
     }
 
@@ -2239,6 +2431,7 @@
       if (viewName === 'MENU') { document.getElementById('viewMenu').classList.add('active'); headerBackBtn.style.display = 'none'; refreshMenuResumeBanner(); syncAuthUI(); }
       else if (viewName === 'MULTIPLAYER') { document.getElementById('viewMultiplayer').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; renderMultiplayerView(); }
       else if (viewName === 'STATS') { document.getElementById('viewStats').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; renderStatsView(); initGoogleIdentityButton(); pullAndMergeCloudStats(); }
+      else if (viewName === 'SETTINGS') { document.getElementById('viewSettings').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; applySettingsUI(); }
       else if (viewName === 'CALENDAR') { document.getElementById('viewCalendar').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; }
       else if (viewName === 'GAME') { document.getElementById('viewGame').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = gameType === 'DAILY' ? 'CALENDAR' : 'MAIN MENU'; }
     }
@@ -2383,6 +2576,7 @@
     function initGameplay() {
       stopAllTimers(); endScreen.style.display = 'none'; document.getElementById('endDailyGraphBox').style.display = 'none'; document.getElementById('matchLeaderboardBox').style.display = 'none';
       playDeck = generateDeck(); callTelemetry = [];
+      speakUmpirePhrase('Play ball!');
       if (gameType === 'DAILY') {
         const rec = getDailyRecord(selectedDailyDateStr, section, difficulty);
         if (rec && Array.isArray(rec.results) && (rec.completed || rec.results.length >= TOTAL_PLAYS)) { results = rec.results.slice(0, TOTAL_PLAYS); currentPlayIndex = TOTAL_PLAYS; renderCircles(); drawScene(); resetTimerDisplay(); showEndScreen(true); return; }
@@ -2495,6 +2689,7 @@
       results.push(lastCallCorrect);
 
       playCue(lastCallCorrect ? 'correct' : 'wrong');
+      speakUmpirePhrase(actualAnswer);
       recordPitchAttempt(gameType, section, lastCallCorrect);
 
       if (gameType === 'DAILY') {
@@ -2551,12 +2746,13 @@
 
     Object.assign(window, {
       showView, goBack, toggleFreePlayPanel, selectFreeSection, openDailyCalendar, selectCalendarSection, changeMonth,
-      openStatsView, signOutGoogle, makeCall, nextPlay, handleEndPrimary, toggleSound, shareInviteCard, shareScoreCard,
+      openStatsView, openSettingsView, updateBgColor, resetBgColor, setUmpireVoiceGender, speakUmpirePhrase, saveCustomUsername,
+      signOutGoogle, makeCall, nextPlay, handleEndPrimary, toggleSound, shareInviteCard, shareScoreCard,
       openMultiplayer, switchMultiplayerTab, selectHostSection, selectHostDiff, createHostRoom, startHostedMatch,
       endHostedMatchToLeaderboard, joinHostRoom, copyHostCode, copyHostInviteLink, newHostRoom
     });
 
-    syncAuthUI(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); runLoadingScreen();
+    applySettingsUI(); syncAuthUI(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); runLoadingScreen();
   </script>
 </body>
 </html>
