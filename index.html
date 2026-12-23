@@ -531,6 +531,22 @@
 
     .leaderboard-box h3 { font-family: 'Titan One', cursive; color: #fde047; font-size: 1.2rem; text-align: center; margin-bottom: 10px; }
 
+    .hosted-lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #0f172a;
+      border: 1.5px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+    .hosted-lb-main { color: #f8fafc; }
+    .hosted-lb-meta { color: #fde047; font-family: 'Titan One', cursive; font-size: 0.84rem; }
+
     /* STATS & SETTINGS VIEWS */
     .stats-view { padding: 20px; background: #0f172a; }
     .google-gate-box { background: #1e293b; border: 3px solid #334155; border-radius: 18px; padding: 28px 20px; text-align: center; max-width: 520px; margin: 12px auto; }
@@ -750,7 +766,7 @@
                 <span class="sb-icon">📊</span>
                 <div>
                   <span class="sb-title">STATS &amp; GRAPHS</span>
-                  <span class="sb-sub">Daily strike zone, safe/out bars &amp; fair/foul lines</span>
+                  <span class="sb-sub">Daily graphs &amp; Your Hosted Games Leaderboard</span>
                 </div>
               </div>
               <span id="menuStatsLockBadge" class="sb-lock">🔒 GOOGLE LOGIN</span>
@@ -970,6 +986,12 @@
               <div id="statWrongCalls" class="sc-value">0</div>
               <div class="sc-sub">Challenged / Missed</div>
             </div>
+          </div>
+
+          <!-- YOUR OWN HOSTED GAMES LEADERBOARD -->
+          <div class="stats-panel" style="margin-bottom: 16px;">
+            <h3>HOSTED GAMES LEADERBOARD (YOUR RUNS)</h3>
+            <div id="hostedGamesLeaderboardList" class="daily-time-list"></div>
           </div>
 
           <!-- DAILY CHALLENGE ONLY GRAPHS -->
@@ -1571,6 +1593,79 @@
 
     let countdownIntervalId = null;
     let countdownDeadline = 0;
+    let callPromptStartedAt = 0;
+
+    const HOSTED_LB_KEY = 'ptp_my_hosted_leaderboard_v1';
+
+    function ordinalSuffix(rank) {
+      if (rank % 100 >= 11 && rank % 100 <= 13) return `${rank}th`;
+      const mod = rank % 10;
+      if (mod === 1) return `${rank}st`;
+      if (mod === 2) return `${rank}nd`;
+      if (mod === 3) return `${rank}rd`;
+      return `${rank}th`;
+    }
+
+    function getCurrentPlayerKey() {
+      return auth?.currentUser?.uid || googleUser?.uid || localPlayerId;
+    }
+
+    function loadMyHostedLeaderboard() {
+      try { return JSON.parse(localStorage.getItem(HOSTED_LB_KEY) || '[]'); } catch { return []; }
+    }
+
+    function saveMyHostedLeaderboardEntries(entries) {
+      try { localStorage.setItem(HOSTED_LB_KEY, JSON.stringify(entries.slice(0, 30))); } catch {}
+    }
+
+    function recordMyHostedGameLeaderboard(roomCode, playersObj) {
+      const myKey = getCurrentPlayerKey();
+      const myName = getEmailUsername(auth?.currentUser?.email || googleUser?.email);
+      const arr = Object.values(playersObj || {}).sort((a, b) => {
+        if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+        const aAvg = a.reactionCount ? (a.reactionTotalSec || 0) / a.reactionCount : 99;
+        const bAvg = b.reactionCount ? (b.reactionTotalSec || 0) / b.reactionCount : 99;
+        return aAvg - bAvg;
+      });
+      if (!arr.length) return;
+
+      const myIndex = arr.findIndex(p => p.uid === myKey || p.username === myName);
+      if (myIndex === -1) return;
+
+      const me = arr[myIndex];
+      const avgSec = me.reactionCount ? ((me.reactionTotalSec || 0) / me.reactionCount) : 0;
+      const myEntry = {
+        id: `${roomCode}_${myKey}`,
+        roomCode,
+        username: me.username || myName,
+        avgSeconds: Number(avgSec.toFixed(1)),
+        correct: Number(me.score || 0),
+        total: TOTAL_PLAYS,
+        place: myIndex + 1,
+        ts: Date.now()
+      };
+
+      const filtered = loadMyHostedLeaderboard().filter(item => item.roomCode !== roomCode);
+      saveMyHostedLeaderboardEntries([myEntry, ...filtered]);
+      renderHostedGamesLeaderboard();
+    }
+
+    function renderHostedGamesLeaderboard() {
+      const el = document.getElementById('hostedGamesLeaderboardList');
+      if (!el) return;
+      const myName = getEmailUsername(auth?.currentUser?.email || googleUser?.email);
+      const entries = loadMyHostedLeaderboard().filter(e => !e.username || e.username === myName);
+      if (!entries.length) {
+        el.innerHTML = '<div class="hosted-lb-row"><span class="hosted-lb-main">No hosted games recorded for you yet.</span></div>';
+        return;
+      }
+      el.innerHTML = entries.map(e => `
+        <div class="hosted-lb-row">
+          <span class="hosted-lb-main">${e.username} ${Number(e.avgSeconds || 0).toFixed(1)} seconds ${e.correct}/${e.total} correct ${ordinalSuffix(e.place)} place</span>
+          <span class="hosted-lb-meta">ROOM ${e.roomCode}</span>
+        </div>
+      `).join('');
+    }
 
     const AUTH_STORAGE_KEY = 'ptp_google_user_v3';
     const STATS_STORAGE_KEY = 'ptp_umpire_stats_v1';
@@ -1829,6 +1924,7 @@
         if (data.status === 'ENDED') {
           document.getElementById('hostLeaderboardBox').style.display = 'block';
           renderLeaderboardList('hostLeaderboardList', playersObj);
+          recordMyHostedGameLeaderboard(code, playersObj);
         }
       }
 
@@ -1841,6 +1937,7 @@
         } else if (data.status === 'ENDED') {
           document.getElementById('playLeaderboardBox').style.display = 'block';
           renderLeaderboardList('playLeaderboardList', playersObj);
+          recordMyHostedGameLeaderboard(code, playersObj);
         }
       }
 
@@ -1848,6 +1945,7 @@
         renderLeaderboardList('matchLeaderboardList', playersObj);
         if (data.status === 'ENDED') {
           document.getElementById('matchLeaderboardBox').style.display = 'block';
+          recordMyHostedGameLeaderboard(code, playersObj);
           endScreen.style.display = 'flex';
         }
       }
@@ -1944,6 +2042,7 @@
       const next = { ...current, ...patch };
       writeLocalRoom(code, next);
       handleRoomSnapshot(code, next);
+      if (patch.status === 'ENDED') recordMyHostedGameLeaderboard(code, next.players);
       if (db) {
         withTimeout(update(ref(db, `ptp_rooms/${code}`), patch), 1800).catch(() => {});
       }
@@ -2060,9 +2159,17 @@
         username: getEmailUsername(currentUser?.email),
         picture: currentUser?.photoURL || googleUser?.picture || ''
       };
+      const reactionSec = callPromptStartedAt ? ((Date.now() - callPromptStartedAt) / 1000) : 0;
       const nextPlayers = {
         ...(currentRoom.players || {}),
-        [userKey]: { ...existingPlayer, score: correctCount, answered: results.length, finished }
+        [userKey]: {
+          ...existingPlayer,
+          score: correctCount,
+          answered: results.length,
+          reactionTotalSec: Number(existingPlayer.reactionTotalSec || 0) + Number(reactionSec || 0),
+          reactionCount: Number(existingPlayer.reactionCount || 0) + 1,
+          finished
+        }
       };
       const evId = `${userKey}_${results.length}_${Date.now()}`;
       const evObj = {
@@ -2081,6 +2188,7 @@
       };
       writeLocalRoom(activeRoomCode, nextRoom);
       handleRoomSnapshot(activeRoomCode, nextRoom);
+      if (finished) recordMyHostedGameLeaderboard(activeRoomCode, nextRoom.players);
 
       if (db) {
         withTimeout(update(ref(db, `ptp_rooms/${activeRoomCode}/players/${userKey}`), {
@@ -2369,6 +2477,7 @@
       document.getElementById('statBestStreak').textContent = statsData.bestStreak;
       document.getElementById('statCurrentStreak').textContent = `Current: ${statsData.currentStreak}`;
       document.getElementById('statWrongCalls').textContent = statsData.wrongCalls;
+      renderHostedGamesLeaderboard();
       renderDailyAnalyticsGraphs();
       const timeListEl = document.getElementById('dailyTimeList'); timeListEl.innerHTML = '';
       const datesSorted = Object.keys(statsData.dailySeconds).sort().reverse();
@@ -2450,7 +2559,7 @@
 
     function startCallCountdown() {
       if (countdownIntervalId) clearInterval(countdownIntervalId);
-      countdownDeadline = Date.now() + CALL_TIME_LIMIT_MS; resetTimerDisplay();
+      countdownDeadline = Date.now() + CALL_TIME_LIMIT_MS; callPromptStartedAt = Date.now(); resetTimerDisplay();
       countdownIntervalId = setInterval(() => {
         const remainingMs = Math.max(0, countdownDeadline - Date.now()), remainingSec = remainingMs / 1000;
         timerBadge.textContent = `⏱ ${remainingSec.toFixed(1)}s`; timerBarFill.style.width = `${(remainingMs / CALL_TIME_LIMIT_MS) * 100}%`;
@@ -2831,7 +2940,7 @@
       }
     });
 
-    applySettingsUI(); syncAuthUI(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); runLoadingScreen();
+    applySettingsUI(); syncAuthUI(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); renderHostedGamesLeaderboard(); runLoadingScreen();
   </script>
 </body>
 </html>
