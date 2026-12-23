@@ -404,7 +404,7 @@
     .mode-select-panel.open { display: block; }
     .panel-step-label { font-family: 'Titan One', cursive; color: #fde047; font-size: 1.05rem; margin-bottom: 10px; letter-spacing: 0.5px; text-align: left; }
 
-    .section-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .section-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; position: relative; z-index: 2; }
     @media (max-width: 540px) { .section-pills { grid-template-columns: 1fr; } }
 
     .section-pill-btn { font-family: 'Titan One', cursive; font-size: 0.92rem; padding: 10px 12px; border-radius: 11px; border: 2px solid #475569; background: #0f172a; color: #cbd5e1; cursor: pointer; transition: all 0.15s; }
@@ -425,7 +425,7 @@
 
     /* HOST & PLAY LOBBY VIEW */
     .mp-view { padding: 20px; background: #0f172a; }
-    .mp-card { max-width: 680px; margin: 0 auto; background: #1e293b; border: 3px solid #334155; border-radius: 18px; padding: 20px; }
+    .mp-card { max-width: 680px; margin: 0 auto; background: #1e293b; border: 3px solid #334155; border-radius: 18px; padding: 20px; position: relative; z-index: 2; }
     .mp-title { font-family: 'Titan One', cursive; font-size: 1.45rem; color: #fde047; margin-bottom: 6px; text-align: center; }
     .mp-sub { font-size: 0.86rem; color: #cbd5e1; text-align: center; margin-bottom: 16px; line-height: 1.4; }
 
@@ -483,6 +483,7 @@
       text-transform: uppercase;
       width: 220px;
       text-align: center;
+      user-select: text;
     }
 
     .mp-primary-btn {
@@ -496,6 +497,8 @@
       color: #ffffff;
       cursor: pointer;
       letter-spacing: 0.6px;
+      position: relative;
+      z-index: 5;
     }
 
     .mp-player-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 16px; max-height: 220px; overflow-y: auto; }
@@ -542,7 +545,7 @@
     .settings-row-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .settings-label { font-family: 'Titan One', cursive; color: #fde047; font-size: 1.02rem; }
     .settings-desc { font-size: 0.8rem; color: #cbd5e1; font-weight: 600; }
-    .settings-input { background: #1e293b; border: 2px solid #475569; border-radius: 10px; padding: 10px 12px; color: #ffffff; font-weight: 800; font-size: 0.95rem; flex: 1; min-width: 180px; }
+    .settings-input { background: #1e293b; border: 2px solid #475569; border-radius: 10px; padding: 10px 12px; color: #ffffff; font-weight: 800; font-size: 0.95rem; flex: 1; min-width: 180px; user-select: text; }
     .voice-toggle-group { display: flex; gap: 10px; flex-wrap: wrap; }
     .voice-choice-btn { font-family: 'Titan One', cursive; padding: 10px 16px; border-radius: 10px; border: 2px solid #475569; background: #1e293b; color: #e2e8f0; cursor: pointer; }
     .voice-choice-btn.active { background: #2563eb; border-color: #fde047; color: #ffffff; }
@@ -801,21 +804,21 @@
 
             <div class="panel-step-label">1. SELECT MODE</div>
             <div class="section-pills">
-              <button type="button" class="section-pill-btn active" data-hostsec="PITCHING" onclick="selectHostSection('PITCHING')">BALLS &amp; STRIKES</button>
-              <button type="button" class="section-pill-btn" data-hostsec="SAFE_OUT" onclick="selectHostSection('SAFE_OUT')">SAFE OR OUT</button>
-              <button type="button" class="section-pill-btn" data-hostsec="FAIR_FOUL" onclick="selectHostSection('FAIR_FOUL')">FAIR OR FOUL</button>
+              <button type="button" class="section-pill-btn active" data-hostsec="PITCHING">BALLS &amp; STRIKES</button>
+              <button type="button" class="section-pill-btn" data-hostsec="SAFE_OUT">SAFE OR OUT</button>
+              <button type="button" class="section-pill-btn" data-hostsec="FAIR_FOUL">FAIR OR FOUL</button>
             </div>
 
             <div class="panel-step-label">2. SELECT DIFFICULTY</div>
             <div class="section-pills" style="grid-template-columns: repeat(4, 1fr);">
-              <button type="button" class="section-pill-btn active" data-hostdiff="EASY" onclick="selectHostDiff('EASY')">EASY</button>
-              <button type="button" class="section-pill-btn" data-hostdiff="MEDIUM" onclick="selectHostDiff('MEDIUM')">MEDIUM</button>
-              <button type="button" class="section-pill-btn" data-hostdiff="HARD" onclick="selectHostDiff('HARD')">HARD</button>
-              <button type="button" class="section-pill-btn" data-hostdiff="CHALLENGE" onclick="selectHostDiff('CHALLENGE')">CHALLENGE</button>
+              <button type="button" class="section-pill-btn active" data-hostdiff="EASY">EASY</button>
+              <button type="button" class="section-pill-btn" data-hostdiff="MEDIUM">MEDIUM</button>
+              <button type="button" class="section-pill-btn" data-hostdiff="HARD">HARD</button>
+              <button type="button" class="section-pill-btn" data-hostdiff="CHALLENGE">CHALLENGE</button>
             </div>
 
             <div style="text-align:center; margin-top:14px;">
-              <button id="createHostRoomBtn" type="button" class="mp-primary-btn" onclick="createHostRoom()">CREATE ROOM &amp; CODE LINK ▶</button>
+              <button id="createHostRoomBtn" type="button" class="mp-primary-btn">CREATE ROOM &amp; CODE LINK ▶</button>
             </div>
           </div>
 
@@ -891,8 +894,8 @@
             <div class="mp-sub">Enter the host's code (or open a shared room link) to join as <strong id="playUsernamePreview">js8200</strong>.</div>
 
             <div class="mp-input-row">
-              <input id="joinRoomCodeInput" class="mp-code-input" maxlength="6" placeholder="CODE" />
-              <button id="joinRoomBtn" type="button" class="mp-primary-btn" onclick="joinHostRoom()">JOIN ROOM ▶</button>
+              <input id="joinRoomCodeInput" class="mp-code-input" maxlength="6" placeholder="CODE" autocomplete="off" />
+              <button id="joinRoomBtn" type="button" class="mp-primary-btn">JOIN ROOM ▶</button>
             </div>
 
             <div id="playLobbyStatus" class="mp-sub" style="color:#fde047; font-weight:800;"></div>
@@ -1546,6 +1549,7 @@
     let matchStartedForPlayer = false;
     let pendingInviteRoomCode = getInviteRoomCodeFromUrl();
     let isCreatingRoom = false;
+    let isJoiningRoom = false;
     const localPlayerId = 'p_' + Math.random().toString(36).slice(2, 8);
 
     let calViewYear = 2027;
@@ -1602,6 +1606,13 @@
     let statsData = loadStatsData();
     let dailyAnalytics = loadDailyAnalytics();
     let activePlayTickStart = null;
+
+    function withTimeout(promise, ms = 1800) {
+      return Promise.race([
+        promise,
+        new Promise((resolve) => setTimeout(() => resolve(null), ms))
+      ]);
+    }
 
     function getInviteRoomCodeFromUrl() {
       try {
@@ -1715,11 +1726,15 @@
     function selectHostSection(sec) {
       hostSection = sec;
       document.querySelectorAll('[data-hostsec]').forEach(b => b.classList.toggle('active', b.dataset.hostsec === sec));
+      const createBtn = document.getElementById('createHostRoomBtn');
+      if (createBtn) createBtn.disabled = false;
     }
 
     function selectHostDiff(diff) {
       hostDiff = diff;
       document.querySelectorAll('[data-hostdiff]').forEach(b => b.classList.toggle('active', b.dataset.hostdiff === diff));
+      const createBtn = document.getElementById('createHostRoomBtn');
+      if (createBtn) createBtn.disabled = false;
     }
 
     function generateRoomCode() {
@@ -1744,6 +1759,9 @@
       stopRoomSubscription();
       activeRoomCode = null;
       latestRoomData = null;
+      isCreatingRoom = false;
+      const createBtn = document.getElementById('createHostRoomBtn');
+      if (createBtn) createBtn.disabled = false;
       renderMultiplayerView();
     }
 
@@ -1902,13 +1920,6 @@
         };
 
         writeLocalRoom(code, roomPayload);
-        if (db) {
-          try {
-            await set(ref(db, `ptp_rooms/${code}`), roomPayload);
-          } catch (fbErr) {
-            console.warn('Firebase host write fallback to local sync:', fbErr);
-          }
-        }
 
         document.getElementById('hostSetupCard').style.display = 'none';
         document.getElementById('hostLiveCard').style.display = 'block';
@@ -1918,6 +1929,10 @@
         handleRoomSnapshot(code, roomPayload);
         subscribeToRoom(code);
         showToast(`Room ${code} created! Ready for players.`);
+
+        if (db) {
+          withTimeout(set(ref(db, `ptp_rooms/${code}`), roomPayload), 1800).catch(() => {});
+        }
       } finally {
         isCreatingRoom = false;
         if (btn) btn.disabled = false;
@@ -1930,9 +1945,7 @@
       writeLocalRoom(code, next);
       handleRoomSnapshot(code, next);
       if (db) {
-        try {
-          await update(ref(db, `ptp_rooms/${code}`), patch);
-        } catch {}
+        withTimeout(update(ref(db, `ptp_rooms/${code}`), patch), 1800).catch(() => {});
       }
     }
 
@@ -1948,69 +1961,78 @@
     }
 
     async function joinHostRoom(overrideCode = null) {
-      const rawInput = overrideCode !== null ? overrideCode : (document.getElementById('joinRoomCodeInput')?.value || '');
-      const code = String(rawInput).trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-      if (!code) { showToast('Enter a 6-character room code'); return; }
-      const codeInput = document.getElementById('joinRoomCodeInput');
-      if (codeInput) codeInput.value = code;
+      if (isJoiningRoom) return;
+      isJoiningRoom = true;
+      const joinBtn = document.getElementById('joinRoomBtn');
+      if (joinBtn) joinBtn.disabled = true;
 
-      let data = readLocalRoom(code);
-      if (db) {
-        try {
-          const snap = await get(ref(db, `ptp_rooms/${code}`));
-          if (snap.exists()) data = snap.val();
-        } catch {}
-      }
+      try {
+        const rawInput = overrideCode !== null ? overrideCode : (document.getElementById('joinRoomCodeInput')?.value || '');
+        const code = String(rawInput).trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        if (!code) { showToast('Enter a 6-character room code'); return; }
+        const codeInput = document.getElementById('joinRoomCodeInput');
+        if (codeInput) codeInput.value = code;
 
-      if (!data) {
-        data = {
-          code,
-          hostUsername: 'Host',
-          section: 'PITCHING',
-          difficulty: 'EASY',
-          status: 'LOBBY',
-          createdAt: Date.now(),
-          players: {},
-          events: {}
+        let data = readLocalRoom(code);
+        if (!data && db) {
+          try {
+            const snap = await withTimeout(get(ref(db, `ptp_rooms/${code}`)), 1800);
+            if (snap && snap.exists()) data = snap.val();
+          } catch {}
+        }
+
+        if (!data) {
+          data = {
+            code,
+            hostUsername: 'Host',
+            section: 'PITCHING',
+            difficulty: 'EASY',
+            status: 'LOBBY',
+            createdAt: Date.now(),
+            players: {},
+            events: {}
+          };
+        }
+
+        activeRoomCode = code;
+        pendingInviteRoomCode = '';
+        matchStartedForPlayer = false;
+
+        const currentUser = auth?.currentUser || googleUser;
+        const userKey = currentUser?.uid || localPlayerId;
+        const username = getEmailUsername(currentUser?.email);
+
+        const playerObj = {
+          uid: userKey,
+          username,
+          picture: currentUser?.photoURL || googleUser?.picture || '',
+          score: 0,
+          answered: 0,
+          finished: false,
+          joinedAt: Date.now()
         };
-      }
 
-      activeRoomCode = code;
-      pendingInviteRoomCode = '';
-      matchStartedForPlayer = false;
+        const nextPlayers = { ...(data.players || {}), [userKey]: playerObj };
+        const nextRoom = { ...data, players: nextPlayers };
+        writeLocalRoom(code, nextRoom);
 
-      const currentUser = auth?.currentUser || googleUser;
-      const userKey = currentUser?.uid || localPlayerId;
-      const username = getEmailUsername(currentUser?.email);
+        document.getElementById('playLobbyStatus').textContent = `Joined ${code} (${SECTION_LABELS[nextRoom.section] || nextRoom.section} • ${nextRoom.difficulty}). Waiting for host to start...`;
+        document.getElementById('playLeaderboardBox').style.display = 'none';
+        handleRoomSnapshot(code, nextRoom);
+        subscribeToRoom(code);
+        showToast(`Joined room ${code}!`);
 
-      const playerObj = {
-        uid: userKey,
-        username,
-        picture: currentUser?.photoURL || googleUser?.picture || '',
-        score: 0,
-        answered: 0,
-        finished: false,
-        joinedAt: Date.now()
-      };
+        if (db) {
+          withTimeout(set(ref(db, `ptp_rooms/${code}/players/${userKey}`), playerObj), 1800).catch(() => {});
+        }
 
-      const nextPlayers = { ...(data.players || {}), [userKey]: playerObj };
-      const nextRoom = { ...data, players: nextPlayers };
-      writeLocalRoom(code, nextRoom);
-
-      if (db) {
-        try {
-          await set(ref(db, `ptp_rooms/${code}/players/${userKey}`), playerObj);
-        } catch {}
-      }
-
-      document.getElementById('playLobbyStatus').textContent = `Joined ${code} (${SECTION_LABELS[nextRoom.section] || nextRoom.section} • ${nextRoom.difficulty}). Waiting for host to start...`;
-      document.getElementById('playLeaderboardBox').style.display = 'none';
-      handleRoomSnapshot(code, nextRoom);
-      subscribeToRoom(code);
-
-      if (nextRoom.status === 'ACTIVE') {
-        matchStartedForPlayer = true;
-        launchFaceOffMatch(code, nextRoom);
+        if (nextRoom.status === 'ACTIVE') {
+          matchStartedForPlayer = true;
+          launchFaceOffMatch(code, nextRoom);
+        }
+      } finally {
+        isJoiningRoom = false;
+        if (joinBtn) joinBtn.disabled = false;
       }
     }
 
@@ -2061,14 +2083,12 @@
       handleRoomSnapshot(activeRoomCode, nextRoom);
 
       if (db) {
-        try {
-          await update(ref(db, `ptp_rooms/${activeRoomCode}/players/${userKey}`), {
-            score: correctCount,
-            answered: results.length,
-            finished
-          });
-          await set(ref(db, `ptp_rooms/${activeRoomCode}/events/${evId}`), evObj);
-        } catch {}
+        withTimeout(update(ref(db, `ptp_rooms/${activeRoomCode}/players/${userKey}`), {
+          score: correctCount,
+          answered: results.length,
+          finished
+        }), 1800).catch(() => {});
+        withTimeout(set(ref(db, `ptp_rooms/${activeRoomCode}/events/${evId}`), evObj), 1800).catch(() => {});
       }
     }
 
@@ -2098,6 +2118,8 @@
         if (hostSetup) hostSetup.style.display = activeRoomCode ? 'none' : 'block';
         if (hostLive) hostLive.style.display = activeRoomCode ? 'block' : 'none';
         if (playJoin) playJoin.style.display = 'none';
+        document.querySelectorAll('[data-hostsec]').forEach(b => b.classList.toggle('active', b.dataset.hostsec === hostSection));
+        document.querySelectorAll('[data-hostdiff]').forEach(b => b.classList.toggle('active', b.dataset.hostdiff === hostDiff));
         if (activeRoomCode) {
           document.getElementById('hostRoomCodeDisplay').textContent = activeRoomCode;
           document.getElementById('hostInviteLinkInput').value = buildRoomInviteLink(activeRoomCode);
@@ -2765,7 +2787,7 @@
       endHostedMatchToLeaderboard, joinHostRoom, copyHostCode, copyHostInviteLink, newHostRoom
     });
 
-    /* Direct click listeners so HOST, JOIN, and tabs always fire reliably */
+    /* Direct click listeners so HOST, JOIN, mode/diff pills, Create Room, and Join Room always fire reliably */
     document.getElementById('menuHostBtn')?.addEventListener('click', (e) => {
       e.preventDefault();
       openMultiplayer('HOST');
@@ -2781,6 +2803,32 @@
     document.getElementById('mpTabPlayBtn')?.addEventListener('click', (e) => {
       e.preventDefault();
       switchMultiplayerTab('PLAY');
+    });
+    document.querySelectorAll('[data-hostsec]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        selectHostSection(btn.dataset.hostsec);
+      });
+    });
+    document.querySelectorAll('[data-hostdiff]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        selectHostDiff(btn.dataset.hostdiff);
+      });
+    });
+    document.getElementById('createHostRoomBtn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      createHostRoom();
+    });
+    document.getElementById('joinRoomBtn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      joinHostRoom();
+    });
+    document.getElementById('joinRoomCodeInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        joinHostRoom();
+      }
     });
 
     applySettingsUI(); syncAuthUI(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); runLoadingScreen();
