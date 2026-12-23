@@ -1080,7 +1080,7 @@
             <div class="settings-row-top">
               <div>
                 <div class="settings-label">BACKGROUND MUSIC</div>
-                <div class="settings-desc">Loop ESPN MLB theme music across the website (stops when "Play Ball!" hits).</div>
+                <div class="settings-desc">Loop sports theme music across the website (stops when "Play Ball!" hits).</div>
               </div>
               <div class="voice-toggle-group">
                 <button id="bgMusicOnBtn" type="button" class="voice-choice-btn active" onclick="setBackgroundMusicEnabled(true)">ENABLED</button>
@@ -1277,12 +1277,11 @@
     const DEFAULT_BG_COLOR = '#070c18';
     let userSettings = loadUserSettings();
 
-    const BG_MUSIC_URL = 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/1e0295aa2cb39e55234ee2e1088f2dee7caf6f4a/ESPN%20MLB%20Theme%20Music%20-%20Extended%20Version.mp3';
+    const BG_MUSIC_URL = 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/0458d72cacd9159823260c70b82b7a0d09ef6590/musictown-news-and-sports-1-93791.mp3';
     const bgMusicAudio = new Audio(BG_MUSIC_URL);
     bgMusicAudio.loop = true;
     bgMusicAudio.preload = 'auto';
     bgMusicAudio.volume = 0.35;
-    bgMusicAudio.crossOrigin = 'anonymous';
 
     let bgAudioCtx = null;
     let bgNoiseSource = null;
@@ -1292,7 +1291,7 @@
       if (currentView === 'GAME') return;
       try {
         const p = bgMusicAudio.play();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
+        if (p && typeof p.catch === 'function') p.catch((err) => console.warn('BG music play blocked:', err));
       } catch {}
     }
 
