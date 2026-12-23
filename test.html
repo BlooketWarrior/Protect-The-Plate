@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protect The Plate - Umpire Challenge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Inter:wght@600;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/3RWR32C6/IMG-7135.png">
+  <style>
+    * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 20% 0%, rgba(217, 141, 6, 0.22), transparent 42%), radial-gradient(circle at 85% 100%, rgba(37, 99, 235, 0.2), transparent 45%), #070c18;
+      color: #ffffff; font-family: 'Inter', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 12px;
+    }
+    .loading-screen { position: fixed; inset: 0; background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; z-index: 9999; transition: opacity 0.35s ease, visibility 0.35s ease; }
+    .loading-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loading-logo-box { max-width: 340px; width: 100%; border-radius: 20px; overflow: hidden; border: 4px solid #d98d06; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75); background: #1e293b; display: flex; align-items: center; justify-content: center; }
+    .loading-logo-box img { width: 100%; height: auto; display: block; }
+    .loading-title { font-family: 'Titan One', cursive; font-size: 1.55rem; color: #fde047; letter-spacing: 1px; text-shadow: 2px 2px 0px #78350f; text-align: center; }
+    .loading-bar-wrap { width: 260px; max-width: 85vw; height: 10px; background: #1e293b; border: 2px solid #475569; border-radius: 999px; overflow: hidden; }
+    .loading-bar-fill { height: 100%; width: 35%; background: linear-gradient(90deg, #d98d06, #fde047); border-radius: 999px; transition: width 0.25s ease; }
+    .loading-subtext { font-size: 0.82rem; font-weight: 800; color: #94a3b8; letter-spacing: 0.6px; text-transform: uppercase; }
+    .game-container { width: 100%; max-width: 820px; background: #162033; border: 3px solid #334155; border-radius: 24px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(253, 224, 71, 0.12); }
+    .header { background: linear-gradient(135deg, #d98d06 0%, #b45309 100%); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 4px solid #78350f; flex-wrap: wrap; }
+    .title { font-family: 'Titan One', cursive; font-size: 1.65rem; letter-spacing: 1px; text-shadow: 2px 2px 0px #78350f; cursor: pointer; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .auth-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 800; background: rgba(15, 23, 42, 0.55); border: 1.5px solid #fef3c7; color: #fef9c3; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+    .auth-chip img { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
+    .menu-nav-btn { font-family: 'Titan One', cursive; font-size: 0.85rem; padding: 8px 14px; border-radius: 10px; border: 2px solid #fef3c7; background: rgba(0, 0, 0, 0.35); color: #ffffff; cursor: pointer; letter-spacing: 0.5px; }
+    .toast-banner { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px); background: #0f172a; color: #fde047; border: 2px solid #fde047; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 0.85rem; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 10000; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6); max-width: 92vw; text-align: center; }
+    .toast-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+    .main-menu { padding: 24px 20px 30px; text-align: center; background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%); }
+    .hero-strip { display: inline-flex; align-items: center; gap: 8px; background: rgba(253, 224, 71, 0.12); border: 1.5px solid rgba(253, 224, 71, 0.45); color: #fde047; padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase; margin-bottom: 12px; }
+    .menu-subtitle { color: #e2e8f0; font-weight: 800; font-size: 0.92rem; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 18px; }
+    .menu-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 720px; margin: 0 auto 16px; }
+    .daily-column { display: flex; flex-direction: column; gap: 12px; }
+    .daily-sub-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .daily-sub-btn { border-radius: 14px; padding: 12px 12px; color: #ffffff; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 2.5px solid #cbd5e1; }
+    .daily-sub-btn.host-btn { background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); border-color: #c4b5fd; }
+    .daily-sub-btn.play-btn { background: linear-gradient(135deg, #059669 0%, #047857 100%); border-color: #6ee7b7; }
+    .daily-sub-btn .ds-title { font-family: 'Titan One', cursive; font-size: 1.02rem; letter-spacing: 0.5px; }
+    .daily-sub-btn .ds-tag { font-size: 0.68rem; font-weight: 800; opacity: 0.92; }
+    .menu-card { background: linear-gradient(180deg, #1e293b 0%, #162033 100%); border: 3px solid #334155; border-radius: 18px; padding: 20px 16px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .menu-card-icon { font-size: 2.2rem; }
+    .menu-card h2 { font-family: 'Titan One', cursive; font-size: 1.35rem; color: #ffffff; }
+    .menu-card p { font-size: 0.83rem; color: #94a3b8; line-height: 1.38; }
+    .mp-view { padding: 20px; background: #0f172a; }
+    .mp-card { max-width: 680px; margin: 0 auto; background: #1e293b; border: 3px solid #334155; border-radius: 18px; padding: 20px; }
+    .mp-title { font-family: 'Titan One', cursive; font-size: 1.45rem; color: #fde047; margin-bottom: 6px; text-align: center; }
+    .mp-sub { font-size: 0.86rem; color: #cbd5e1; text-align: center; margin-bottom: 16px; line-height: 1.4; }
+    .mp-tabs-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .mp-tab-btn { font-family: 'Titan One', cursive; font-size: 0.95rem; padding: 10px 14px; border-radius: 12px; border: 2px solid #475569; background: #0f172a; color: #cbd5e1; cursor: pointer; }
+    .mp-tab-btn.active { background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); border-color: #fde047; color: #ffffff; }
+    .panel-step-label { font-family: 'Titan One', cursive; color: #fde047; font-size: 1.05rem; margin-bottom: 10px; letter-spacing: 0.5px; text-align: left; }
+    .section-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .section-pill-btn { font-family: 'Titan One', cursive; font-size: 0.92rem; padding: 10px 12px; border-radius: 11px; border: 2px solid #475569; background: #0f172a; color: #cbd5e1; cursor: pointer; }
+    .section-pill-btn.active { background: #d98d06; border-color: #fef08a; color: #ffffff; }
+    .mp-code-box { background: #070d18; border: 2px dashed #fde047; border-radius: 14px; padding: 16px; text-align: center; margin-bottom: 16px; }
+    .mp-code-value { font-family: 'Titan One', cursive; font-size: 2.2rem; color: #fde047; letter-spacing: 5px; }
+    .mp-share-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+    .mp-link-input { flex: 1 1 280px; background: #0f172a; border: 2px solid #475569; border-radius: 10px; padding: 9px 12px; color: #e2e8f0; font-size: 0.8rem; font-weight: 700; }
+    .mp-mini-btn { font-family: 'Titan One', cursive; font-size: 0.82rem; padding: 9px 14px; border-radius: 10px; border: 2px solid #fde047; background: #2563eb; color: #ffffff; cursor: pointer; }
+    .mp-mini-btn.copy-code { background: #7c3aed; border-color: #ddd6fe; }
+    .mp-input-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+    .mp-code-input { background: #070d18; border: 2px solid #475569; border-radius: 12px; padding: 12px 16px; color: #ffffff; font-family: 'Titan One', cursive; font-size: 1.3rem; letter-spacing: 3px; text-transform: uppercase; width: 220px; text-align: center; }
+    .mp-primary-btn { font-family: 'Titan One', cursive; font-size: 1.05rem; padding: 12px 22px; border-radius: 12px; border: none; background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); border-bottom: 4px solid #14532d; color: #ffffff; cursor: pointer; letter-spacing: 0.6px; }
+    .mp-player-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 16px; max-height: 220px; overflow-y: auto; }
+    .mp-player-row { display: flex; justify-content: space-between; align-items: center; background: #0f172a; border: 1.5px solid #334155; border-radius: 12px; padding: 9px 12px; }
+    .mp-score-pill { font-family: 'Titan One', cursive; color: #4ade80; font-size: 0.95rem; }
+    .signout-btn { background: #334155; color: #f8fafc; border: none; border-radius: 8px; padding: 7px 12px; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
+    .host-status-note { font-size: 0.78rem; color: #fde68a; text-align: center; margin-top: 10px; font-weight: 700; }
+    @media (max-width: 560px) { .menu-cards { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="loadingScreen" class="loading-screen">
+    <div class="loading-logo-box"><img id="loadingScreenImg" src="https://i.postimg.cc/3RWR32C6/IMG-7135.png" alt="Protect The Plate Loading Screen" /></div>
+    <div class="loading-title">PROTECT THE PLATE</div>
+    <div class="loading-bar-wrap"><div id="loadingBarFill" class="loading-bar-fill"></div></div>
+    <div id="loadingSubtext" class="loading-subtext">LOADING STADIUM &amp; UMPIRE CREW...</div>
+  </div>
+  <div id="toastBanner" class="toast-banner">Copied to clipboard!</div>
+
+  <div class="game-container">
+    <div class="header">
+      <div class="title" onclick="showView('MENU')">PROTECT THE PLATE</div>
+      <div class="header-actions">
+        <div id="headerAuthChip" class="auth-chip" style="display:none;"><img id="headerAuthAvatar" src="" alt="" style="display:none;" /><span id="headerAuthText"></span></div>
+        <button id="headerBackBtn" class="menu-nav-btn" style="display:none;" onclick="showView('MENU')">MAIN MENU</button>
+      </div>
+    </div>
+
+    <div id="viewMenu" class="view-section active">
+      <div class="main-menu">
+        <div class="hero-strip">⚡ Mobile Host Patch • Fallback Room Codes Enabled</div>
+        <div class="menu-subtitle">Balls &amp; Strikes • Safe or Out • Fair or Foul</div>
+        <div class="menu-cards">
+          <div class="menu-card" onclick="openMultiplayer('HOST')">
+            <div class="menu-card-icon">🎙️</div>
+            <h2>HOST CONSOLE</h2>
+            <p>Create a room code and shareable link right from your phone.</p>
+          </div>
+          <div class="daily-column">
+            <div class="menu-card" onclick="openMultiplayer('PLAY')">
+              <div class="menu-card-icon">🎮</div>
+              <h2>JOIN ROOM</h2>
+              <p>Enter a host code or open a shared room URL.</p>
+            </div>
+            <div class="daily-sub-actions">
+              <button class="daily-sub-btn host-btn" onclick="openMultiplayer('HOST')"><span class="ds-title">HOST</span><span class="ds-tag">INSTANT CODE</span></button>
+              <button class="daily-sub-btn play-btn" onclick="openMultiplayer('PLAY')"><span class="ds-title">PLAY</span><span class="ds-tag">JOIN CODE</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="viewMultiplayer" class="view-section">
+      <div class="mp-view">
+        <div class="mp-tabs-bar">
+          <button id="mpTabHostBtn" class="mp-tab-btn active" onclick="switchMultiplayerTab('HOST')">🎙️ HOST ROOM</button>
+          <button id="mpTabPlayBtn" class="mp-tab-btn" onclick="switchMultiplayerTab('PLAY')">🎮 JOIN WITH CODE</button>
+        </div>
+
+        <div id="hostSetupCard" class="mp-card">
+          <div class="mp-title">HOST DAILY FACE-OFF</div>
+          <div class="mp-sub">Tap below to create a room code. If Google popup sign-in is blocked on your phone, it automatically falls back to a local/device room code so the button always works.</div>
+          <div class="panel-step-label">1. SELECT MODE</div>
+          <div class="section-pills">
+            <button class="section-pill-btn active" data-hostsec="PITCHING" onclick="selectHostSection('PITCHING')">BALLS &amp; STRIKES</button>
+            <button class="section-pill-btn" data-hostsec="SAFE_OUT" onclick="selectHostSection('SAFE_OUT')">SAFE OR OUT</button>
+            <button class="section-pill-btn" data-hostsec="FAIR_FOUL" onclick="selectHostSection('FAIR_FOUL')">FAIR OR FOUL</button>
+          </div>
+          <div class="panel-step-label">2. SELECT DIFFICULTY</div>
+          <div class="section-pills" style="grid-template-columns: repeat(4, 1fr);">
+            <button class="section-pill-btn active" data-hostdiff="EASY" onclick="selectHostDiff('EASY')">EASY</button>
+            <button class="section-pill-btn" data-hostdiff="MEDIUM" onclick="selectHostDiff('MEDIUM')">MEDIUM</button>
+            <button class="section-pill-btn" data-hostdiff="HARD" onclick="selectHostDiff('HARD')">HARD</button>
+            <button class="section-pill-btn" data-hostdiff="CHALLENGE" onclick="selectHostDiff('CHALLENGE')">CHALLENGE</button>
+          </div>
+          <div style="text-align:center; margin-top:14px;">
+            <button id="createHostRoomBtn" class="mp-primary-btn" type="button">CREATE ROOM &amp; CODE LINK ▶</button>
+          </div>
+          <div id="hostStatusNote" class="host-status-note"></div>
+        </div>
+
+        <div id="hostLiveCard" class="mp-card" style="display:none;">
+          <div class="mp-title">HOST SPECTATOR CONSOLE</div>
+          <div class="mp-code-box">
+            <div style="font-size:0.76rem; font-weight:800; color:#94a3b8; text-transform:uppercase;">ROOM CODE</div>
+            <div id="hostRoomCodeDisplay" class="mp-code-value">------</div>
+            <div id="hostRoomMeta" style="font-size:0.82rem; font-weight:800; color:#cbd5e1; margin-top:4px;"></div>
+            <div class="mp-share-row">
+              <input id="hostInviteLinkInput" class="mp-link-input" type="text" readonly value="" />
+              <button class="mp-mini-btn copy-code" type="button" onclick="copyHostCode()">COPY CODE</button>
+              <button class="mp-mini-btn" type="button" onclick="copyHostInviteLink()">COPY LINK</button>
+            </div>
+          </div>
+          <div id="hostPlayersList" class="mp-player-list"></div>
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <button class="signout-btn" style="padding:12px 16px;" type="button" onclick="newHostRoom()">NEW CODE</button>
+            <button class="signout-btn" style="padding:12px 16px;" type="button" onclick="showView('MENU')">MAIN MENU</button>
+          </div>
+        </div>
+
+        <div id="playJoinCard" class="mp-card" style="display:none;">
+          <div class="mp-title">JOIN HOST ROOM</div>
+          <div class="mp-input-row">
+            <input id="joinRoomCodeInput" class="mp-code-input" maxlength="6" placeholder="CODE" />
+            <button class="mp-primary-btn" type="button" onclick="joinHostRoom()">JOIN ROOM ▶</button>
+          </div>
+          <div id="playLobbyStatus" class="mp-sub" style="color:#fde047; font-weight:800;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB8tAhXS3fsa77QZLJ11vZfWD1sepdjMh0",
+      authDomain: "protect-the-plate-61a0c.firebaseapp.com",
+      projectId: "protect-the-plate-61a0c",
+      storageBucket: "protect-the-plate-61a0c.firebasestorage.app",
+      messagingSenderId: "200548116660",
+      appId: "1:200548116660:web:d3549195cad32aa34ecfe1",
+      measurementId: "G-7P2VEVQC2K"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    const SECTION_LABELS = { PITCHING: "BALLS & STRIKES", SAFE_OUT: "SAFE OR OUT", FAIR_FOUL: "FAIR OR FOUL" };
+    let mpTab = "HOST", hostSection = "PITCHING", hostDiff = "EASY", activeRoomCode = null, roomUnsub = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    }
+
+    function buildRoomInviteLink(code) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("room", code);
+      return url.toString();
+    }
+
+    function showView(view) {
+      document.querySelectorAll(".view-section").forEach(v => v.classList.remove("active"));
+      document.getElementById(view === "MULTIPLAYER" ? "viewMultiplayer" : "viewMenu").classList.add("active");
+      document.getElementById("headerBackBtn").style.display = view === "MULTIPLAYER" ? "block" : "none";
+    }
+
+    function openMultiplayer(tab) { mpTab = tab; showView("MULTIPLAYER"); renderTabs(); }
+    function switchMultiplayerTab(tab) { mpTab = tab; renderTabs(); }
+    function selectHostSection(sec) { hostSection = sec; document.querySelectorAll("[data-hostsec]").forEach(b => b.classList.toggle("active", b.dataset.hostsec === sec)); }
+    function selectHostDiff(diff) { hostDiff = diff; document.querySelectorAll("[data-hostdiff]").forEach(b => b.classList.toggle("active", b.dataset.hostdiff === diff)); }
+
+    function renderTabs() {
+      document.getElementById("mpTabHostBtn").classList.toggle("active", mpTab === "HOST");
+      document.getElementById("mpTabPlayBtn").classList.toggle("active", mpTab === "PLAY");
+      document.getElementById("hostSetupCard").style.display = mpTab === "HOST" && !activeRoomCode ? "block" : "none";
+      document.getElementById("hostLiveCard").style.display = mpTab === "HOST" && activeRoomCode ? "block" : "none";
+      document.getElementById("playJoinCard").style.display = mpTab === "PLAY" ? "block" : "none";
+    }
+
+    function subscribeRoom(code) {
+      if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+      roomUnsub = onValue(ref(db, `ptp_rooms/${code}`), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.val();
+        const players = Object.values(data.players || {});
+        const list = document.getElementById("hostPlayersList");
+        list.innerHTML = players.length
+          ? players.map(p => `<div class="mp-player-row"><span>${p.username}</span><span class="mp-score-pill">${p.score || 0} pts</span></div>`).join("")
+          : `<div class="mp-player-row"><span>Waiting for players to join...</span></div>`;
+      }, () => {});
+    }
+
+    async function createHostRoom() {
+      const btn = document.getElementById("createHostRoomBtn");
+      const note = document.getElementById("hostStatusNote");
+      btn.disabled = true;
+      btn.textContent = "CREATING...";
+      note.textContent = "";
+
+      const code = generateRoomCode();
+      let hostLabel = "mobile-host";
+      let uid = "local_" + Date.now();
+
+      try {
+        if (!auth.currentUser) {
+          const cred = await signInWithPopup(auth, googleProvider);
+          if (cred?.user) {
+            uid = cred.user.uid;
+            hostLabel = cred.user.email || cred.user.displayName || hostLabel;
+          }
+        } else {
+          uid = auth.currentUser.uid;
+          hostLabel = auth.currentUser.email || hostLabel;
+        }
+      } catch (authErr) {
+        note.textContent = `Auth fallback active (${authErr?.code || "popup blocked"}). Trying room write...`;
+      }
+
+      const payload = {
+        code,
+        hostUid: uid,
+        hostEmail: hostLabel,
+        section: hostSection,
+        difficulty: hostDiff,
+        status: "LOBBY",
+        createdAt: Date.now(),
+        players: {},
+        events: {}
+      };
+
+      try {
+        await set(ref(db, `ptp_rooms/${code}`), payload);
+        subscribeRoom(code);
+        showToast(`Room ${code} created on Firebase!`);
+      } catch (dbErr) {
+        localStorage.setItem(`ptp_local_room_${code}`, JSON.stringify(payload));
+        note.textContent = `Firebase blocked write (${dbErr?.code || "permission/auth"}). Created local fallback room ${code}.`;
+        showToast(`Local room ${code} ready!`);
+      } finally {
+        activeRoomCode = code;
+        document.getElementById("hostRoomCodeDisplay").textContent = code;
+        document.getElementById("hostRoomMeta").textContent = `${SECTION_LABELS[hostSection]} • ${hostDiff} • ${hostLabel}`;
+        document.getElementById("hostInviteLinkInput").value = buildRoomInviteLink(code);
+        renderTabs();
+        btn.disabled = false;
+        btn.textContent = "CREATE ROOM & CODE LINK ▶";
+      }
+    }
+
+    async function joinHostRoom() {
+      const code = (document.getElementById("joinRoomCodeInput").value || "").trim().toUpperCase();
+      if (!code) { showToast("Enter a room code"); return; }
+      try {
+        const snap = await get(ref(db, `ptp_rooms/${code}`));
+        if (snap.exists()) {
+          document.getElementById("playLobbyStatus").textContent = `Connected to Firebase room ${code}!`;
+          return;
+        }
+      } catch {}
+      const local = localStorage.getItem(`ptp_local_room_${code}`);
+      document.getElementById("playLobbyStatus").textContent = local
+        ? `Connected to fallback room ${code}!`
+        : `Room ${code} not found.`;
+    }
+
+    function copyHostCode() {
+      if (!activeRoomCode) return;
+      navigator.clipboard?.writeText(activeRoomCode).then(() => showToast(`Copied ${activeRoomCode}`));
+    }
+    function copyHostInviteLink() {
+      if (!activeRoomCode) return;
+      navigator.clipboard?.writeText(buildRoomInviteLink(activeRoomCode)).then(() => showToast("Invite link copied!"));
+    }
+    function newHostRoom() {
+      if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+      activeRoomCode = null;
+      document.getElementById("hostStatusNote").textContent = "";
+      renderTabs();
+    }
+
+    document.getElementById("createHostRoomBtn").addEventListener("click", createHostRoom);
+
+    Object.assign(window, {
+      showView, openMultiplayer, switchMultiplayerTab, selectHostSection, selectHostDiff,
+      joinHostRoom, copyHostCode, copyHostInviteLink, newHostRoom
+    });
+
+    setTimeout(() => {
+      document.getElementById("loadingBarFill").style.width = "100%";
+      document.getElementById("loadingScreen").classList.add("hidden");
+    }, 350);
+  </script>
+</body>
+</html>
