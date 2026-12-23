@@ -302,6 +302,32 @@
       gap: 12px;
     }
 
+    .daily-sub-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .daily-sub-btn {
+      border-radius: 14px;
+      padding: 12px 12px;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: transform 0.15s, border-color 0.15s;
+      border: 2.5px solid #cbd5e1;
+    }
+
+    .daily-sub-btn:hover { transform: translateY(-2px); border-color: #fde047; }
+    .daily-sub-btn.host-btn { background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); border-color: #c4b5fd; }
+    .daily-sub-btn.play-btn { background: linear-gradient(135deg, #059669 0%, #047857 100%); border-color: #6ee7b7; }
+    .daily-sub-btn .ds-title { font-family: 'Titan One', cursive; font-size: 1.02rem; letter-spacing: 0.5px; }
+    .daily-sub-btn .ds-tag { font-size: 0.68rem; font-weight: 800; opacity: 0.92; }
+
     .stats-sub-btn {
       background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
       border: 3px solid #93c5fd;
@@ -317,18 +343,8 @@
       box-shadow: 0 8px 18px rgba(29, 78, 216, 0.25);
     }
 
-    .stats-sub-btn:hover {
-      transform: translateY(-2px);
-      border-color: #fde047;
-    }
-
-    .stats-sub-btn-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-align: left;
-    }
-
+    .stats-sub-btn:hover { transform: translateY(-2px); border-color: #fde047; }
+    .stats-sub-btn-left { display: flex; align-items: center; gap: 10px; text-align: left; }
     .stats-sub-btn .sb-icon { font-size: 1.45rem; }
     .stats-sub-btn .sb-title { font-family: 'Titan One', cursive; font-size: 1.1rem; letter-spacing: 0.5px; display: block; }
     .stats-sub-btn .sb-sub { font-size: 0.74rem; font-weight: 700; color: #dbeafe; display: block; }
@@ -360,12 +376,7 @@
       gap: 8px;
     }
 
-    .menu-card:hover {
-      transform: translateY(-4px);
-      border-color: #fde047;
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
-    }
-
+    .menu-card:hover { transform: translateY(-4px); border-color: #fde047; box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45); }
     .menu-card-icon { font-size: 2.2rem; }
     .menu-card h2 { font-family: 'Titan One', cursive; font-size: 1.35rem; color: #ffffff; letter-spacing: 0.5px; }
     .menu-card p { font-size: 0.83rem; color: #94a3b8; line-height: 1.38; }
@@ -384,60 +395,18 @@
       flex-wrap: wrap;
     }
 
-    .share-strip span {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: #cbd5e1;
-      text-align: left;
-    }
-
-    .share-btn {
-      font-family: 'Titan One', cursive;
-      font-size: 0.86rem;
-      padding: 9px 16px;
-      border-radius: 10px;
-      border: 2px solid #fde047;
-      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-      color: #ffffff;
-      cursor: pointer;
-      letter-spacing: 0.5px;
-    }
+    .share-strip span { font-size: 0.82rem; font-weight: 800; color: #cbd5e1; text-align: left; }
+    .share-btn { font-family: 'Titan One', cursive; font-size: 0.86rem; padding: 9px 16px; border-radius: 10px; border: 2px solid #fde047; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; cursor: pointer; letter-spacing: 0.5px; }
 
     /* FREE PLAY SECTION + DIFFICULTY PANEL */
-    .mode-select-panel {
-      max-width: 720px;
-      margin: 0 auto;
-      background: #1e293b;
-      border: 3px solid #334155;
-      border-radius: 18px;
-      padding: 18px;
-      display: none;
-    }
-
+    .mode-select-panel { max-width: 720px; margin: 0 auto; background: #1e293b; border: 3px solid #334155; border-radius: 18px; padding: 18px; display: none; }
     .mode-select-panel.open { display: block; }
     .panel-step-label { font-family: 'Titan One', cursive; color: #fde047; font-size: 1.05rem; margin-bottom: 10px; letter-spacing: 0.5px; text-align: left; }
 
-    .section-pills {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
+    .section-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
     @media (max-width: 540px) { .section-pills { grid-template-columns: 1fr; } }
 
-    .section-pill-btn {
-      font-family: 'Titan One', cursive;
-      font-size: 0.92rem;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 2px solid #475569;
-      background: #0f172a;
-      color: #cbd5e1;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
+    .section-pill-btn { font-family: 'Titan One', cursive; font-size: 0.92rem; padding: 10px 12px; border-radius: 11px; border: 2px solid #475569; background: #0f172a; color: #cbd5e1; cursor: pointer; transition: all 0.15s; }
     .section-pill-btn.active { background: #d98d06; border-color: #fef08a; color: #ffffff; }
 
     .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -453,152 +422,124 @@
     .bg-hard { background: #ea580c; border-bottom: 4px solid #7c2d12; }
     .bg-challenge { background: #dc2626; border-bottom: 4px solid #7f1d1d; }
 
-    /* STATS VIEW & DAILY ANALYTICS */
-    .stats-view { padding: 20px; background: #0f172a; }
+    /* HOST & PLAY LOBBY VIEW */
+    .mp-view { padding: 20px; background: #0f172a; }
+    .mp-card { max-width: 680px; margin: 0 auto; background: #1e293b; border: 3px solid #334155; border-radius: 18px; padding: 20px; }
+    .mp-title { font-family: 'Titan One', cursive; font-size: 1.45rem; color: #fde047; margin-bottom: 6px; text-align: center; }
+    .mp-sub { font-size: 0.86rem; color: #cbd5e1; text-align: center; margin-bottom: 16px; line-height: 1.4; }
 
-    .google-gate-box {
-      background: #1e293b;
-      border: 3px solid #334155;
-      border-radius: 18px;
-      padding: 28px 20px;
+    .mp-code-box {
+      background: #070d18;
+      border: 2px dashed #fde047;
+      border-radius: 14px;
+      padding: 14px;
       text-align: center;
-      max-width: 520px;
-      margin: 12px auto;
+      margin-bottom: 16px;
     }
 
+    .mp-code-value {
+      font-family: 'Titan One', cursive;
+      font-size: 2rem;
+      color: #fde047;
+      letter-spacing: 4px;
+    }
+
+    .mp-input-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+    .mp-code-input {
+      background: #070d18;
+      border: 2px solid #475569;
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: #ffffff;
+      font-family: 'Titan One', cursive;
+      font-size: 1.3rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      width: 220px;
+      text-align: center;
+    }
+
+    .mp-primary-btn {
+      font-family: 'Titan One', cursive;
+      font-size: 1.05rem;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      border-bottom: 4px solid #14532d;
+      color: #ffffff;
+      cursor: pointer;
+      letter-spacing: 0.6px;
+    }
+
+    .mp-player-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 16px; max-height: 220px; overflow-y: auto; }
+    .mp-player-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      border: 1.5px solid #334155;
+      border-radius: 12px;
+      padding: 9px 12px;
+    }
+
+    .mp-player-left { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 0.9rem; }
+    .mp-player-left img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid #fde047; background: #1e293b; }
+    .mp-avatar-fallback { width: 30px; height: 30px; border-radius: 50%; background: #d98d06; color: #0f172a; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; }
+    .mp-score-pill { font-family: 'Titan One', cursive; color: #4ade80; font-size: 0.95rem; }
+
+    /* HOST LIVE SPECTATOR DASHBOARD */
+    .host-live-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 720px) { .host-live-grid { grid-template-columns: 1fr; } }
+
+    .leaderboard-box {
+      background: #070d18;
+      border: 2px solid #fde047;
+      border-radius: 16px;
+      padding: 16px;
+      margin: 12px 0 16px;
+      text-align: left;
+    }
+
+    .leaderboard-box h3 { font-family: 'Titan One', cursive; color: #fde047; font-size: 1.2rem; text-align: center; margin-bottom: 10px; }
+
+    /* STATS VIEW & DAILY ANALYTICS */
+    .stats-view { padding: 20px; background: #0f172a; }
+    .google-gate-box { background: #1e293b; border: 3px solid #334155; border-radius: 18px; padding: 28px 20px; text-align: center; max-width: 520px; margin: 12px auto; }
     .google-gate-box h2 { font-family: 'Titan One', cursive; font-size: 1.5rem; color: #fde047; margin-bottom: 8px; }
     .google-gate-box p { font-size: 0.9rem; color: #cbd5e1; line-height: 1.45; margin-bottom: 18px; }
     .gsi-btn-wrap { display: flex; justify-content: center; align-items: center; min-height: 46px; }
 
-    .google-signin-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      background: #ffffff;
-      color: #0f172a;
-      border: 2px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 11px 18px;
-      font-family: 'Inter', sans-serif;
-      font-weight: 800;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
+    .google-signin-btn { display: inline-flex; align-items: center; gap: 10px; background: #ffffff; color: #0f172a; border: 2px solid #cbd5e1; border-radius: 10px; padding: 11px 18px; font-family: 'Inter', sans-serif; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
 
-    .stats-top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      background: #1e293b;
-      border: 2px solid #334155;
-      border-radius: 14px;
-      padding: 12px 16px;
-      margin-bottom: 16px;
-    }
-
+    .stats-top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; }
     .stats-user-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.9rem; color: #fde047; }
     .stats-user-label img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
     .signout-btn { background: #334155; color: #f8fafc; border: none; border-radius: 8px; padding: 7px 12px; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
 
     .stats-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
     @media (max-width: 600px) { .stats-kpi-grid { grid-template-columns: 1fr 1fr; } }
-
     .stat-card { background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 14px 12px; text-align: center; }
     .stat-card .sc-label { font-size: 0.72rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
     .stat-card .sc-value { font-family: 'Titan One', cursive; font-size: 1.45rem; color: #fde047; }
     .stat-card .sc-sub { font-size: 0.74rem; color: #cbd5e1; font-weight: 700; margin-top: 2px; }
 
-    .daily-graphs-section {
-      background: #162033;
-      border: 2px solid #d98d06;
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
+    .daily-graphs-section { background: #162033; border: 2px solid #d98d06; border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .daily-graphs-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .daily-graphs-header h3 { font-family: 'Titan One', cursive; font-size: 1.08rem; color: #fde047; letter-spacing: 0.4px; }
+    .daily-only-pill { font-size: 0.72rem; font-weight: 900; background: rgba(217, 141, 6, 0.22); color: #fde68a; border: 1px solid #d98d06; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; }
 
-    .daily-graphs-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .daily-graphs-header h3 {
-      font-family: 'Titan One', cursive;
-      font-size: 1.08rem;
-      color: #fde047;
-      letter-spacing: 0.4px;
-    }
-
-    .daily-only-pill {
-      font-size: 0.72rem;
-      font-weight: 900;
-      background: rgba(217, 141, 6, 0.22);
-      color: #fde68a;
-      border: 1px solid #d98d06;
-      padding: 4px 10px;
-      border-radius: 999px;
-      text-transform: uppercase;
-    }
-
-    .graphs-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-    }
-
+    .graphs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     @media (max-width: 720px) { .graphs-grid { grid-template-columns: 1fr; } }
 
-    .graph-card {
-      background: #0f172a;
-      border: 2px solid #334155;
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .graph-card h4 {
-      font-family: 'Titan One', cursive;
-      font-size: 0.92rem;
-      color: #f8fafc;
-      text-align: center;
-    }
-
-    .graph-card canvas {
-      width: 100%;
-      height: auto;
-      border-radius: 10px;
-      background: #070d18;
-      border: 1px solid #1e293b;
-    }
-
-    .graph-legend {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: #cbd5e1;
-      flex-wrap: wrap;
-    }
-
-    .legend-dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      margin-right: 4px;
-    }
+    .graph-card { background: #0f172a; border: 2px solid #334155; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .graph-card h4 { font-family: 'Titan One', cursive; font-size: 0.92rem; color: #f8fafc; text-align: center; }
+    .graph-card canvas { width: 100%; height: auto; border-radius: 10px; background: #070d18; border: 1px solid #1e293b; }
+    .graph-legend { display: flex; justify-content: center; gap: 12px; font-size: 0.72rem; font-weight: 800; color: #cbd5e1; flex-wrap: wrap; }
+    .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
 
     .stats-panels-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 620px) { .stats-panels-grid { grid-template-columns: 1fr; } }
-
     .stats-panel { background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 14px; }
     .stats-panel h3 { font-family: 'Titan One', cursive; font-size: 1rem; color: #fde047; margin-bottom: 10px; letter-spacing: 0.4px; }
     .daily-time-list { display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; }
@@ -648,20 +589,9 @@
     .tracker-bar { background: #1e293b; padding: 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; border-bottom: 2px solid #334155; }
     .tracker-top-row { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .session-badge { font-size: 0.8rem; font-weight: 800; color: #fde047; letter-spacing: 0.5px; text-transform: uppercase; }
-
     .tracker-right-controls { display: flex; align-items: center; gap: 8px; }
 
-    .sound-toggle-btn {
-      background: #0f172a;
-      color: #e2e8f0;
-      border: 2px solid #475569;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
+    .sound-toggle-btn { background: #0f172a; color: #e2e8f0; border: 2px solid #475569; border-radius: 999px; padding: 4px 10px; font-size: 0.75rem; font-weight: 800; cursor: pointer; }
     .timer-badge { font-family: 'Titan One', cursive; font-size: 0.92rem; background: #0f172a; border: 2px solid #475569; color: #38bdf8; padding: 4px 12px; border-radius: 999px; min-width: 94px; text-align: center; }
     .timer-badge.urgent { color: #f87171; border-color: #ef4444; animation: pulseTimer 0.5s infinite alternate; }
     .timer-bar-track { width: 100%; height: 6px; background: #0f172a; border-radius: 999px; overflow: hidden; }
@@ -693,58 +623,21 @@
     .btn-blue { background: #2563eb; border-bottom: 5px solid #1e40af; }
     .btn-next { background: linear-gradient(135deg, #d98d06 0%, #b87807 100%); border-bottom: 5px solid #78350f; display: none; }
 
-    .end-screen {
-      position: absolute;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.97);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 18px 20px;
-      z-index: 20;
-      overflow-y: auto;
-    }
-
+    .end-screen { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.97); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px 20px; z-index: 20; overflow-y: auto; }
     .end-screen h2 { font-family: 'Titan One', cursive; font-size: 1.85rem; color: #fde047; margin-bottom: 6px; }
     .end-screen p { font-size: 0.98rem; margin-bottom: 12px; color: #e2e8f0; }
     .end-circles { display: flex; gap: 7px; margin-bottom: 14px; flex-wrap: wrap; justify-content: center; }
 
-    .end-daily-graph-box {
-      width: 100%;
-      max-width: 360px;
-      background: #070d18;
-      border: 2px solid #d98d06;
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 14px;
-      display: none;
-    }
-
-    .end-daily-graph-box .ed-title {
-      font-family: 'Titan One', cursive;
-      font-size: 0.86rem;
-      color: #fde047;
-      margin-bottom: 6px;
-    }
+    .end-daily-graph-box { width: 100%; max-width: 360px; background: #070d18; border: 2px solid #d98d06; border-radius: 14px; padding: 10px 12px; margin-bottom: 14px; display: none; }
+    .end-daily-graph-box .ed-title { font-family: 'Titan One', cursive; font-size: 0.86rem; color: #fde047; margin-bottom: 6px; }
 
     .end-btn-group { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
     .end-screen button { padding: 12px 20px; font-family: 'Titan One', cursive; font-size: 0.95rem; background: #16a34a; color: #ffffff; border: none; border-bottom: 5px solid #14532d; border-radius: 14px; cursor: pointer; }
     .end-screen button.share-end-btn { background: #2563eb; border-bottom: 5px solid #1e3a8a; }
     .end-screen button.secondary { background: #334155; border-bottom: 5px solid #0f172a; }
 
-    @keyframes shake {
-      0%, 100% { transform: translateX(-50%); }
-      25% { transform: translateX(-54%); }
-      50% { transform: translateX(-46%); }
-      75% { transform: translateX(-52%); }
-    }
-
-    @keyframes pulseTimer {
-      from { transform: scale(1); }
-      to { transform: scale(1.06); }
-    }
+    @keyframes shake { 0%, 100% { transform: translateX(-50%); } 25% { transform: translateX(-54%); } 50% { transform: translateX(-46%); } 75% { transform: translateX(-52%); } }
+    @keyframes pulseTimer { from { transform: scale(1); } to { transform: scale(1.06); } }
   </style>
 </head>
 <body>
@@ -803,6 +696,17 @@
               <p>Starts 01/01/2027! Unlocks strike zone, bar &amp; line consistency graphs.</p>
             </div>
 
+            <div class="daily-sub-actions">
+              <button class="daily-sub-btn host-btn" onclick="openMultiplayer('HOST')">
+                <span class="ds-title">HOST</span>
+                <span id="hostLockLabel" class="ds-tag">🔒 GOOGLE LOGIN</span>
+              </button>
+              <button class="daily-sub-btn play-btn" onclick="openMultiplayer('PLAY')">
+                <span class="ds-title">PLAY</span>
+                <span id="playLockLabel" class="ds-tag">🔒 GOOGLE LOGIN</span>
+              </button>
+            </div>
+
             <button class="stats-sub-btn" onclick="openStatsView()">
               <div class="stats-sub-btn-left">
                 <span class="sb-icon">📊</span>
@@ -835,7 +739,111 @@
       </div>
     </div>
 
-    <!-- 2. STATS VIEW (GOOGLE LOGIN REQUIRED) -->
+    <!-- 2. MULTIPLAYER (HOST / PLAY) VIEW -->
+    <div id="viewMultiplayer" class="view-section">
+      <div class="mp-view">
+        <div id="mpLoginGate" class="google-gate-box">
+          <h2>GOOGLE SIGN-IN REQUIRED</h2>
+          <p>Host and Play multiplayer require a Google account. Your username will be your email prefix (e.g. <strong>jacks8</strong>) and your avatar will be your Google profile photo.</p>
+          <div class="gsi-btn-wrap">
+            <div id="mp_g_id_signin"></div>
+          </div>
+        </div>
+
+        <!-- HOST SETUP -->
+        <div id="hostSetupCard" class="mp-card" style="display:none;">
+          <div class="mp-title">HOST DAILY FACE-OFF</div>
+          <div class="mp-sub">Pick a mode and difficulty, then click PLAY to generate a room code. Hosts watch the live graphs—hosts do not play.</div>
+
+          <div class="panel-step-label">1. SELECT MODE</div>
+          <div class="section-pills">
+            <button class="section-pill-btn active" data-hostsec="PITCHING" onclick="selectHostSection('PITCHING')">BALLS &amp; STRIKES</button>
+            <button class="section-pill-btn" data-hostsec="SAFE_OUT" onclick="selectHostSection('SAFE_OUT')">SAFE OR OUT</button>
+            <button class="section-pill-btn" data-hostsec="FAIR_FOUL" onclick="selectHostSection('FAIR_FOUL')">FAIR OR FOUL</button>
+          </div>
+
+          <div class="panel-step-label">2. SELECT DIFFICULTY</div>
+          <div class="section-pills" style="grid-template-columns: repeat(4, 1fr);">
+            <button class="section-pill-btn active" data-hostdiff="EASY" onclick="selectHostDiff('EASY')">EASY</button>
+            <button class="section-pill-btn" data-hostdiff="MEDIUM" onclick="selectHostDiff('MEDIUM')">MEDIUM</button>
+            <button class="section-pill-btn" data-hostdiff="HARD" onclick="selectHostDiff('HARD')">HARD</button>
+            <button class="section-pill-btn" data-hostdiff="CHALLENGE" onclick="selectHostDiff('CHALLENGE')">CHALLENGE</button>
+          </div>
+
+          <div style="text-align:center; margin-top:14px;">
+            <button class="mp-primary-btn" onclick="createHostRoom()">PLAY (CREATE ROOM CODE) ▶</button>
+          </div>
+        </div>
+
+        <!-- HOST SPECTATOR ROOM (GRAPHS ONLY, NO GAMEPLAY) -->
+        <div id="hostLiveCard" class="mp-card" style="display:none;">
+          <div class="mp-title">HOST SPECTATOR CONSOLE</div>
+          <div class="mp-sub">Hosts do not play. Unlimited players can join with the code below and face off.</div>
+
+          <div class="mp-code-box">
+            <div style="font-size:0.76rem; font-weight:800; color:#94a3b8; text-transform:uppercase;">ROOM CODE</div>
+            <div id="hostRoomCodeDisplay" class="mp-code-value">------</div>
+            <div id="hostRoomMeta" style="font-size:0.82rem; font-weight:800; color:#cbd5e1; margin-top:4px;"></div>
+          </div>
+
+          <div class="host-live-grid">
+            <div class="graph-card">
+              <h4>STRIKE ZONE</h4>
+              <canvas id="hostStrikeZoneCanvas" width="210" height="190"></canvas>
+            </div>
+            <div class="graph-card">
+              <h4>SAFE / OUT BAR GRAPH</h4>
+              <canvas id="hostSafeOutBarCanvas" width="210" height="190"></canvas>
+            </div>
+            <div class="graph-card">
+              <h4>FAIR / FOUL LINE GRAPH</h4>
+              <canvas id="hostFairFoulLineCanvas" width="210" height="190"></canvas>
+            </div>
+          </div>
+
+          <div class="panel-step-label">PLAYERS IN ROOM (UNLIMITED)</div>
+          <div id="hostPlayersList" class="mp-player-list"></div>
+
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <button id="hostStartMatchBtn" class="mp-primary-btn" onclick="startHostedMatch()">START FACE-OFF ▶</button>
+            <button class="signout-btn" style="padding:12px 18px;" onclick="endHostedMatchToLeaderboard()">SHOW LEADERBOARD</button>
+            <button class="signout-btn" style="padding:12px 18px;" onclick="showView('MENU')">MAIN MENU</button>
+          </div>
+
+          <div id="hostLeaderboardBox" class="leaderboard-box" style="display:none;">
+            <h3>FINAL FACE-OFF LEADERBOARD</h3>
+            <div id="hostLeaderboardList" class="mp-player-list"></div>
+            <div style="text-align:center;">
+              <button class="mp-primary-btn" onclick="showView('MENU')">MAIN MENU</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PLAY JOIN ROOM -->
+        <div id="playJoinCard" class="mp-card" style="display:none;">
+          <div class="mp-title">JOIN HOST ROOM</div>
+          <div class="mp-sub">Enter the host's code to join the unlimited face-off as <strong id="playUsernamePreview"></strong>.</div>
+
+          <div class="mp-input-row">
+            <input id="joinRoomCodeInput" class="mp-code-input" maxlength="6" placeholder="CODE" />
+            <button class="mp-primary-btn" onclick="joinHostRoom()">JOIN ROOM ▶</button>
+          </div>
+
+          <div id="playLobbyStatus" class="mp-sub" style="color:#fde047; font-weight:800;"></div>
+          <div id="playLobbyPlayers" class="mp-player-list"></div>
+
+          <div id="playLeaderboardBox" class="leaderboard-box" style="display:none;">
+            <h3>FINAL FACE-OFF LEADERBOARD</h3>
+            <div id="playLeaderboardList" class="mp-player-list"></div>
+            <div style="text-align:center;">
+              <button class="mp-primary-btn" onclick="showView('MENU')">MAIN MENU</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. STATS VIEW (GOOGLE LOGIN REQUIRED) -->
     <div id="viewStats" class="view-section">
       <div class="stats-view">
         <div id="statsLoginGate" class="google-gate-box">
@@ -943,7 +951,7 @@
       </div>
     </div>
 
-    <!-- 3. DAILY CALENDAR VIEW -->
+    <!-- 4. DAILY CALENDAR VIEW -->
     <div id="viewCalendar" class="view-section">
       <div class="calendar-view">
         <div class="cal-launch-banner">
@@ -974,7 +982,7 @@
       </div>
     </div>
 
-    <!-- 4. GAMEPLAY VIEW -->
+    <!-- 5. GAMEPLAY VIEW -->
     <div id="viewGame" class="view-section">
       <div class="tracker-bar">
         <div class="tracker-top-row">
@@ -1005,10 +1013,15 @@
             <canvas id="endDailyGraphCanvas" width="320" height="175"></canvas>
           </div>
 
+          <div id="matchLeaderboardBox" class="leaderboard-box" style="display:none; width:100%; max-width:440px;">
+            <h3>FINAL FACE-OFF LEADERBOARD</h3>
+            <div id="matchLeaderboardList" class="mp-player-list"></div>
+          </div>
+
           <div class="end-btn-group">
             <button id="endPrimaryBtn" onclick="handleEndPrimary()">PLAY AGAIN</button>
             <button class="share-end-btn" onclick="shareScoreCard()">SHARE SCORE</button>
-            <button class="secondary" onclick="goBack()">BACK</button>
+            <button class="secondary" onclick="showView('MENU')">MAIN MENU</button>
           </div>
         </div>
       </div>
@@ -1040,7 +1053,9 @@
       getDatabase,
       ref,
       get,
-      set
+      set,
+      update,
+      onValue
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
     const firebaseConfig = {
@@ -1054,9 +1069,7 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    isSupported().then((ok) => {
-      if (ok) getAnalytics(app);
-    }).catch(() => {});
+    isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
 
     const auth = getAuth(app);
     const db = getDatabase(app);
@@ -1065,6 +1078,11 @@
     function getUserCloudKey(user) {
       const rawId = (user && (user.uid || user.sub || user.email)) ? String(user.uid || user.sub || user.email).toLowerCase() : "";
       return rawId.replace(/[.#$\[\]]/g, "_");
+    }
+
+    function getEmailUsername(email) {
+      if (!email) return "player";
+      return String(email).split("@")[0].trim() || "player";
     }
 
     function mergeStatsObjects(localObj, cloudObj) {
@@ -1102,14 +1120,8 @@
       const key = getUserCloudKey(googleUser);
       if (!key) return;
       try {
-        await set(ref(db, `ptp_users/${key}/stats`), {
-          ...statsData,
-          updatedAt: Date.now(),
-          email: googleUser.email
-        });
-      } catch (err) {
-        console.warn("Cloud stats push skipped:", err);
-      }
+        await set(ref(db, `ptp_users/${key}/stats`), { ...statsData, updatedAt: Date.now(), email: googleUser.email });
+      } catch (err) { console.warn("Cloud stats push skipped:", err); }
     }
 
     async function pullAndMergeCloudStats() {
@@ -1124,9 +1136,7 @@
           renderStatsView();
         }
         await pushStatsToCloud();
-      } catch (err) {
-        console.warn("Cloud stats pull skipped:", err);
-      }
+      } catch (err) { console.warn("Cloud stats pull skipped:", err); }
     }
 
     const canvas = document.getElementById('fieldCanvas');
@@ -1205,11 +1215,20 @@
     const FIRST_DAILY_DATE_STR = '2027-01-01';
 
     let currentView = 'MENU';
-    let gameType = 'FREE';
+    let gameType = 'FREE'; // FREE | DAILY | MATCH
     let section = 'PITCHING';
     let calSection = 'PITCHING';
     let difficulty = 'EASY';
     let selectedDailyDateStr = FIRST_DAILY_DATE_STR;
+
+    // Multiplayer state
+    let mpTab = 'HOST'; // HOST | PLAY
+    let hostSection = 'PITCHING';
+    let hostDiff = 'EASY';
+    let activeRoomCode = null;
+    let roomUnsubscribe = null;
+    let latestRoomData = null;
+    let matchStartedForPlayer = false;
 
     let calViewYear = 2027;
     let calViewMonth = 0;
@@ -1235,17 +1254,16 @@
     const STATS_STORAGE_KEY = 'ptp_umpire_stats_v1';
     const DAILY_ANALYTICS_KEY = 'ptp_daily_analytics_v1';
 
-    // Crowd audio clips & exact timestamp windows
     const CROWD_CLIPS = {
       wrong: {
         url: 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/7278e74e01cdc1af21585006266a9ff7608d212a/freesound_community-crowd-large-outrage-then-booing-reaction-hockey-game-2011-25915.mp3',
-        startSec: 17, // 0:17
-        endSec: 21    // 0:21
+        startSec: 17,
+        endSec: 21
       },
       correct: {
         url: 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/7278e74e01cdc1af21585006266a9ff7608d212a/vishiv-crowd-cheering-in-stadium-435357.mp3',
-        startSec: 23, // 0:23
-        endSec: 30    // 0:30
+        startSec: 23,
+        endSec: 30
       }
     };
 
@@ -1279,24 +1297,14 @@
       soundEnabled = !soundEnabled;
       const btn = document.getElementById('soundToggleBtn');
       if (btn) btn.textContent = soundEnabled ? '🔊 SFX ON' : '🔇 SFX OFF';
-      if (!soundEnabled) {
-        stopCrowdAudio();
-      }
+      if (!soundEnabled) stopCrowdAudio();
       showToast(soundEnabled ? 'Umpire SFX enabled' : 'Umpire SFX muted');
     }
 
     function stopCrowdAudio() {
-      if (crowdStopTimer) {
-        clearTimeout(crowdStopTimer);
-        crowdStopTimer = null;
-      }
+      if (crowdStopTimer) { clearTimeout(crowdStopTimer); crowdStopTimer = null; }
       ['wrong', 'correct'].forEach(key => {
-        const el = crowdAudioElements[key];
-        if (el) {
-          try {
-            el.pause();
-          } catch {}
-        }
+        try { crowdAudioElements[key]?.pause(); } catch {}
       });
     }
 
@@ -1307,94 +1315,39 @@
           if (!Ctx) return;
           audioCtx = new Ctx();
         }
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        if (type === 'correct') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(587.33, now);
-          osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-          osc.start(now);
-          osc.stop(now + 0.19);
-        } else {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(220, now);
-          osc.frequency.linearRampToValueAtTime(140, now + 0.22);
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-          osc.start(now);
-          osc.stop(now + 0.25);
-        }
+        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === 'correct') { osc.type = 'triangle'; osc.frequency.setValueAtTime(587.33, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.14); gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18); osc.start(now); osc.stop(now + 0.19); }
+        else { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(220, now); osc.frequency.linearRampToValueAtTime(140, now + 0.22); gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24); osc.start(now); osc.stop(now + 0.25); }
       } catch {}
     }
 
     function playCue(type) {
       if (!soundEnabled) return;
       stopCrowdAudio();
-
-      const cfg = CROWD_CLIPS[type];
-      const audioEl = crowdAudioElements[type];
-      if (!cfg || !audioEl) {
-        playSynthFallback(type);
-        return;
-      }
-
+      const cfg = CROWD_CLIPS[type], audioEl = crowdAudioElements[type];
+      if (!cfg || !audioEl) { playSynthFallback(type); return; }
       const durationMs = Math.max(500, (cfg.endSec - cfg.startSec) * 1000);
-
       const startFromTimestamp = () => {
         try {
-          if (audioEl.duration && isFinite(audioEl.duration) && cfg.startSec < audioEl.duration) {
-            audioEl.currentTime = cfg.startSec;
-          } else {
-            audioEl.currentTime = cfg.startSec;
-          }
-          const playPromise = audioEl.play();
-          if (playPromise && typeof playPromise.then === 'function') {
-            playPromise.then(() => {
-              crowdStopTimer = setTimeout(() => {
-                try { audioEl.pause(); } catch {}
-              }, durationMs);
-            }).catch(() => {
-              playSynthFallback(type);
-            });
-          } else {
-            crowdStopTimer = setTimeout(() => {
-              try { audioEl.pause(); } catch {}
-            }, durationMs);
-          }
-        } catch {
-          playSynthFallback(type);
-        }
+          audioEl.currentTime = cfg.startSec;
+          const p = audioEl.play();
+          if (p && typeof p.then === 'function') p.then(() => { crowdStopTimer = setTimeout(() => { try { audioEl.pause(); } catch {} }, durationMs); }).catch(() => playSynthFallback(type));
+          else crowdStopTimer = setTimeout(() => { try { audioEl.pause(); } catch {} }, durationMs);
+        } catch { playSynthFallback(type); }
       };
-
-      if (audioEl.readyState >= 1) {
-        startFromTimestamp();
-      } else {
-        const onMeta = () => {
-          audioEl.removeEventListener('loadedmetadata', onMeta);
-          startFromTimestamp();
-        };
+      if (audioEl.readyState >= 1) startFromTimestamp();
+      else {
+        const onMeta = () => { audioEl.removeEventListener('loadedmetadata', onMeta); startFromTimestamp(); };
         audioEl.addEventListener('loadedmetadata', onMeta);
-        audioEl.addEventListener('error', () => {
-          audioEl.removeEventListener('loadedmetadata', onMeta);
-          playSynthFallback(type);
-        }, { once: true });
+        audioEl.addEventListener('error', () => { audioEl.removeEventListener('loadedmetadata', onMeta); playSynthFallback(type); }, { once: true });
         audioEl.load();
       }
     }
 
     function shareInviteCard() {
       const text = `Can you beat my umpire calls on Protect The Plate? Daily Challenges unlock strike zone, safe/out bar & fair/foul line graphs: ${window.location.href}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('Challenge link copied!')).catch(() => showToast('Share link ready!'));
-      } else {
-        showToast('Share link ready!');
-      }
+      navigator.clipboard?.writeText(text).then(() => showToast('Challenge link copied!')).catch(() => showToast('Share link ready!'));
     }
 
     function shareScoreCard() {
@@ -1402,10 +1355,262 @@
       const emojiRow = results.map(r => r ? '🟩' : '🟥').join('');
       const modeText = gameType === 'DAILY'
         ? `Daily (${formatDisplayDate(selectedDailyDateStr)}) ${SECTION_LABELS[section]} ${difficulty}`
-        : `Free Play ${SECTION_LABELS[section]} ${difficulty}`;
+        : (gameType === 'MATCH' ? `Face-Off Room ${activeRoomCode}` : `Free Play ${SECTION_LABELS[section]} ${difficulty}`);
       const text = `PROTECT THE PLATE\n${modeText}: ${correctCount}/${TOTAL_PLAYS}\n${emojiRow}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('Score card copied!')).catch(() => showToast('Score card copied!'));
+      navigator.clipboard?.writeText(text).then(() => showToast('Score card copied!')).catch(() => showToast('Score card copied!'));
+    }
+
+    /* MULTIPLAYER (HOST / PLAY) */
+    function openMultiplayer(tab) {
+      mpTab = tab;
+      showView('MULTIPLAYER');
+      renderMultiplayerView();
+    }
+
+    function selectHostSection(sec) {
+      hostSection = sec;
+      document.querySelectorAll('[data-hostsec]').forEach(b => b.classList.toggle('active', b.dataset.hostsec === sec));
+    }
+
+    function selectHostDiff(diff) {
+      hostDiff = diff;
+      document.querySelectorAll('[data-hostdiff]').forEach(b => b.classList.toggle('active', b.dataset.hostdiff === diff));
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function renderPlayerRow(p, rank = null) {
+      const row = document.createElement('div');
+      row.className = 'mp-player-row';
+      const initial = (p.username || 'P').charAt(0).toUpperCase();
+      const avatarHtml = p.picture
+        ? `<img src="${p.picture}" alt="${p.username}" onerror="this.style.display='none'" />`
+        : `<span class="mp-avatar-fallback">${initial}</span>`;
+      const rankLabel = rank !== null ? `#${rank + 1} ` : '';
+      const progress = `${p.answered || 0}/${TOTAL_PLAYS}`;
+      row.innerHTML = `
+        <div class="mp-player-left">${avatarHtml}<span>${rankLabel}${p.username}</span></div>
+        <span class="mp-score-pill">${p.score || 0} pts (${progress})</span>
+      `;
+      return row;
+    }
+
+    function renderLeaderboardList(containerId, playersObj) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = '';
+      const arr = Object.values(playersObj || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
+      if (arr.length === 0) {
+        el.innerHTML = '<div class="mp-player-row"><span>No players yet</span></div>';
+        return;
+      }
+      arr.forEach((p, idx) => el.appendChild(renderPlayerRow(p, idx)));
+    }
+
+    function subscribeToRoom(code) {
+      if (roomUnsubscribe) { roomUnsubscribe(); roomUnsubscribe = null; }
+      const roomRef = ref(db, `ptp_rooms/${code}`);
+      roomUnsubscribe = onValue(roomRef, (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.val();
+        latestRoomData = data;
+
+        const playersObj = data.players || {};
+        const playersArr = Object.values(playersObj);
+
+        if (currentView === 'MULTIPLAYER' && mpTab === 'HOST') {
+          document.getElementById('hostRoomCodeDisplay').textContent = code;
+          document.getElementById('hostRoomMeta').textContent = `${SECTION_LABELS[data.section]} • ${data.difficulty} • Status: ${data.status}`;
+          const listEl = document.getElementById('hostPlayersList');
+          listEl.innerHTML = '';
+          playersArr.forEach(p => listEl.appendChild(renderPlayerRow(p)));
+
+          const events = Object.values(data.events || {});
+          const pitches = events.filter(e => e.section === 'PITCHING').map(e => ({ x: e.x, y: e.y, correct: e.correct }));
+          const safeOut = events.filter(e => e.section === 'SAFE_OUT').map(e => ({ actual: e.actual, correct: e.correct }));
+          const fairFoul = events.filter(e => e.section === 'FAIR_FOUL').map(e => ({ actual: e.actual, correct: e.correct }));
+
+          drawDailyStrikeZoneGraph(document.getElementById('hostStrikeZoneCanvas'), pitches);
+          drawSafeOutBarGraph(document.getElementById('hostSafeOutBarCanvas'), safeOut);
+          drawFairFoulLineGraph(document.getElementById('hostFairFoulLineCanvas'), fairFoul);
+
+          if (data.status === 'ENDED') {
+            document.getElementById('hostLeaderboardBox').style.display = 'block';
+            renderLeaderboardList('hostLeaderboardList', playersObj);
+          }
+        }
+
+        if (currentView === 'MULTIPLAYER' && mpTab === 'PLAY') {
+          const lobbyPlayers = document.getElementById('playLobbyPlayers');
+          lobbyPlayers.innerHTML = '';
+          playersArr.forEach(p => lobbyPlayers.appendChild(renderPlayerRow(p)));
+
+          if (data.status === 'ACTIVE' && !matchStartedForPlayer) {
+            matchStartedForPlayer = true;
+            launchFaceOffMatch(code, data);
+          } else if (data.status === 'ENDED') {
+            document.getElementById('playLeaderboardBox').style.display = 'block';
+            renderLeaderboardList('playLeaderboardList', playersObj);
+          }
+        }
+
+        if (currentView === 'GAME' && gameType === 'MATCH' && activeRoomCode === code) {
+          renderLeaderboardList('matchLeaderboardList', playersObj);
+          if (data.status === 'ENDED') {
+            document.getElementById('matchLeaderboardBox').style.display = 'block';
+            endScreen.style.display = 'flex';
+          }
+        }
+      });
+    }
+
+    async function createHostRoom() {
+      if (!googleUser || !googleUser.email) return;
+      const code = generateRoomCode();
+      activeRoomCode = code;
+      const hostUsername = getEmailUsername(googleUser.email);
+
+      try {
+        await set(ref(db, `ptp_rooms/${code}`), {
+          code,
+          hostEmail: googleUser.email,
+          hostUsername,
+          section: hostSection,
+          difficulty: hostDiff,
+          status: 'LOBBY',
+          createdAt: Date.now(),
+          players: {},
+          events: {}
+        });
+        document.getElementById('hostSetupCard').style.display = 'none';
+        document.getElementById('hostLiveCard').style.display = 'block';
+        document.getElementById('hostLeaderboardBox').style.display = 'none';
+        subscribeToRoom(code);
+        showToast(`Room ${code} created!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Could not create room. Check Firebase rules.');
+      }
+    }
+
+    async function startHostedMatch() {
+      if (!activeRoomCode) return;
+      await update(ref(db, `ptp_rooms/${activeRoomCode}`), { status: 'ACTIVE', startedAt: Date.now() });
+      showToast('Face-off started!');
+    }
+
+    async function endHostedMatchToLeaderboard() {
+      if (!activeRoomCode) return;
+      await update(ref(db, `ptp_rooms/${activeRoomCode}`), { status: 'ENDED', endedAt: Date.now() });
+    }
+
+    async function joinHostRoom() {
+      if (!googleUser || !googleUser.email) return;
+      const code = (document.getElementById('joinRoomCodeInput').value || '').trim().toUpperCase();
+      if (!code) { showToast('Enter a room code'); return; }
+
+      try {
+        const snap = await get(ref(db, `ptp_rooms/${code}`));
+        if (!snap.exists()) { showToast('Room not found'); return; }
+        const data = snap.val();
+        activeRoomCode = code;
+        matchStartedForPlayer = false;
+
+        const userKey = getUserCloudKey(googleUser);
+        const username = getEmailUsername(googleUser.email);
+
+        await set(ref(db, `ptp_rooms/${code}/players/${userKey}`), {
+          uid: userKey,
+          username,
+          picture: googleUser.picture || '',
+          score: 0,
+          answered: 0,
+          finished: false,
+          joinedAt: Date.now()
+        });
+
+        document.getElementById('playLobbyStatus').textContent = `Joined ${code} (${SECTION_LABELS[data.section]} • ${data.difficulty}). Waiting for host to start...`;
+        document.getElementById('playLeaderboardBox').style.display = 'none';
+        subscribeToRoom(code);
+
+        if (data.status === 'ACTIVE') {
+          matchStartedForPlayer = true;
+          launchFaceOffMatch(code, data);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to join room');
+      }
+    }
+
+    function launchFaceOffMatch(code, roomData) {
+      gameType = 'MATCH';
+      activeRoomCode = code;
+      section = roomData.section || 'PITCHING';
+      difficulty = roomData.difficulty || 'EASY';
+      sessionBadge.textContent = `FACE-OFF (${code}) • ${SECTION_LABELS[section]} • ${difficulty}`;
+      configureCallButtonsForSection();
+      showView('GAME');
+      initGameplay();
+    }
+
+    async function pushMatchCallTelemetry(playObj, wasCorrect) {
+      if (gameType !== 'MATCH' || !activeRoomCode || !googleUser) return;
+      const userKey = getUserCloudKey(googleUser);
+      const correctCount = results.filter(Boolean).length;
+      const finished = results.length >= TOTAL_PLAYS;
+
+      try {
+        await update(ref(db, `ptp_rooms/${activeRoomCode}/players/${userKey}`), {
+          score: correctCount,
+          answered: results.length,
+          finished
+        });
+        const evId = `${userKey}_${results.length}_${Date.now()}`;
+        await set(ref(db, `ptp_rooms/${activeRoomCode}/events/${evId}`), {
+          section: playObj.section,
+          actual: playObj.actualAnswer,
+          correct: Boolean(wasCorrect),
+          x: playObj.endX || null,
+          y: playObj.endY || null,
+          by: getEmailUsername(googleUser.email),
+          ts: Date.now()
+        });
+      } catch {}
+    }
+
+    function renderMultiplayerView() {
+      const gate = document.getElementById('mpLoginGate');
+      const hostSetup = document.getElementById('hostSetupCard');
+      const hostLive = document.getElementById('hostLiveCard');
+      const playJoin = document.getElementById('playJoinCard');
+
+      if (!googleUser || !googleUser.email) {
+        gate.style.display = 'block';
+        hostSetup.style.display = 'none';
+        hostLive.style.display = 'none';
+        playJoin.style.display = 'none';
+        initGoogleIdentityButton();
+        return;
+      }
+
+      gate.style.display = 'none';
+      const username = getEmailUsername(googleUser.email);
+      document.getElementById('playUsernamePreview').textContent = username;
+
+      if (mpTab === 'HOST') {
+        hostSetup.style.display = activeRoomCode ? 'none' : 'block';
+        hostLive.style.display = activeRoomCode ? 'block' : 'none';
+        playJoin.style.display = 'none';
+      } else {
+        hostSetup.style.display = 'none';
+        hostLive.style.display = 'none';
+        playJoin.style.display = 'block';
       }
     }
 
@@ -1415,306 +1620,113 @@
         const raw = localStorage.getItem(DAILY_ANALYTICS_KEY);
         if (!raw) return fallback;
         const parsed = JSON.parse(raw);
-        return {
-          pitches: Array.isArray(parsed.pitches) ? parsed.pitches : [],
-          safeOut: Array.isArray(parsed.safeOut) ? parsed.safeOut : [],
-          fairFoul: Array.isArray(parsed.fairFoul) ? parsed.fairFoul : []
-        };
-      } catch {
-        return fallback;
-      }
+        return { pitches: parsed.pitches || [], safeOut: parsed.safeOut || [], fairFoul: parsed.fairFoul || [] };
+      } catch { return fallback; }
     }
 
     function recordDailyChallengeAnalytics(playObj, wasCorrect, dateStr, mode) {
       if (gameType !== 'DAILY') return;
-
-      const entry = {
-        dateStr,
-        mode,
-        correct: Boolean(wasCorrect),
-        ts: Date.now()
-      };
-
-      if (playObj.section === 'PITCHING') {
-        dailyAnalytics.pitches.push({ ...entry, x: playObj.endX, y: playObj.endY });
-        if (dailyAnalytics.pitches.length > 180) dailyAnalytics.pitches.shift();
-      } else if (playObj.section === 'SAFE_OUT') {
-        dailyAnalytics.safeOut.push({ ...entry, actual: playObj.actualAnswer });
-        if (dailyAnalytics.safeOut.length > 180) dailyAnalytics.safeOut.shift();
-      } else if (playObj.section === 'FAIR_FOUL') {
-        dailyAnalytics.fairFoul.push({ ...entry, actual: playObj.actualAnswer });
-        if (dailyAnalytics.fairFoul.length > 180) dailyAnalytics.fairFoul.shift();
-      }
-
+      const entry = { dateStr, mode, correct: Boolean(wasCorrect), ts: Date.now() };
+      if (playObj.section === 'PITCHING') { dailyAnalytics.pitches.push({ ...entry, x: playObj.endX, y: playObj.endY }); if (dailyAnalytics.pitches.length > 180) dailyAnalytics.pitches.shift(); }
+      else if (playObj.section === 'SAFE_OUT') { dailyAnalytics.safeOut.push({ ...entry, actual: playObj.actualAnswer }); if (dailyAnalytics.safeOut.length > 180) dailyAnalytics.safeOut.shift(); }
+      else if (playObj.section === 'FAIR_FOUL') { dailyAnalytics.fairFoul.push({ ...entry, actual: playObj.actualAnswer }); if (dailyAnalytics.fairFoul.length > 180) dailyAnalytics.fairFoul.shift(); }
       localStorage.setItem(DAILY_ANALYTICS_KEY, JSON.stringify(dailyAnalytics));
     }
 
     function drawDailyStrikeZoneGraph(targetCanvas, entries) {
-      const gctx = targetCanvas.getContext('2d');
-      const w = targetCanvas.width;
-      const h = targetCanvas.height;
-      gctx.clearRect(0, 0, w, h);
-
-      gctx.fillStyle = '#070d18';
-      gctx.fillRect(0, 0, w, h);
-
-      const zLeft = Math.round(w * 0.27);
-      const zRight = Math.round(w * 0.73);
-      const zTop = Math.round(h * 0.2);
-      const zBottom = Math.round(h * 0.8);
-
-      gctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
-      gctx.fillRect(zLeft, zTop, zRight - zLeft, zBottom - zTop);
-      gctx.strokeStyle = '#fde047';
-      gctx.lineWidth = 2.5;
-      gctx.strokeRect(zLeft, zTop, zRight - zLeft, zBottom - zTop);
-
-      gctx.strokeStyle = 'rgba(253, 224, 71, 0.28)';
-      gctx.lineWidth = 1;
+      if (!targetCanvas) return;
+      const gctx = targetCanvas.getContext('2d'), w = targetCanvas.width, h = targetCanvas.height;
+      gctx.clearRect(0, 0, w, h); gctx.fillStyle = '#070d18'; gctx.fillRect(0, 0, w, h);
+      const zLeft = Math.round(w * 0.27), zRight = Math.round(w * 0.73), zTop = Math.round(h * 0.2), zBottom = Math.round(h * 0.8);
+      gctx.fillStyle = 'rgba(255, 255, 255, 0.06)'; gctx.fillRect(zLeft, zTop, zRight - zLeft, zBottom - zTop);
+      gctx.strokeStyle = '#fde047'; gctx.lineWidth = 2.5; gctx.strokeRect(zLeft, zTop, zRight - zLeft, zBottom - zTop);
+      gctx.strokeStyle = 'rgba(253, 224, 71, 0.28)'; gctx.lineWidth = 1;
       for (let i = 1; i <= 2; i++) {
-        const gx = zLeft + ((zRight - zLeft) / 3) * i;
-        const gy = zTop + ((zBottom - zTop) / 3) * i;
+        const gx = zLeft + ((zRight - zLeft) / 3) * i, gy = zTop + ((zBottom - zTop) / 3) * i;
         gctx.beginPath(); gctx.moveTo(gx, zTop); gctx.lineTo(gx, zBottom); gctx.stroke();
         gctx.beginPath(); gctx.moveTo(zLeft, gy); gctx.lineTo(zRight, gy); gctx.stroke();
       }
-
-      if (!entries || entries.length === 0) {
-        gctx.fillStyle = '#94a3b8';
-        gctx.font = '700 11px Inter, sans-serif';
-        gctx.textAlign = 'center';
-        gctx.fillText('No Daily pitches yet', w / 2, h - 10);
-        return;
-      }
-
+      if (!entries || entries.length === 0) { gctx.fillStyle = '#94a3b8'; gctx.font = '700 11px Inter, sans-serif'; gctx.textAlign = 'center'; gctx.fillText('No pitches yet', w / 2, h - 10); return; }
       entries.forEach(pt => {
-        const normX = (pt.x - ZONE.left) / (ZONE.right - ZONE.left);
-        const normY = (pt.y - ZONE.top) / (ZONE.bottom - ZONE.top);
-        const px = zLeft + normX * (zRight - zLeft);
-        const py = zTop + normY * (zBottom - zTop);
-        const clampedX = Math.max(12, Math.min(w - 12, px));
-        const clampedY = Math.max(14, Math.min(h - 14, py));
-
-        gctx.beginPath();
-        gctx.arc(clampedX, clampedY, 6, 0, Math.PI * 2);
-        gctx.fillStyle = pt.correct ? 'rgba(34, 197, 94, 0.88)' : 'rgba(239, 68, 68, 0.92)';
-        gctx.fill();
-        gctx.lineWidth = 1.5;
-        gctx.strokeStyle = '#ffffff';
-        gctx.stroke();
+        const px = zLeft + ((pt.x - ZONE.left) / (ZONE.right - ZONE.left)) * (zRight - zLeft);
+        const py = zTop + ((pt.y - ZONE.top) / (ZONE.bottom - ZONE.top)) * (zBottom - zTop);
+        gctx.beginPath(); gctx.arc(Math.max(12, Math.min(w - 12, px)), Math.max(14, Math.min(h - 14, py)), 6, 0, Math.PI * 2);
+        gctx.fillStyle = pt.correct ? 'rgba(34, 197, 94, 0.88)' : 'rgba(239, 68, 68, 0.92)'; gctx.fill();
+        gctx.lineWidth = 1.5; gctx.strokeStyle = '#ffffff'; gctx.stroke();
       });
     }
 
     function drawSafeOutBarGraph(targetCanvas, entries) {
-      const gctx = targetCanvas.getContext('2d');
-      const w = targetCanvas.width;
-      const h = targetCanvas.height;
-      gctx.clearRect(0, 0, w, h);
-      gctx.fillStyle = '#070d18';
-      gctx.fillRect(0, 0, w, h);
-
-      const safeRight = entries.filter(e => e.actual === 'SAFE' && e.correct).length;
-      const safeWrong = entries.filter(e => e.actual === 'SAFE' && !e.correct).length;
-      const outRight = entries.filter(e => e.actual === 'OUT' && e.correct).length;
-      const outWrong = entries.filter(e => e.actual === 'OUT' && !e.correct).length;
-
-      const maxVal = Math.max(1, safeRight + safeWrong, outRight + outWrong);
-      const baseY = h - 34;
-      const maxBarH = h - 68;
-
-      const groups = [
-        { label: 'SAFE', right: safeRight, wrong: safeWrong, x: w * 0.28 },
-        { label: 'OUT', right: outRight, wrong: outWrong, x: w * 0.72 }
-      ];
-
-      gctx.strokeStyle = '#334155';
-      gctx.lineWidth = 1.5;
-      gctx.beginPath();
-      gctx.moveTo(22, baseY);
-      gctx.lineTo(w - 18, baseY);
-      gctx.stroke();
-
-      groups.forEach(grp => {
-        const rightH = (grp.right / maxVal) * maxBarH;
-        const wrongH = (grp.wrong / maxVal) * maxBarH;
-
-        gctx.fillStyle = '#22c55e';
-        gctx.fillRect(grp.x - 28, baseY - rightH, 24, rightH);
-
-        gctx.fillStyle = '#ef4444';
-        gctx.fillRect(grp.x + 4, baseY - wrongH, 24, wrongH);
-
-        gctx.fillStyle = '#e2e8f0';
-        gctx.font = '800 10px Inter, sans-serif';
-        gctx.textAlign = 'center';
-        gctx.fillText(String(grp.right), grp.x - 16, Math.max(14, baseY - rightH - 4));
-        gctx.fillText(String(grp.wrong), grp.x + 16, Math.max(14, baseY - wrongH - 4));
-
-        gctx.fillStyle = '#fde047';
-        gctx.font = '900 11px Inter, sans-serif';
-        gctx.fillText(grp.label, grp.x, baseY + 18);
+      if (!targetCanvas) return;
+      const gctx = targetCanvas.getContext('2d'), w = targetCanvas.width, h = targetCanvas.height;
+      gctx.clearRect(0, 0, w, h); gctx.fillStyle = '#070d18'; gctx.fillRect(0, 0, w, h);
+      const safeRight = entries.filter(e => e.actual === 'SAFE' && e.correct).length, safeWrong = entries.filter(e => e.actual === 'SAFE' && !e.correct).length;
+      const outRight = entries.filter(e => e.actual === 'OUT' && e.correct).length, outWrong = entries.filter(e => e.actual === 'OUT' && !e.correct).length;
+      const maxVal = Math.max(1, safeRight + safeWrong, outRight + outWrong), baseY = h - 32, maxBarH = h - 64;
+      [{ label: 'SAFE', right: safeRight, wrong: safeWrong, x: w * 0.28 }, { label: 'OUT', right: outRight, wrong: outWrong, x: w * 0.72 }].forEach(grp => {
+        const rightH = (grp.right / maxVal) * maxBarH, wrongH = (grp.wrong / maxVal) * maxBarH;
+        gctx.fillStyle = '#22c55e'; gctx.fillRect(grp.x - 26, baseY - rightH, 22, rightH);
+        gctx.fillStyle = '#ef4444'; gctx.fillRect(grp.x + 4, baseY - wrongH, 22, wrongH);
+        gctx.fillStyle = '#e2e8f0'; gctx.font = '800 10px Inter, sans-serif'; gctx.textAlign = 'center';
+        gctx.fillText(String(grp.right), grp.x - 15, Math.max(14, baseY - rightH - 4));
+        gctx.fillText(String(grp.wrong), grp.x + 15, Math.max(14, baseY - wrongH - 4));
+        gctx.fillStyle = '#fde047'; gctx.font = '900 11px Inter, sans-serif'; gctx.fillText(grp.label, grp.x, baseY + 18);
       });
-
-      if (entries.length === 0) {
-        gctx.fillStyle = '#94a3b8';
-        gctx.font = '700 11px Inter, sans-serif';
-        gctx.textAlign = 'center';
-        gctx.fillText('No Daily Safe/Out calls yet', w / 2, 24);
-      }
     }
 
     function drawFairFoulLineGraph(targetCanvas, entries) {
-      const gctx = targetCanvas.getContext('2d');
-      const w = targetCanvas.width;
-      const h = targetCanvas.height;
-      gctx.clearRect(0, 0, w, h);
-      gctx.fillStyle = '#070d18';
-      gctx.fillRect(0, 0, w, h);
-
-      const padL = 32;
-      const padR = 14;
-      const padT = 20;
-      const padB = 30;
-      const plotW = w - padL - padR;
-      const plotH = h - padT - padB;
-
-      gctx.strokeStyle = '#1e293b';
-      gctx.lineWidth = 1;
-      [0, 0.5, 1].forEach(p => {
-        const y = padT + plotH * (1 - p);
-        gctx.beginPath();
-        gctx.moveTo(padL, y);
-        gctx.lineTo(w - padR, y);
-        gctx.stroke();
-
-        gctx.fillStyle = '#94a3b8';
-        gctx.font = '700 9px Inter, sans-serif';
-        gctx.textAlign = 'right';
-        gctx.fillText(`${Math.round(p * 100)}%`, padL - 4, y + 3);
-      });
-
-      if (!entries || entries.length === 0) {
-        gctx.fillStyle = '#94a3b8';
-        gctx.font = '700 11px Inter, sans-serif';
-        gctx.textAlign = 'center';
-        gctx.fillText('No Daily Fair/Foul calls yet', w / 2, h / 2);
-        return;
-      }
-
+      if (!targetCanvas) return;
+      const gctx = targetCanvas.getContext('2d'), w = targetCanvas.width, h = targetCanvas.height;
+      gctx.clearRect(0, 0, w, h); gctx.fillStyle = '#070d18'; gctx.fillRect(0, 0, w, h);
+      const padL = 30, padR = 12, padT = 18, padB = 28, plotW = w - padL - padR, plotH = h - padT - padB;
+      gctx.strokeStyle = '#1e293b'; gctx.lineWidth = 1;
+      [0, 0.5, 1].forEach(p => { const y = padT + plotH * (1 - p); gctx.beginPath(); gctx.moveTo(padL, y); gctx.lineTo(w - padR, y); gctx.stroke(); });
+      if (!entries || entries.length === 0) { gctx.fillStyle = '#94a3b8'; gctx.font = '700 11px Inter, sans-serif'; gctx.textAlign = 'center'; gctx.fillText('No Fair/Foul calls yet', w / 2, h / 2); return; }
       let rightSoFar = 0;
       const points = entries.map((e, idx) => {
         if (e.correct) rightSoFar++;
         const pct = rightSoFar / (idx + 1);
-        const x = entries.length === 1
-          ? padL + plotW / 2
-          : padL + (idx / (entries.length - 1)) * plotW;
-        const y = padT + plotH * (1 - pct);
-        return { x, y, correct: e.correct };
+        return { x: entries.length === 1 ? padL + plotW / 2 : padL + (idx / (entries.length - 1)) * plotW, y: padT + plotH * (1 - pct), correct: e.correct };
       });
-
-      gctx.strokeStyle = '#38bdf8';
-      gctx.lineWidth = 2.5;
-      gctx.beginPath();
-      points.forEach((pt, i) => {
-        if (i === 0) gctx.moveTo(pt.x, pt.y);
-        else gctx.lineTo(pt.x, pt.y);
-      });
+      gctx.strokeStyle = '#38bdf8'; gctx.lineWidth = 2.5; gctx.beginPath();
+      points.forEach((pt, i) => { if (i === 0) gctx.moveTo(pt.x, pt.y); else gctx.lineTo(pt.x, pt.y); });
       gctx.stroke();
-
-      points.forEach(pt => {
-        gctx.beginPath();
-        gctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
-        gctx.fillStyle = pt.correct ? '#22c55e' : '#ef4444';
-        gctx.fill();
-      });
-
-      const finalPct = Math.round((rightSoFar / entries.length) * 100);
-      gctx.fillStyle = '#fde047';
-      gctx.font = '800 10px Inter, sans-serif';
-      gctx.textAlign = 'center';
-      gctx.fillText(`Consistency: ${finalPct}% (${entries.length} calls)`, w / 2, h - 8);
+      points.forEach(pt => { gctx.beginPath(); gctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2); gctx.fillStyle = pt.correct ? '#22c55e' : '#ef4444'; gctx.fill(); });
+      gctx.fillStyle = '#fde047'; gctx.font = '800 10px Inter, sans-serif'; gctx.textAlign = 'center';
+      gctx.fillText(`Consistency: ${Math.round((rightSoFar / entries.length) * 100)}%`, w / 2, h - 8);
     }
 
     function renderDailyAnalyticsGraphs() {
-      const szCanvas = document.getElementById('dailyStrikeZoneCanvas');
-      const barCanvas = document.getElementById('dailySafeOutBarCanvas');
-      const lineCanvas = document.getElementById('dailyFairFoulLineCanvas');
-      if (szCanvas) drawDailyStrikeZoneGraph(szCanvas, dailyAnalytics.pitches);
-      if (barCanvas) drawSafeOutBarGraph(barCanvas, dailyAnalytics.safeOut);
-      if (lineCanvas) drawFairFoulLineGraph(lineCanvas, dailyAnalytics.fairFoul);
-    }
-
-    function showAuthError(msg) {
-      const gate = document.getElementById('statsLoginGate');
-      if (!gate) return;
-      let errEl = document.getElementById('gsiErrorMsg');
-      if (!errEl) {
-        errEl = document.createElement('div');
-        errEl.id = 'gsiErrorMsg';
-        errEl.style.cssText = 'margin-top:12px;color:#fca5a5;font-size:0.8rem;font-weight:700;';
-        gate.appendChild(errEl);
-      }
-      errEl.textContent = msg;
+      drawDailyStrikeZoneGraph(document.getElementById('dailyStrikeZoneCanvas'), dailyAnalytics.pitches);
+      drawSafeOutBarGraph(document.getElementById('dailySafeOutBarCanvas'), dailyAnalytics.safeOut);
+      drawFairFoulLineGraph(document.getElementById('dailyFairFoulLineCanvas'), dailyAnalytics.fairFoul);
     }
 
     async function signInWithGoogleFirebase() {
-      const btn = document.getElementById('firebaseGoogleBtn');
-      if (window.location.protocol === 'file:') {
-        showAuthError('Google Sign-In does not work on file:// URLs. Serve over http://localhost or HTTPS.');
-        return;
-      }
-      if (btn) btn.disabled = true;
+      if (window.location.protocol === 'file:') { showToast('Serve over http://localhost or HTTPS for Google Sign-In'); return; }
       try {
         const result = await signInWithPopup(auth, googleProvider);
         const u = result.user;
-        const errEl = document.getElementById('gsiErrorMsg');
-        if (errEl) errEl.textContent = '';
-        saveGoogleUser({
-          uid: u.uid,
-          sub: u.uid,
-          name: u.displayName || u.email,
-          email: u.email,
-          picture: u.photoURL || ''
-        });
-      } catch (err) {
-        console.error('Firebase Google sign-in error:', err);
-        showAuthError(err && err.message ? err.message : 'Google Sign-In failed.');
-      } finally {
-        if (btn) btn.disabled = false;
-      }
+        saveGoogleUser({ uid: u.uid, sub: u.uid, name: u.displayName || u.email, email: u.email, picture: u.photoURL || '' });
+      } catch (err) { console.error(err); showToast('Google Sign-In failed'); }
     }
 
     function initGoogleIdentityButton() {
-      const btnContainer = document.getElementById('g_id_signin');
-      if (!btnContainer) return;
-      btnContainer.innerHTML = '';
-
-      const btn = document.createElement('button');
-      btn.id = 'firebaseGoogleBtn';
-      btn.type = 'button';
-      btn.className = 'google-signin-btn';
-      btn.innerHTML = `
-        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-        </svg>
-        <span>Sign in with Google</span>
-      `;
-      btn.addEventListener('click', signInWithGoogleFirebase);
-      btnContainer.appendChild(btn);
+      ['g_id_signin', 'mp_g_id_signin'].forEach(id => {
+        const c = document.getElementById(id);
+        if (!c) return;
+        c.innerHTML = '';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'google-signin-btn';
+        btn.innerHTML = `<span>Sign in with Google</span>`;
+        btn.addEventListener('click', signInWithGoogleFirebase);
+        c.appendChild(btn);
+      });
     }
 
     onAuthStateChanged(auth, (u) => {
-      if (u && u.email) {
-        saveGoogleUser({
-          uid: u.uid,
-          sub: u.uid,
-          name: u.displayName || u.email,
-          email: u.email,
-          picture: u.photoURL || ''
-        });
-      }
+      if (u && u.email) saveGoogleUser({ uid: u.uid, sub: u.uid, name: u.displayName || u.email, email: u.email, picture: u.photoURL || '' });
     });
 
     function loadGoogleUser() {
@@ -1722,73 +1734,33 @@
         const raw = localStorage.getItem(AUTH_STORAGE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (!parsed || !parsed.email || parsed.email.toLowerCase() === 'umpire@gmail.com') {
-          localStorage.removeItem(AUTH_STORAGE_KEY);
-          return null;
-        }
+        if (!parsed || !parsed.email) return null;
         return parsed;
-      } catch {
-        return null;
-      }
+      } catch { return null; }
     }
 
     function saveGoogleUser(user) {
-      if (user && user.email) {
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
-        googleUser = user;
-      } else {
-        localStorage.removeItem(AUTH_STORAGE_KEY);
-        googleUser = null;
-      }
+      if (user && user.email) { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user)); googleUser = user; }
+      else { localStorage.removeItem(AUTH_STORAGE_KEY); googleUser = null; }
       syncAuthUI();
       pullAndMergeCloudStats();
     }
 
     function loadStatsData() {
-      const fallback = {
-        freePitches: 0,
-        dailyPitches: 0,
-        totalCalls: 0,
-        correctCalls: 0,
-        wrongCalls: 0,
-        bestStreak: 0,
-        currentStreak: 0,
-        totalSecondsPlayed: 0,
-        dailySeconds: {},
-        bySection: {
-          PITCHING: { calls: 0, correct: 0 },
-          SAFE_OUT: { calls: 0, correct: 0 },
-          FAIR_FOUL: { calls: 0, correct: 0 }
-        }
-      };
+      const fallback = { freePitches: 0, dailyPitches: 0, totalCalls: 0, correctCalls: 0, wrongCalls: 0, bestStreak: 0, currentStreak: 0, totalSecondsPlayed: 0, dailySeconds: {}, bySection: { PITCHING: { calls: 0, correct: 0 }, SAFE_OUT: { calls: 0, correct: 0 }, FAIR_FOUL: { calls: 0, correct: 0 } } };
       try {
         const raw = localStorage.getItem(STATS_STORAGE_KEY);
         if (!raw) return fallback;
-        const parsed = JSON.parse(raw);
-        return {
-          ...fallback,
-          ...parsed,
-          dailySeconds: parsed.dailySeconds || {},
-          bySection: {
-            PITCHING: { calls: 0, correct: 0, ...(parsed.bySection?.PITCHING || {}) },
-            SAFE_OUT: { calls: 0, correct: 0, ...(parsed.bySection?.SAFE_OUT || {}) },
-            FAIR_FOUL: { calls: 0, correct: 0, ...(parsed.bySection?.FAIR_FOUL || {}) }
-          }
-        };
-      } catch {
-        return fallback;
-      }
+        const p = JSON.parse(raw);
+        return { ...fallback, ...p, dailySeconds: p.dailySeconds || {}, bySection: { PITCHING: { calls: 0, correct: 0, ...(p.bySection?.PITCHING || {}) }, SAFE_OUT: { calls: 0, correct: 0, ...(p.bySection?.SAFE_OUT || {}) }, FAIR_FOUL: { calls: 0, correct: 0, ...(p.bySection?.FAIR_FOUL || {}) } } };
+      } catch { return fallback; }
     }
 
-    function persistStats() {
-      localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(statsData));
-      pushStatsToCloud();
-    }
+    function persistStats() { localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(statsData)); pushStatsToCloud(); }
 
     function recordPlayTimeSeconds(sec) {
       if (!sec || sec <= 0) return;
-      const rounded = Math.min(30, sec);
-      const todayKey = getRealTodayDateStr();
+      const rounded = Math.min(30, sec), todayKey = getRealTodayDateStr();
       statsData.totalSecondsPlayed += rounded;
       statsData.dailySeconds[todayKey] = (statsData.dailySeconds[todayKey] || 0) + rounded;
       persistStats();
@@ -1797,101 +1769,61 @@
     function recordPitchAttempt(modeType, secKey, wasCorrect) {
       if (modeType === 'FREE') statsData.freePitches += 1;
       else statsData.dailyPitches += 1;
-
       statsData.totalCalls += 1;
-      if (wasCorrect) {
-        statsData.correctCalls += 1;
-        statsData.currentStreak += 1;
-        if (statsData.currentStreak > statsData.bestStreak) statsData.bestStreak = statsData.currentStreak;
-      } else {
-        statsData.wrongCalls += 1;
-        statsData.currentStreak = 0;
-      }
-
-      if (statsData.bySection[secKey]) {
-        statsData.bySection[secKey].calls += 1;
-        if (wasCorrect) statsData.bySection[secKey].correct += 1;
-      }
-
+      if (wasCorrect) { statsData.correctCalls += 1; statsData.currentStreak += 1; if (statsData.currentStreak > statsData.bestStreak) statsData.bestStreak = statsData.currentStreak; }
+      else { statsData.wrongCalls += 1; statsData.currentStreak = 0; }
+      if (statsData.bySection[secKey]) { statsData.bySection[secKey].calls += 1; if (wasCorrect) statsData.bySection[secKey].correct += 1; }
       persistStats();
     }
 
     function formatDuration(totalSec) {
-      const s = Math.max(0, Math.floor(totalSec));
-      const hours = Math.floor(s / 3600);
-      const mins = Math.floor((s % 3600) / 60);
-      const secs = s % 60;
-      if (hours > 0) return `${hours}h ${mins}m ${secs}s`;
-      return `${mins}m ${secs}s`;
+      const s = Math.max(0, Math.floor(totalSec)), hours = Math.floor(s / 3600), mins = Math.floor((s % 3600) / 60), secs = s % 60;
+      return hours > 0 ? `${hours}h ${mins}m ${secs}s` : `${mins}m ${secs}s`;
     }
 
     function syncAuthUI() {
       const lockBadge = document.getElementById('menuStatsLockBadge');
+      const hostLock = document.getElementById('hostLockLabel');
+      const playLock = document.getElementById('playLockLabel');
       const userAvatarEl = document.getElementById('statsUserAvatar');
       const userTextEl = document.getElementById('statsUserText');
 
       if (googleUser && googleUser.email) {
         headerAuthChip.style.display = 'inline-flex';
-        headerAuthText.textContent = googleUser.email;
-        if (googleUser.picture) {
-          headerAuthAvatar.src = googleUser.picture;
-          headerAuthAvatar.style.display = 'block';
-        } else {
-          headerAuthAvatar.style.display = 'none';
-        }
-        if (userTextEl) userTextEl.textContent = `${googleUser.name} • ${googleUser.email}`;
-        if (userAvatarEl) {
-          if (googleUser.picture) {
-            userAvatarEl.src = googleUser.picture;
-            userAvatarEl.style.display = 'block';
-          } else {
-            userAvatarEl.style.display = 'none';
-          }
-        }
+        headerAuthText.textContent = getEmailUsername(googleUser.email);
+        if (googleUser.picture) { headerAuthAvatar.src = googleUser.picture; headerAuthAvatar.style.display = 'block'; }
+        else headerAuthAvatar.style.display = 'none';
+        if (userTextEl) userTextEl.textContent = `${getEmailUsername(googleUser.email)} • ${googleUser.email}`;
+        if (userAvatarEl) { if (googleUser.picture) { userAvatarEl.src = googleUser.picture; userAvatarEl.style.display = 'block'; } else userAvatarEl.style.display = 'none'; }
         if (lockBadge) lockBadge.textContent = '✓ UNLOCKED';
+        if (hostLock) hostLock.textContent = '✓ GOOGLE READY';
+        if (playLock) playLock.textContent = '✓ GOOGLE READY';
       } else {
         headerAuthChip.style.display = 'none';
-        headerAuthText.textContent = '';
-        headerAuthAvatar.style.display = 'none';
-        if (userTextEl) userTextEl.textContent = '';
-        if (userAvatarEl) userAvatarEl.style.display = 'none';
         if (lockBadge) lockBadge.textContent = '🔒 GOOGLE LOGIN';
+        if (hostLock) hostLock.textContent = '🔒 GOOGLE LOGIN';
+        if (playLock) playLock.textContent = '🔒 GOOGLE LOGIN';
         initGoogleIdentityButton();
       }
       renderStatsView();
+      if (currentView === 'MULTIPLAYER') renderMultiplayerView();
     }
 
     async function signOutGoogle() {
-      try { await signOut(auth); } catch (err) { console.warn("Firebase signOut error:", err); }
+      try { await signOut(auth); } catch {}
       saveGoogleUser(null);
       initGoogleIdentityButton();
     }
 
-    function openStatsView() {
-      syncAuthUI();
-      showView('STATS');
-      initGoogleIdentityButton();
-      pullAndMergeCloudStats();
-    }
+    function openStatsView() { syncAuthUI(); showView('STATS'); initGoogleIdentityButton(); pullAndMergeCloudStats(); }
 
     function renderStatsView() {
-      const gate = document.getElementById('statsLoginGate');
-      const dash = document.getElementById('statsDashboard');
+      const gate = document.getElementById('statsLoginGate'), dash = document.getElementById('statsDashboard');
       if (!gate || !dash) return;
-
-      if (!googleUser || !googleUser.email) {
-        gate.style.display = 'block';
-        dash.style.display = 'none';
-        return;
-      }
-
-      gate.style.display = 'none';
-      dash.style.display = 'block';
-
-      const todayKey = getRealTodayDateStr();
-      const todaySec = statsData.dailySeconds[todayKey] || 0;
+      if (!googleUser || !googleUser.email) { gate.style.display = 'block'; dash.style.display = 'none'; return; }
+      gate.style.display = 'none'; dash.style.display = 'block';
+      const todayKey = getRealTodayDateStr(), todaySec = statsData.dailySeconds[todayKey] || 0;
       const acc = statsData.totalCalls > 0 ? Math.round((statsData.correctCalls / statsData.totalCalls) * 100) : 0;
-
       document.getElementById('statFreePitches').textContent = statsData.freePitches;
       document.getElementById('statDailyPitches').textContent = statsData.dailyPitches;
       document.getElementById('statTotalTime').textContent = formatDuration(statsData.totalSecondsPlayed);
@@ -1901,103 +1833,36 @@
       document.getElementById('statBestStreak').textContent = statsData.bestStreak;
       document.getElementById('statCurrentStreak').textContent = `Current: ${statsData.currentStreak}`;
       document.getElementById('statWrongCalls').textContent = statsData.wrongCalls;
-
       renderDailyAnalyticsGraphs();
-
-      const timeListEl = document.getElementById('dailyTimeList');
-      timeListEl.innerHTML = '';
+      const timeListEl = document.getElementById('dailyTimeList'); timeListEl.innerHTML = '';
       const datesSorted = Object.keys(statsData.dailySeconds).sort().reverse();
-      if (datesSorted.length === 0) {
-        const emptyRow = document.createElement('div');
-        emptyRow.className = 'daily-time-row';
-        emptyRow.innerHTML = `<span>${formatDisplayDate(todayKey)}</span><span>0m 0s</span>`;
-        timeListEl.appendChild(emptyRow);
-      } else {
-        datesSorted.forEach(dKey => {
-          const row = document.createElement('div');
-          row.className = 'daily-time-row';
-          row.innerHTML = `<span>${formatDisplayDate(dKey)}</span><span>${formatDuration(statsData.dailySeconds[dKey])}</span>`;
-          timeListEl.appendChild(row);
-        });
-      }
-
-      const secListEl = document.getElementById('sectionBreakdownList');
-      secListEl.innerHTML = '';
+      if (datesSorted.length === 0) timeListEl.innerHTML = `<div class="daily-time-row"><span>${formatDisplayDate(todayKey)}</span><span>0m 0s</span></div>`;
+      else datesSorted.forEach(dKey => { timeListEl.innerHTML += `<div class="daily-time-row"><span>${formatDisplayDate(dKey)}</span><span>${formatDuration(statsData.dailySeconds[dKey])}</span></div>`; });
+      const secListEl = document.getElementById('sectionBreakdownList'); secListEl.innerHTML = '';
       ['PITCHING', 'SAFE_OUT', 'FAIR_FOUL'].forEach(secKey => {
         const sObj = statsData.bySection[secKey] || { calls: 0, correct: 0 };
         const pct = sObj.calls > 0 ? Math.round((sObj.correct / sObj.calls) * 100) : 0;
-        const item = document.createElement('div');
-        item.className = 'section-stat-item';
-        item.innerHTML = `<span>${SECTION_LABELS[secKey]}</span><span>${sObj.correct}/${sObj.calls} (${pct}%)</span>`;
-        secListEl.appendChild(item);
+        secListEl.innerHTML += `<div class="section-stat-item"><span>${SECTION_LABELS[secKey]}</span><span>${sObj.correct}/${sObj.calls} (${pct}%)</span></div>`;
       });
     }
 
     function runLoadingScreen() {
-      const screen = document.getElementById('loadingScreen');
-      const fill = document.getElementById('loadingBarFill');
-      const subtext = document.getElementById('loadingSubtext');
-      const img = document.getElementById('loadingScreenImg');
-
-      let imgLoaded = img.complete;
-      let progress = 35;
-      fill.style.width = progress + '%';
-
-      const finishLoading = () => {
-        fill.style.width = '100%';
-        subtext.textContent = 'READY TO PLAY!';
-        setTimeout(() => {
-          screen.classList.add('hidden');
-          initGoogleIdentityButton();
-          pullAndMergeCloudStats();
-        }, 220);
-      };
-
-      const stepInterval = setInterval(() => {
-        progress = Math.min(92, progress + 18);
-        fill.style.width = progress + '%';
-        if (imgLoaded && progress >= 90) { clearInterval(stepInterval); finishLoading(); }
-      }, 140);
-
+      const screen = document.getElementById('loadingScreen'), fill = document.getElementById('loadingBarFill'), subtext = document.getElementById('loadingSubtext'), img = document.getElementById('loadingScreenImg');
+      let imgLoaded = img.complete, progress = 35; fill.style.width = progress + '%';
+      const finishLoading = () => { fill.style.width = '100%'; subtext.textContent = 'READY TO PLAY!'; setTimeout(() => { screen.classList.add('hidden'); initGoogleIdentityButton(); pullAndMergeCloudStats(); }, 220); };
+      const stepInterval = setInterval(() => { progress = Math.min(92, progress + 18); fill.style.width = progress + '%'; if (imgLoaded && progress >= 90) { clearInterval(stepInterval); finishLoading(); } }, 140);
       img.addEventListener('load', () => { imgLoaded = true; if (progress >= 70) { clearInterval(stepInterval); finishLoading(); } });
       img.addEventListener('error', () => { imgLoaded = true; clearInterval(stepInterval); finishLoading(); });
       setTimeout(() => { clearInterval(stepInterval); finishLoading(); }, 1500);
     }
 
-    function formatDateKey(year, monthIndex, day) {
-      return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    }
-
-    function formatDisplayDate(dateStr) {
-      const [y, m, d] = dateStr.split('-');
-      return `${m}/${d}/${y}`;
-    }
-
-    function getRealTodayDateStr() {
-      const now = new Date();
-      return formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
-    }
-
-    function isDateUnlocked(dateStr) {
-      const todayStr = getRealTodayDateStr();
-      return dateStr >= FIRST_DAILY_DATE_STR && dateStr <= todayStr;
-    }
-
-    function getDailyStorageKey(dateStr, sec, mode) {
-      return `ptp_daily_v10_${dateStr}_${sec}_${mode}`;
-    }
-
-    function getDailyRecord(dateStr, sec, mode) {
-      const raw = localStorage.getItem(getDailyStorageKey(dateStr, sec, mode));
-      if (!raw) return null;
-      try { return JSON.parse(raw); } catch { return null; }
-    }
-
-    function saveDailyProgress(dateStr, sec, mode, resultsArray) {
-      localStorage.setItem(getDailyStorageKey(dateStr, sec, mode), JSON.stringify({
-        dateStr, section: sec, mode, results: resultsArray, completed: resultsArray.length >= TOTAL_PLAYS, updatedAt: Date.now()
-      }));
-    }
+    function formatDateKey(year, monthIndex, day) { return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`; }
+    function formatDisplayDate(dateStr) { const [y, m, d] = dateStr.split('-'); return `${m}/${d}/${y}`; }
+    function getRealTodayDateStr() { const now = new Date(); return formatDateKey(now.getFullYear(), now.getMonth(), now.getDate()); }
+    function isDateUnlocked(dateStr) { const todayStr = getRealTodayDateStr(); return dateStr >= FIRST_DAILY_DATE_STR && dateStr <= todayStr; }
+    function getDailyStorageKey(dateStr, sec, mode) { return `ptp_daily_v10_${dateStr}_${sec}_${mode}`; }
+    function getDailyRecord(dateStr, sec, mode) { try { return JSON.parse(localStorage.getItem(getDailyStorageKey(dateStr, sec, mode))); } catch { return null; } }
+    function saveDailyProgress(dateStr, sec, mode, resultsArray) { localStorage.setItem(getDailyStorageKey(dateStr, sec, mode), JSON.stringify({ dateStr, section: sec, mode, results: resultsArray, completed: resultsArray.length >= TOTAL_PLAYS, updatedAt: Date.now() })); }
 
     function findMostRecentInProgressDaily() {
       let latest = null;
@@ -2016,113 +1881,54 @@
     }
 
     function refreshMenuResumeBanner() {
-      const banner = document.getElementById('menuResumeBanner');
-      const inProgress = findMostRecentInProgressDaily();
+      const banner = document.getElementById('menuResumeBanner'), inProgress = findMostRecentInProgressDaily();
       if (inProgress) {
-        const secTitle = SECTION_LABELS[inProgress.section] || inProgress.section;
-        document.getElementById('menuResumeText').textContent = `${formatDisplayDate(inProgress.dateStr)} • ${secTitle} • ${inProgress.mode} (${inProgress.results.length}/10 Calls Made)`;
+        document.getElementById('menuResumeText').textContent = `${formatDisplayDate(inProgress.dateStr)} • ${SECTION_LABELS[inProgress.section] || inProgress.section} • ${inProgress.mode} (${inProgress.results.length}/10 Calls Made)`;
         document.getElementById('menuResumeBtn').onclick = () => startDailyChallenge(inProgress.dateStr, inProgress.section, inProgress.mode);
         banner.style.display = 'flex';
-      } else {
-        banner.style.display = 'none';
-      }
+      } else banner.style.display = 'none';
     }
 
     function stopAllTimers() {
       stopCrowdAudio();
-      if (activePlayTickStart) {
-        recordPlayTimeSeconds((Date.now() - activePlayTickStart) / 1000);
-        activePlayTickStart = null;
-      }
+      if (activePlayTickStart) { recordPlayTimeSeconds((Date.now() - activePlayTickStart) / 1000); activePlayTickStart = null; }
       if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
       if (countdownIntervalId) { clearInterval(countdownIntervalId); countdownIntervalId = null; }
     }
 
-    function resetTimerDisplay() {
-      timerBadge.textContent = '⏱ 10.0s';
-      timerBadge.classList.remove('urgent');
-      timerBarFill.style.width = '100%';
-      timerBarFill.classList.remove('urgent');
-    }
+    function resetTimerDisplay() { timerBadge.textContent = '⏱ 10.0s'; timerBadge.classList.remove('urgent'); timerBarFill.style.width = '100%'; timerBarFill.classList.remove('urgent'); }
 
     function startCallCountdown() {
       if (countdownIntervalId) clearInterval(countdownIntervalId);
-      countdownDeadline = Date.now() + CALL_TIME_LIMIT_MS;
-      resetTimerDisplay();
-
+      countdownDeadline = Date.now() + CALL_TIME_LIMIT_MS; resetTimerDisplay();
       countdownIntervalId = setInterval(() => {
-        const remainingMs = Math.max(0, countdownDeadline - Date.now());
-        const remainingSec = remainingMs / 1000;
-        timerBadge.textContent = `⏱ ${remainingSec.toFixed(1)}s`;
-        timerBarFill.style.width = `${(remainingMs / CALL_TIME_LIMIT_MS) * 100}%`;
+        const remainingMs = Math.max(0, countdownDeadline - Date.now()), remainingSec = remainingMs / 1000;
+        timerBadge.textContent = `⏱ ${remainingSec.toFixed(1)}s`; timerBarFill.style.width = `${(remainingMs / CALL_TIME_LIMIT_MS) * 100}%`;
         if (remainingSec <= 3.0) { timerBadge.classList.add('urgent'); timerBarFill.classList.add('urgent'); }
-        if (remainingMs <= 0) { clearInterval(countdownIntervalId); countdownIntervalId = null; handleTimeExpired(); }
+        if (remainingMs <= 0) { clearInterval(countdownIntervalId); countdownIntervalId = null; makeCall('TIMEOUT'); }
       }, 50);
     }
 
-    function handleTimeExpired() {
-      if (gameState !== 'WAITING_CALL') return;
-      makeCall('TIMEOUT');
-    }
-
     function showView(viewName) {
-      stopAllTimers();
-      currentView = viewName;
+      stopAllTimers(); currentView = viewName;
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
-      if (viewName === 'MENU') {
-        document.getElementById('viewMenu').classList.add('active');
-        headerBackBtn.style.display = 'none';
-        refreshMenuResumeBanner();
-        syncAuthUI();
-      } else if (viewName === 'STATS') {
-        document.getElementById('viewStats').classList.add('active');
-        headerBackBtn.style.display = 'block';
-        headerBackBtn.textContent = 'MAIN MENU';
-        renderStatsView();
-        initGoogleIdentityButton();
-        pullAndMergeCloudStats();
-      } else if (viewName === 'CALENDAR') {
-        document.getElementById('viewCalendar').classList.add('active');
-        headerBackBtn.style.display = 'block';
-        headerBackBtn.textContent = 'MAIN MENU';
-      } else if (viewName === 'GAME') {
-        document.getElementById('viewGame').classList.add('active');
-        headerBackBtn.style.display = 'block';
-        headerBackBtn.textContent = gameType === 'DAILY' ? 'CALENDAR' : 'MAIN MENU';
-      }
+      if (viewName === 'MENU') { document.getElementById('viewMenu').classList.add('active'); headerBackBtn.style.display = 'none'; refreshMenuResumeBanner(); syncAuthUI(); }
+      else if (viewName === 'MULTIPLAYER') { document.getElementById('viewMultiplayer').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; renderMultiplayerView(); }
+      else if (viewName === 'STATS') { document.getElementById('viewStats').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; renderStatsView(); initGoogleIdentityButton(); pullAndMergeCloudStats(); }
+      else if (viewName === 'CALENDAR') { document.getElementById('viewCalendar').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; }
+      else if (viewName === 'GAME') { document.getElementById('viewGame').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = gameType === 'DAILY' ? 'CALENDAR' : 'MAIN MENU'; }
     }
 
-    function goBack() {
-      stopAllTimers();
-      if (currentView === 'GAME' && gameType === 'DAILY') openDailyCalendar(section);
-      else showView('MENU');
-    }
-
-    function toggleFreePlayPanel() {
-      document.getElementById('freePlayPanel').classList.toggle('open');
-      renderFreeDifficultyCards();
-    }
-
-    function selectFreeSection(sec) {
-      section = sec;
-      document.querySelectorAll('#freePlayPanel .section-pill-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.sec === sec));
-      renderFreeDifficultyCards();
-    }
+    function goBack() { stopAllTimers(); if (currentView === 'GAME' && gameType === 'DAILY') openDailyCalendar(section); else showView('MENU'); }
+    function toggleFreePlayPanel() { document.getElementById('freePlayPanel').classList.toggle('open'); renderFreeDifficultyCards(); }
+    function selectFreeSection(sec) { section = sec; document.querySelectorAll('#freePlayPanel .section-pill-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.sec === sec)); renderFreeDifficultyCards(); }
 
     function renderFreeDifficultyCards() {
-      const grid = document.getElementById('freeDifficultyGrid');
-      grid.innerHTML = '';
-      [
-        { key: 'EASY', label: 'EASY', cls: 'bg-easy' },
-        { key: 'MEDIUM', label: 'MEDIUM', cls: 'bg-medium' },
-        { key: 'HARD', label: 'HARD', cls: 'bg-hard' },
-        { key: 'CHALLENGE', label: 'CHALLENGE', cls: 'bg-challenge' }
-      ].forEach(m => {
-        const btn = document.createElement('button');
-        btn.className = `mode-choice-btn ${m.cls}`;
+      const grid = document.getElementById('freeDifficultyGrid'); grid.innerHTML = '';
+      [{ key: 'EASY', label: 'EASY', cls: 'bg-easy' }, { key: 'MEDIUM', label: 'MEDIUM', cls: 'bg-medium' }, { key: 'HARD', label: 'HARD', cls: 'bg-hard' }, { key: 'CHALLENGE', label: 'CHALLENGE', cls: 'bg-challenge' }].forEach(m => {
+        const btn = document.createElement('button'); btn.className = `mode-choice-btn ${m.cls}`;
         btn.innerHTML = `<span class="m-title">${m.label}</span><span class="m-desc">${DIFFICULTY_DESC[section][m.key]}</span>`;
-        btn.onclick = () => startFreePlay(section, m.key);
-        grid.appendChild(btn);
+        btn.onclick = () => startFreePlay(section, m.key); grid.appendChild(btn);
       });
     }
 
@@ -2130,74 +1936,38 @@
       if (preselectSec) calSection = preselectSec;
       document.querySelectorAll('.cal-section-tabs .section-pill-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.calsec === calSection));
       const [y, m] = selectedDailyDateStr.split('-').map(Number);
-      calViewYear = Math.max(FIRST_DAILY_YEAR, y);
-      calViewMonth = (calViewYear === FIRST_DAILY_YEAR) ? Math.max(FIRST_DAILY_MONTH, m - 1) : (m - 1);
-      renderCalendar();
-      renderSelectedDayModes();
-      showView('CALENDAR');
+      calViewYear = Math.max(FIRST_DAILY_YEAR, y); calViewMonth = (calViewYear === FIRST_DAILY_YEAR) ? Math.max(FIRST_DAILY_MONTH, m - 1) : (m - 1);
+      renderCalendar(); renderSelectedDayModes(); showView('CALENDAR');
     }
 
-    function selectCalendarSection(sec) {
-      calSection = sec;
-      document.querySelectorAll('.cal-section-tabs .section-pill-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.calsec === sec));
-      renderCalendar();
-      renderSelectedDayModes();
-    }
+    function selectCalendarSection(sec) { calSection = sec; document.querySelectorAll('.cal-section-tabs .section-pill-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.calsec === sec)); renderCalendar(); renderSelectedDayModes(); }
 
     function changeMonth(delta) {
       let newMonth = calViewMonth + delta, newYear = calViewYear;
-      if (newMonth < 0) { newMonth = 11; newYear--; }
-      else if (newMonth > 11) { newMonth = 0; newYear++; }
+      if (newMonth < 0) { newMonth = 11; newYear--; } else if (newMonth > 11) { newMonth = 0; newYear++; }
       if (newYear < FIRST_DAILY_YEAR || (newYear === FIRST_DAILY_YEAR && newMonth < FIRST_DAILY_MONTH)) return;
-      calViewYear = newYear; calViewMonth = newMonth;
-      renderCalendar();
+      calViewYear = newYear; calViewMonth = newMonth; renderCalendar();
     }
 
     function renderCalendar() {
       const monthNames = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
       document.getElementById('calMonthTitle').textContent = `${monthNames[calViewMonth]} ${calViewYear}`;
       document.getElementById('prevMonthBtn').disabled = (calViewYear === FIRST_DAILY_YEAR && calViewMonth === FIRST_DAILY_MONTH);
-
-      const calGrid = document.getElementById('calGrid');
-      calGrid.innerHTML = '';
-      const firstDayOfWeek = new Date(calViewYear, calViewMonth, 1).getDay();
-      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
-      const todayStr = getRealTodayDateStr();
-
-      for (let i = 0; i < firstDayOfWeek; i++) {
-        const emptyCell = document.createElement('div');
-        emptyCell.className = 'cal-day empty';
-        calGrid.appendChild(emptyCell);
-      }
-
+      const calGrid = document.getElementById('calGrid'); calGrid.innerHTML = '';
+      const firstDayOfWeek = new Date(calViewYear, calViewMonth, 1).getDay(), daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate(), todayStr = getRealTodayDateStr();
+      for (let i = 0; i < firstDayOfWeek; i++) calGrid.innerHTML += '<div class="cal-day empty"></div>';
       const modes = ['EASY', 'MEDIUM', 'HARD', 'CHALLENGE'];
       for (let day = 1; day <= daysInMonth; day++) {
-        const dateStr = formatDateKey(calViewYear, calViewMonth, day);
-        const unlocked = isDateUnlocked(dateStr);
-        const cell = document.createElement('div');
-        cell.className = 'cal-day';
+        const dateStr = formatDateKey(calViewYear, calViewMonth, day), unlocked = isDateUnlocked(dateStr);
+        const cell = document.createElement('div'); cell.className = 'cal-day';
         if (!unlocked) cell.classList.add('disabled');
         if (dateStr === selectedDailyDateStr) cell.classList.add('selected');
         if (dateStr === todayStr) cell.classList.add('today-ring');
-
-        const numSpan = document.createElement('span');
-        numSpan.textContent = day;
-        cell.appendChild(numSpan);
-
+        cell.innerHTML = `<span>${day}</span>`;
         if (unlocked) {
-          const dotsWrap = document.createElement('div');
-          dotsWrap.className = 'cal-day-dots';
-          modes.forEach(m => {
-            const rec = getDailyRecord(dateStr, calSection, m);
-            if (rec && rec.results && rec.results.length > 0) {
-              const dot = document.createElement('div');
-              dot.className = rec.completed ? 'cal-dot' : 'cal-dot in-progress';
-              dotsWrap.appendChild(dot);
-            }
-          });
-          if (dotsWrap.children.length > 0) cell.appendChild(dotsWrap);
+          const dots = modes.map(m => getDailyRecord(dateStr, calSection, m)).filter(r => r && r.results && r.results.length > 0).map(r => `<div class="cal-dot ${r.completed ? '' : 'in-progress'}"></div>`).join('');
+          if (dots) cell.innerHTML += `<div class="cal-day-dots">${dots}</div>`;
         }
-
         cell.onclick = () => { selectedDailyDateStr = dateStr; renderCalendar(); renderSelectedDayModes(); };
         calGrid.appendChild(cell);
       }
@@ -2206,124 +1976,59 @@
     function renderSelectedDayModes() {
       const displayDate = formatDisplayDate(selectedDailyDateStr);
       document.getElementById('selectedDayTitle').textContent = `${SECTION_LABELS[calSection]} • ${displayDate}`;
-      const container = document.getElementById('dailyModesContainer');
-      container.innerHTML = '';
-
-      if (!isDateUnlocked(selectedDailyDateStr)) {
-        const notice = document.createElement('div');
-        notice.className = 'locked-day-notice';
-        notice.textContent = `🔒 Locked until ${displayDate}. Daily Challenges start 01/01/2027 and unlock on each day as it arrives.`;
-        container.appendChild(notice);
-        return;
-      }
-
-      const grid = document.createElement('div');
-      grid.className = 'daily-modes-grid';
-
-      [
-        { key: 'EASY', label: 'EASY', cls: 'bg-easy' },
-        { key: 'MEDIUM', label: 'MEDIUM', cls: 'bg-medium' },
-        { key: 'HARD', label: 'HARD', cls: 'bg-hard' },
-        { key: 'CHALLENGE', label: 'CHALLENGE', cls: 'bg-challenge' }
-      ].forEach(m => {
+      const container = document.getElementById('dailyModesContainer'); container.innerHTML = '';
+      if (!isDateUnlocked(selectedDailyDateStr)) { container.innerHTML = `<div class="locked-day-notice">🔒 Locked until ${displayDate}. Daily Challenges start 01/01/2027.</div>`; return; }
+      const grid = document.createElement('div'); grid.className = 'daily-modes-grid';
+      [{ key: 'EASY', label: 'EASY', cls: 'bg-easy' }, { key: 'MEDIUM', label: 'MEDIUM', cls: 'bg-medium' }, { key: 'HARD', label: 'HARD', cls: 'bg-hard' }, { key: 'CHALLENGE', label: 'CHALLENGE', cls: 'bg-challenge' }].forEach(m => {
         const rec = getDailyRecord(selectedDailyDateStr, calSection, m.key);
         let statusText = 'PLAY ▶', isResume = false;
         if (rec && Array.isArray(rec.results)) {
           if (rec.completed || rec.results.length >= TOTAL_PLAYS) statusText = `✓ ${rec.results.filter(Boolean).length}/10`;
           else if (rec.results.length > 0) { statusText = `RESUME ACTIVITY (${rec.results.length}/10) ▶`; isResume = true; }
         }
-        const btn = document.createElement('button');
-        btn.className = `daily-mode-card ${m.cls}`;
+        const btn = document.createElement('button'); btn.className = `daily-mode-card ${m.cls}`;
         btn.innerHTML = `<span class="dm-name">${m.label}</span><span class="dm-status ${isResume ? 'resume-pill' : ''}">${statusText}</span>`;
-        btn.onclick = () => startDailyChallenge(selectedDailyDateStr, calSection, m.key);
-        grid.appendChild(btn);
+        btn.onclick = () => startDailyChallenge(selectedDailyDateStr, calSection, m.key); grid.appendChild(btn);
       });
       container.appendChild(grid);
     }
 
-    function mulberry32(seed) {
-      return function() {
-        let t = seed += 0x6D2B79F5;
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-
-    function getDailySeed(dateStr, sec, mode) {
-      const str = `${dateStr}_${sec}_${mode}_PROTECT_THE_PLATE_2027`;
-      let hash = 2166136261;
-      for (let i = 0; i < str.length; i++) { hash ^= str.charCodeAt(i); hash = Math.imul(hash, 16777619); }
-      return hash >>> 0;
-    }
-
-    function isBallInStrikeZone(ballX, ballY) {
-      const closestX = Math.max(ZONE.left, Math.min(ballX, ZONE.right));
-      const closestY = Math.max(ZONE.top, Math.min(ballY, ZONE.bottom));
-      const dx = ballX - closestX, dy = ballY - closestY;
-      return (dx * dx + dy * dy) <= (BALL_RADIUS * BALL_RADIUS);
-    }
+    function mulberry32(seed) { return function() { let t = seed += 0x6D2B79F5; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+    function getDailySeed(dateStr, sec, mode) { const str = `${dateStr}_${sec}_${mode}_PROTECT_THE_PLATE_2027`; let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+    function isBallInStrikeZone(ballX, ballY) { const dx = ballX - Math.max(ZONE.left, Math.min(ballX, ZONE.right)), dy = ballY - Math.max(ZONE.top, Math.min(ballY, ZONE.bottom)); return (dx * dx + dy * dy) <= (BALL_RADIUS * BALL_RADIUS); }
 
     function createPitchingPlay(rng) {
-      const type = PITCH_TYPES[Math.floor(rng() * PITCH_TYPES.length)];
-      const speed = Math.floor(rng() * (type.mph[1] - type.mph[0] + 1)) + type.mph[0];
-      const isBorderline = rng() < 0.75;
+      const type = PITCH_TYPES[Math.floor(rng() * PITCH_TYPES.length)], speed = Math.floor(rng() * (type.mph[1] - type.mph[0] + 1)) + type.mph[0];
       let targetX, targetY;
-      if (isBorderline) {
-        const edgeChoice = Math.floor(rng() * 4), offset = (rng() * 46) - 23;
-        if (edgeChoice === 0) { targetX = ZONE.left + offset; targetY = ZONE.top + rng() * (ZONE.bottom - ZONE.top); }
-        else if (edgeChoice === 1) { targetX = ZONE.right + offset; targetY = ZONE.top + rng() * (ZONE.bottom - ZONE.top); }
-        else if (edgeChoice === 2) { targetX = ZONE.left + rng() * (ZONE.right - ZONE.left); targetY = ZONE.top + offset; }
-        else { targetX = ZONE.left + rng() * (ZONE.right - ZONE.left); targetY = ZONE.bottom + offset; }
-      } else {
-        targetX = 285 + rng() * 230; targetY = 245 + rng() * 235;
-      }
+      if (rng() < 0.75) {
+        const edge = Math.floor(rng() * 4), off = (rng() * 46) - 23;
+        if (edge === 0) { targetX = ZONE.left + off; targetY = ZONE.top + rng() * (ZONE.bottom - ZONE.top); }
+        else if (edge === 1) { targetX = ZONE.right + off; targetY = ZONE.top + rng() * (ZONE.bottom - ZONE.top); }
+        else if (edge === 2) { targetX = ZONE.left + rng() * (ZONE.right - ZONE.left); targetY = ZONE.top + off; }
+        else { targetX = ZONE.left + rng() * (ZONE.right - ZONE.left); targetY = ZONE.bottom + off; }
+      } else { targetX = 285 + rng() * 230; targetY = 245 + rng() * 235; }
       targetX = Math.round(targetX * 100) / 100; targetY = Math.round(targetY * 100) / 100;
       return { section: 'PITCHING', name: type.name, speed, startX: 400, startY: 215, endX: targetX, endY: targetY, breakX: type.breakX, breakY: type.breakY, actualAnswer: isBallInStrikeZone(targetX, targetY) ? 'STRIKE' : 'BALL' };
     }
 
     function createSafeOutPlay(rng) {
-      const roll = rng();
-      let playKind = roll < 0.44 ? 'SINGLE_OUT' : (roll < 0.78 ? 'DOUBLE_PLAY' : 'TRIPLE_PLAY');
-      const isSafe = rng() < 0.5;
-      const isTight = (difficulty === 'HARD' || difficulty === 'CHALLENGE');
-      const gap = isTight ? (0.035 + rng() * 0.045) : (0.095 + rng() * 0.11);
-      let finalRunnerArrival, finalThrowArrival;
-      if (isSafe) { finalRunnerArrival = 0.88; finalThrowArrival = Math.min(1.0, finalRunnerArrival + gap); }
-      else { finalThrowArrival = 0.88; finalRunnerArrival = Math.min(1.0, finalThrowArrival + gap); }
-
-      let fielderRole, fielderStart, detailLabel, promptLabel;
-      if (playKind === 'SINGLE_OUT') {
-        const opts = [{ role: 'SS', pos: { x: 315, y: 295 }, desc: 'Grounder to Shortstop -> Throw to 1B' }, { role: '3B', pos: { x: 225, y: 345 }, desc: 'Grounder to 3rd Baseman -> Throw to 1B' }, { role: '2B', pos: { x: 485, y: 295 }, desc: 'Grounder to 2nd Baseman -> Throw to 1B' }];
-        const c = opts[Math.floor(rng() * opts.length)]; fielderRole = c.role; fielderStart = c.pos; detailLabel = `Regular Play (0 On) • ${c.desc}`; promptLabel = `Ball hit to ${c.role}—watch the throw to 1st Base!`;
-      } else if (playKind === 'DOUBLE_PLAY') {
-        const opts = [{ role: 'SS', pos: { x: 310, y: 292 }, desc: '6-4-3 Double Play Attempt (Runner on 1B)' }, { role: '2B', pos: { x: 488, y: 292 }, desc: '4-6-3 Double Play Attempt (Runner on 1B)' }, { role: '3B', pos: { x: 220, y: 342 }, desc: '5-4-3 Double Play Attempt (Runner on 1B)' }];
-        const c = opts[Math.floor(rng() * opts.length)]; fielderRole = c.role; fielderStart = c.pos; detailLabel = `Double Play • ${c.desc}`; promptLabel = `Runner on 1st! Grounder to ${c.role}—watch 2B to 1B relay!`;
-      } else {
-        const opts = [{ role: '3B', pos: { x: 212, y: 355 }, desc: '5-4-3 Triple Play Attempt (Runners on 1B & 2B)' }, { role: 'SS', pos: { x: 295, y: 302 }, desc: '6-5-4-3 Triple Play Attempt (Runners on 1B & 2B)' }];
-        const c = opts[Math.floor(rng() * opts.length)]; fielderRole = c.role; fielderStart = c.pos; detailLabel = `Triple Play • ${c.desc}`; promptLabel = `Runners on 1st & 2nd! Grounder to ${c.role}—watch 3B -> 2B -> 1B!`;
-      }
-      return { section: 'SAFE_OUT', playKind, fielderRole, fielderStart, detailLabel, promptLabel, finalRunnerArrival, finalThrowArrival, actualAnswer: isSafe ? 'SAFE' : 'OUT' };
+      const r = rng(), playKind = r < 0.44 ? 'SINGLE_OUT' : (r < 0.78 ? 'DOUBLE_PLAY' : 'TRIPLE_PLAY'), isSafe = rng() < 0.5;
+      const gap = (difficulty === 'HARD' || difficulty === 'CHALLENGE') ? (0.035 + rng() * 0.045) : (0.095 + rng() * 0.11);
+      const finalRunnerArrival = isSafe ? 0.88 : Math.min(1.0, 0.88 + gap), finalThrowArrival = isSafe ? Math.min(1.0, 0.88 + gap) : 0.88;
+      const opts = [{ role: 'SS', pos: { x: 315, y: 295 }, desc: 'Grounder to Shortstop -> Throw to 1B' }, { role: '3B', pos: { x: 225, y: 345 }, desc: 'Grounder to 3rd Baseman -> Throw to 1B' }, { role: '2B', pos: { x: 485, y: 295 }, desc: 'Grounder to 2nd Baseman -> Throw to 1B' }];
+      const c = opts[Math.floor(rng() * opts.length)];
+      return { section: 'SAFE_OUT', playKind, fielderRole: c.role, fielderStart: c.pos, detailLabel: c.desc, promptLabel: `Ball hit to ${c.role}—watch the throw to 1st Base!`, finalRunnerArrival, finalThrowArrival, actualAnswer: isSafe ? 'SAFE' : 'OUT' };
     }
 
     function createFairFoulPlay(rng) {
-      const side = rng() < 0.5 ? 'LEFT_LINE' : 'RIGHT_LINE';
-      const span = (difficulty === 'CHALLENGE' || difficulty === 'HARD') ? 0.24 : 0.44;
-      const finalT = Math.round(((rng() * span) - (span / 2)) * 1000) / 1000;
-      const isFair = finalT >= -0.005;
-      const detailLabel = side === 'LEFT_LINE' ? (isFair ? "Left Foul Line / Pole • Fair Ball" : "Left Foul Line / Pole • Foul Ball") : (isFair ? "Right Foul Line / Pole • Fair Ball" : "Right Foul Line / Pole • Foul Ball");
-      return { section: 'FAIR_FOUL', side, detailLabel, finalT, actualAnswer: isFair ? 'FAIR' : 'FOUL' };
+      const side = rng() < 0.5 ? 'LEFT_LINE' : 'RIGHT_LINE', span = (difficulty === 'CHALLENGE' || difficulty === 'HARD') ? 0.24 : 0.44;
+      const finalT = Math.round(((rng() * span) - (span / 2)) * 1000) / 1000, isFair = finalT >= -0.005;
+      return { section: 'FAIR_FOUL', side, detailLabel: `${side === 'LEFT_LINE' ? 'Left' : 'Right'} Foul Line • ${isFair ? 'Fair' : 'Foul'}`, finalT, actualAnswer: isFair ? 'FAIR' : 'FOUL' };
     }
 
     function generateDeck() {
-      const rng = (gameType === 'DAILY') ? mulberry32(getDailySeed(selectedDailyDateStr, section, difficulty)) : Math.random;
-      const deck = [];
-      for (let i = 0; i < TOTAL_PLAYS; i++) {
-        if (section === 'PITCHING') deck.push(createPitchingPlay(rng));
-        else if (section === 'SAFE_OUT') deck.push(createSafeOutPlay(rng));
-        else deck.push(createFairFoulPlay(rng));
-      }
-      return deck;
+      const rng = (gameType === 'DAILY' || gameType === 'MATCH') ? mulberry32(getDailySeed(selectedDailyDateStr, section, difficulty)) : Math.random;
+      return Array.from({ length: TOTAL_PLAYS }, () => section === 'PITCHING' ? createPitchingPlay(rng) : (section === 'SAFE_OUT' ? createSafeOutPlay(rng) : createFairFoulPlay(rng)));
     }
 
     function configureCallButtonsForSection() {
@@ -2335,237 +2040,80 @@
     function mapButtonToAnswer(btnSide) {
       if (section === 'PITCHING') return btnSide === 'LEFT' ? 'STRIKE' : 'BALL';
       if (section === 'SAFE_OUT') return btnSide === 'LEFT' ? 'SAFE' : 'OUT';
-      if (section === 'FAIR_FOUL') return btnSide === 'LEFT' ? 'FAIR' : 'FOUL';
-      return '';
+      return btnSide === 'LEFT' ? 'FAIR' : 'FOUL';
     }
 
     function renderCircles(container = circlesRow) {
       container.innerHTML = '';
       for (let i = 0; i < TOTAL_PLAYS; i++) {
-        const circle = document.createElement('div');
-        circle.className = 'call-circle';
-        if (i < results.length) { circle.classList.add(results[i] ? 'correct' : 'wrong'); circle.textContent = results[i] ? '✓' : '✕'; }
-        else if (i === currentPlayIndex && container === circlesRow) circle.classList.add('current');
-        container.appendChild(circle);
+        const c = document.createElement('div'); c.className = 'call-circle';
+        if (i < results.length) { c.classList.add(results[i] ? 'correct' : 'wrong'); c.textContent = results[i] ? '✓' : '✕'; }
+        else if (i === currentPlayIndex && container === circlesRow) c.classList.add('current');
+        container.appendChild(c);
       }
     }
 
-    function startFreePlay(sec, mode) {
-      gameType = 'FREE'; section = sec; difficulty = mode; callTelemetry = [];
-      sessionBadge.textContent = `FREE PLAY • ${SECTION_LABELS[sec]} • ${mode}`;
-      configureCallButtonsForSection(); showView('GAME'); initGameplay();
-    }
-
-    function startDailyChallenge(dateStr, sec, mode) {
-      if (!isDateUnlocked(dateStr)) return;
-      gameType = 'DAILY'; section = sec; selectedDailyDateStr = dateStr; difficulty = mode; callTelemetry = [];
-      sessionBadge.textContent = `DAILY (${formatDisplayDate(dateStr)}) • ${SECTION_LABELS[sec]} • ${mode}`;
-      configureCallButtonsForSection(); showView('GAME'); initGameplay();
-    }
+    function startFreePlay(sec, mode) { gameType = 'FREE'; section = sec; difficulty = mode; sessionBadge.textContent = `FREE PLAY • ${SECTION_LABELS[sec]} • ${mode}`; configureCallButtonsForSection(); showView('GAME'); initGameplay(); }
+    function startDailyChallenge(dateStr, sec, mode) { if (!isDateUnlocked(dateStr)) return; gameType = 'DAILY'; section = sec; selectedDailyDateStr = dateStr; difficulty = mode; sessionBadge.textContent = `DAILY (${formatDisplayDate(dateStr)}) • ${SECTION_LABELS[sec]} • ${mode}`; configureCallButtonsForSection(); showView('GAME'); initGameplay(); }
 
     function initGameplay() {
-      stopAllTimers();
-      endScreen.style.display = 'none';
-      document.getElementById('endDailyGraphBox').style.display = 'none';
-      playDeck = generateDeck();
-      callTelemetry = [];
-
+      stopAllTimers(); endScreen.style.display = 'none'; document.getElementById('endDailyGraphBox').style.display = 'none'; document.getElementById('matchLeaderboardBox').style.display = 'none';
+      playDeck = generateDeck(); callTelemetry = [];
       if (gameType === 'DAILY') {
         const rec = getDailyRecord(selectedDailyDateStr, section, difficulty);
-        if (rec && Array.isArray(rec.results)) {
-          if (rec.completed || rec.results.length >= TOTAL_PLAYS) {
-            results = rec.results.slice(0, TOTAL_PLAYS); currentPlayIndex = TOTAL_PLAYS;
-            renderCircles(); drawScene(); resetTimerDisplay(); showEndScreen(true); return;
-          } else if (rec.results.length > 0) {
-            results = [...rec.results]; currentPlayIndex = results.length;
-            renderCircles(); startPlay(); return;
-          }
-        }
+        if (rec && Array.isArray(rec.results) && (rec.completed || rec.results.length >= TOTAL_PLAYS)) { results = rec.results.slice(0, TOTAL_PLAYS); currentPlayIndex = TOTAL_PLAYS; renderCircles(); drawScene(); resetTimerDisplay(); showEndScreen(true); return; }
+        else if (rec && Array.isArray(rec.results) && rec.results.length > 0) { results = [...rec.results]; currentPlayIndex = results.length; renderCircles(); startPlay(); return; }
       }
       currentPlayIndex = 0; results = []; renderCircles(); startPlay();
     }
 
     function drawPlayerFigure(footX, footY, options = {}) {
       const { scale = 1.0, facing = 1, hasBat = true, swingProgress = null, stridePhase = 0, isChallenging = false } = options;
-      ctx.save(); ctx.translate(footX, footY); ctx.scale(scale * facing, scale);
-      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
-      const legSwing = Math.sin(stridePhase) * 14, bodyBob = Math.abs(Math.cos(stridePhase)) * -4;
-      ctx.translate(0, bodyBob);
+      ctx.save(); ctx.translate(footX, footY); ctx.scale(scale * facing, scale); ctx.fillStyle = '#0f172a';
+      const legSwing = Math.sin(stridePhase) * 14, bodyBob = Math.abs(Math.cos(stridePhase)) * -4; ctx.translate(0, bodyBob);
       ctx.save(); ctx.translate(-21, -95); ctx.rotate((legSwing * Math.PI) / 180); ctx.fillRect(-9, 0, 18, 95); ctx.restore();
       ctx.save(); ctx.translate(9, -95); ctx.rotate((-legSwing * Math.PI) / 180); ctx.fillRect(-9, 0, 18, 95); ctx.restore();
-      ctx.fillRect(-33, -195, 54, 105);
-      ctx.beginPath(); ctx.arc(0, -222, 22, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(0, -228, 32, 7);
-
-      if (isChallenging) {
-        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.arc(0, -248, 16, Math.PI, 0); ctx.stroke();
-        ctx.beginPath(); ctx.arc(0, -256, 24, Math.PI * 1.1, -Math.PI * 0.1); ctx.stroke();
-        ctx.fillStyle = '#0f172a'; ctx.fillRect(13, -235, 14, 55);
-      } else if (swingProgress !== null) {
-        const swingAngle = (-125 + swingProgress * 175) * (Math.PI / 180);
-        ctx.save(); ctx.translate(16, -178); ctx.rotate(swingAngle);
-        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 9; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(24, -6); ctx.stroke();
-        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 8;
-        ctx.beginPath(); ctx.moveTo(16, -4); ctx.lineTo(74, -10); ctx.stroke(); ctx.restore();
-      } else if (hasBat) {
-        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 8; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(20, -175); ctx.lineTo(-15, -280); ctx.stroke();
-      } else {
-        const armSwing = Math.sin(stridePhase) * 26 * (Math.PI / 180);
-        ctx.save(); ctx.translate(6, -182); ctx.rotate(armSwing);
-        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 10; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(14, 34); ctx.stroke(); ctx.restore();
-      }
+      ctx.fillRect(-33, -195, 54, 105); ctx.beginPath(); ctx.arc(0, -222, 22, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(0, -228, 32, 7);
+      if (isChallenging) { ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, -248, 16, Math.PI, 0); ctx.stroke(); }
+      else if (swingProgress !== null) { const a = (-125 + swingProgress * 175) * (Math.PI / 180); ctx.save(); ctx.translate(16, -178); ctx.rotate(a); ctx.strokeStyle = '#d97706'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(16, -4); ctx.lineTo(74, -10); ctx.stroke(); ctx.restore(); }
+      else if (hasBat) { ctx.strokeStyle = '#d97706'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(20, -175); ctx.lineTo(-15, -280); ctx.stroke(); }
       ctx.restore();
     }
 
     function drawFullBaseballDiamond(options = {}) {
       const { showPitcher = true, showBases = true, showFoulPoles = false, showOutfieldWall = false, showFoulLines = true } = options;
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, canvas.width, 165);
-      ctx.fillStyle = '#15803d'; ctx.fillRect(0, 165, canvas.width, 435);
-
-      if (showOutfieldWall) {
-        ctx.save(); ctx.fillStyle = '#064e3b'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(FOUL_POLES.left.x, FOUL_POLES.left.y); ctx.quadraticCurveTo(400, 148, FOUL_POLES.right.x, FOUL_POLES.right.y);
-        ctx.lineTo(FOUL_POLES.right.x, FOUL_POLES.right.y - 16); ctx.quadraticCurveTo(400, 132, FOUL_POLES.left.x, FOUL_POLES.left.y - 16);
-        ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-      }
-
-      ctx.fillStyle = '#92400e'; ctx.beginPath();
-      ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y + 42); ctx.lineTo(DIAMOND.first.x + 56, DIAMOND.first.y + 6);
-      ctx.quadraticCurveTo(DIAMOND.second.x, DIAMOND.second.y - 68, DIAMOND.third.x - 56, DIAMOND.third.y + 6);
-      ctx.closePath(); ctx.fill();
-
-      ctx.fillStyle = '#16a34a'; ctx.beginPath();
-      ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y - 28); ctx.lineTo(DIAMOND.first.x - 28, DIAMOND.first.y);
-      ctx.lineTo(DIAMOND.second.x, DIAMOND.second.y + 22); ctx.lineTo(DIAMOND.third.x + 28, DIAMOND.third.y);
-      ctx.closePath(); ctx.fill();
-
-      if (showFoulLines) {
-        ctx.save(); ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)'; ctx.lineWidth = 4; ctx.beginPath();
-        ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y); ctx.lineTo(FOUL_POLES.left.x, FOUL_POLES.left.y);
-        ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y); ctx.lineTo(FOUL_POLES.right.x, FOUL_POLES.right.y);
-        ctx.stroke(); ctx.restore();
-      }
-
-      if (showBases) {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'; ctx.lineWidth = 2.5; ctx.beginPath();
-        ctx.moveTo(DIAMOND.first.x, DIAMOND.first.y); ctx.lineTo(DIAMOND.second.x, DIAMOND.second.y); ctx.lineTo(DIAMOND.third.x, DIAMOND.third.y);
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.ellipse(DIAMOND.mound.x, DIAMOND.mound.y, 34, 14, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(DIAMOND.mound.x - 10, DIAMOND.mound.y - 2, 20, 4);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, canvas.width, 165); ctx.fillStyle = '#15803d'; ctx.fillRect(0, 165, canvas.width, 435);
+      if (showOutfieldWall) { ctx.save(); ctx.fillStyle = '#064e3b'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(FOUL_POLES.left.x, FOUL_POLES.left.y); ctx.quadraticCurveTo(400, 148, FOUL_POLES.right.x, FOUL_POLES.right.y); ctx.lineTo(FOUL_POLES.right.x, FOUL_POLES.right.y - 16); ctx.quadraticCurveTo(400, 132, FOUL_POLES.left.x, FOUL_POLES.left.y - 16); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+      ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y + 42); ctx.lineTo(DIAMOND.first.x + 56, DIAMOND.first.y + 6); ctx.quadraticCurveTo(DIAMOND.second.x, DIAMOND.second.y - 68, DIAMOND.third.x - 56, DIAMOND.third.y + 6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y - 28); ctx.lineTo(DIAMOND.first.x - 28, DIAMOND.first.y); ctx.lineTo(DIAMOND.second.x, DIAMOND.second.y + 22); ctx.lineTo(DIAMOND.third.x + 28, DIAMOND.third.y); ctx.closePath(); ctx.fill();
+      if (showFoulLines) { ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y); ctx.lineTo(FOUL_POLES.left.x, FOUL_POLES.left.y); ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y); ctx.lineTo(FOUL_POLES.right.x, FOUL_POLES.right.y); ctx.stroke(); ctx.restore(); }
+      if (showBases) { [DIAMOND.first, DIAMOND.second, DIAMOND.third].forEach(pos => { ctx.save(); ctx.translate(pos.x, pos.y); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#ffffff'; ctx.fillRect(-10, -10, 20, 20); ctx.restore(); }); }
       if (showPitcher) drawPlayerFigure(DIAMOND.mound.x, DIAMOND.mound.y - 2, { scale: 0.24, facing: 1, hasBat: false });
-
-      if (showBases) {
-        const drawBaseBag = (pos, label) => {
-          ctx.save(); ctx.translate(pos.x, pos.y); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2;
-          ctx.fillRect(-10, -10, 20, 20); ctx.strokeRect(-10, -10, 20, 20); ctx.restore();
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'; ctx.font = '800 11px Inter, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(label, pos.x, pos.y + (label === '2B' ? -16 : 22));
-        };
-        drawBaseBag(DIAMOND.first, '1B'); drawBaseBag(DIAMOND.second, '2B'); drawBaseBag(DIAMOND.third, '3B');
-      }
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)'; ctx.lineWidth = 2.5;
-      ctx.strokeRect(346, 502, 30, 44); ctx.strokeRect(424, 502, 30, 44);
-      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(386, 515); ctx.lineTo(414, 515); ctx.lineTo(414, 527); ctx.lineTo(400, 536); ctx.lineTo(386, 527); ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      if (showFoulPoles) drawFoulPoles();
+      if (showFoulPoles) [FOUL_POLES.left, FOUL_POLES.right].forEach(pole => { ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(pole.x, pole.y); ctx.lineTo(pole.x, pole.topY); ctx.stroke(); });
     }
-
-    function drawSingleFoulPole(pole, isLeft) {
-      ctx.save(); const screenDir = isLeft ? 1 : -1;
-      ctx.fillStyle = 'rgba(250, 204, 21, 0.24)'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(pole.x, pole.topY + 8); ctx.lineTo(pole.x + screenDir * 22, pole.topY + 14); ctx.lineTo(pole.x + screenDir * 22, pole.y - 26); ctx.lineTo(pole.x, pole.y - 22); ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(pole.x, pole.y); ctx.lineTo(pole.x, pole.topY); ctx.stroke();
-      ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(pole.x, pole.topY, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-
-    function drawFoulPoles() { drawSingleFoulPole(FOUL_POLES.left, true); drawSingleFoulPole(FOUL_POLES.right, false); }
 
     function drawSafeOutDiamondPlay() {
-      drawFullBaseballDiamond({ showPitcher: true, showBases: true, showFoulPoles: false, showOutfieldWall: false, showFoulLines: true });
-      const p = currentPlay, hitStart = 0.14, fieldDone = 0.36, fScale = 0.25, rScale = 0.25;
-      const firstBaseman = { x: DIAMOND.first.x - 10, y: DIAMOND.first.y - 4 };
-      const secondBaseman = { x: DIAMOND.second.x + 12, y: DIAMOND.second.y - 2 };
-      const thirdBaseman = { x: DIAMOND.third.x + 10, y: DIAMOND.third.y - 4 };
-      const batterBoxPos = { x: 365, y: 525 };
-
-      if (animProgress < hitStart) drawPlayerFigure(batterBoxPos.x, batterBoxPos.y, { scale: rScale, facing: 1, hasBat: true, swingProgress: (animProgress / hitStart) * 0.35 });
-      else if (animProgress < hitStart + 0.08) drawPlayerFigure(batterBoxPos.x, batterBoxPos.y, { scale: rScale, facing: 1, hasBat: true, swingProgress: Math.min(1, 0.35 + ((animProgress - hitStart) / 0.08) * 0.65) });
-      else {
-        const runStart = hitStart + 0.08, r1Prog = Math.min(1, Math.max(0, (animProgress - runStart) / (p.finalRunnerArrival - runStart)));
-        drawPlayerFigure(batterBoxPos.x + (DIAMOND.first.x - 6 - batterBoxPos.x) * r1Prog, batterBoxPos.y + (DIAMOND.first.y + 4 - batterBoxPos.y) * r1Prog, { scale: rScale, facing: 1, hasBat: false, stridePhase: (gameState === 'ANIMATING' && r1Prog < 1) ? animProgress * 55 : 0, isChallenging: (gameState === 'REVEALED' && !lastCallCorrect && p.actualAnswer === 'OUT') });
-      }
-
-      if (p.playKind === 'DOUBLE_PLAY' || p.playKind === 'TRIPLE_PLAY') {
-        const r2End = p.playKind === 'DOUBLE_PLAY' ? 0.64 : 0.72, r2Prog = Math.min(1, Math.max(0, (animProgress - hitStart) / (r2End - hitStart)));
-        drawPlayerFigure(DIAMOND.first.x + (DIAMOND.second.x + 8 - DIAMOND.first.x) * r2Prog, DIAMOND.first.y + (DIAMOND.second.y + 4 - DIAMOND.first.y) * r2Prog, { scale: rScale, facing: -1, hasBat: false, stridePhase: (gameState === 'ANIMATING' && r2Prog < 1) ? animProgress * 55 : 0 });
-      }
-      if (p.playKind === 'TRIPLE_PLAY') {
-        const r3Prog = Math.min(1, Math.max(0, (animProgress - hitStart) / (0.54 - hitStart)));
-        drawPlayerFigure(DIAMOND.second.x + (DIAMOND.third.x + 8 - DIAMOND.second.x) * r3Prog, DIAMOND.second.y + (DIAMOND.third.y + 4 - DIAMOND.second.y) * r3Prog, { scale: rScale, facing: -1, hasBat: false, stridePhase: (gameState === 'ANIMATING' && r3Prog < 1) ? animProgress * 55 : 0 });
-      }
-
-      const fMoveProg = Math.min(1, Math.max(0, (animProgress - hitStart) / (fieldDone - hitStart)));
-      const fielderX = p.fielderStart.x + fMoveProg * 8, fielderY = p.fielderStart.y + fMoveProg * 4;
-      drawPlayerFigure(fielderX, fielderY, { scale: fScale, facing: fielderX > 400 ? -1 : 1, hasBat: false, stridePhase: (gameState === 'ANIMATING' && fMoveProg < 1) ? animProgress * 45 : 0 });
-      drawPlayerFigure(firstBaseman.x, firstBaseman.y, { scale: fScale, facing: -1, hasBat: false, isChallenging: (gameState === 'REVEALED' && !lastCallCorrect && p.actualAnswer === 'SAFE') });
-      if (p.playKind === 'DOUBLE_PLAY' || p.playKind === 'TRIPLE_PLAY') drawPlayerFigure(secondBaseman.x, secondBaseman.y, { scale: fScale, facing: -1, hasBat: false });
-      if (p.playKind === 'TRIPLE_PLAY' && p.fielderRole !== '3B') drawPlayerFigure(thirdBaseman.x, thirdBaseman.y, { scale: fScale, facing: 1, hasBat: false });
-
-      if (gameState === 'REVEALED') {
-        ctx.beginPath(); ctx.arc(DIAMOND.first.x, DIAMOND.first.y, 24, 0, Math.PI * 2);
-        ctx.fillStyle = p.actualAnswer === 'SAFE' ? 'rgba(34, 197, 94, 0.45)' : 'rgba(239, 68, 68, 0.45)'; ctx.fill();
-      }
-
-      let ballX, ballY;
-      if (animProgress < hitStart) { const t = animProgress / hitStart; ballX = DIAMOND.mound.x + (DIAMOND.home.x - DIAMOND.mound.x) * t; ballY = DIAMOND.mound.y + (DIAMOND.home.y - DIAMOND.mound.y) * t; }
-      else if (animProgress < fieldDone) { const t = (animProgress - hitStart) / (fieldDone - hitStart); ballX = DIAMOND.home.x + (fielderX - DIAMOND.home.x) * t; ballY = DIAMOND.home.y + (fielderY - 14 - DIAMOND.home.y) * t; }
-      else if (p.playKind === 'SINGLE_OUT') { const t = Math.min(1, (animProgress - fieldDone) / (p.finalThrowArrival - fieldDone)); ballX = fielderX + (firstBaseman.x - fielderX) * t; ballY = (fielderY - 18) + ((firstBaseman.y - 18) - (fielderY - 18)) * t; }
-      else if (p.playKind === 'DOUBLE_PLAY') {
-        const midTime = 0.64;
-        if (animProgress < midTime) { const t = (animProgress - fieldDone) / (midTime - fieldDone); ballX = fielderX + (secondBaseman.x - fielderX) * t; ballY = (fielderY - 18) + ((secondBaseman.y - 18) - (fielderY - 18)) * t; }
-        else { const t = Math.min(1, (animProgress - midTime) / (p.finalThrowArrival - midTime)); ballX = secondBaseman.x + (firstBaseman.x - secondBaseman.x) * t; ballY = (secondBaseman.y - 18) + ((firstBaseman.y - 18) - (secondBaseman.y - 18)) * t; }
-      } else {
-        const t1End = 0.52, t2End = 0.72;
-        if (animProgress < t1End) { const t = (animProgress - fieldDone) / (t1End - fieldDone); ballX = fielderX + (thirdBaseman.x - fielderX) * t; ballY = (fielderY - 18) + ((thirdBaseman.y - 18) - (fielderY - 18)) * t; }
-        else if (animProgress < t2End) { const t = (animProgress - t1End) / (t2End - t1End); ballX = thirdBaseman.x + (secondBaseman.x - thirdBaseman.x) * t; ballY = (thirdBaseman.y - 18) + ((secondBaseman.y - 18) - (thirdBaseman.y - 18)) * t; }
-        else { const t = Math.min(1, (animProgress - t2End) / (p.finalThrowArrival - t2End)); ballX = secondBaseman.x + (firstBaseman.x - secondBaseman.x) * t; ballY = (secondBaseman.y - 18) + ((firstBaseman.y - 18) - (secondBaseman.y - 18)) * t; }
-      }
-      drawPitchBaseball(ballX, ballY, 6.5, gameState === 'REVEALED');
+      drawFullBaseballDiamond({ showPitcher: true, showBases: true });
+      const p = currentPlay, hitStart = 0.14, fieldDone = 0.36;
+      const runStart = hitStart + 0.08, r1Prog = Math.min(1, Math.max(0, (animProgress - runStart) / (p.finalRunnerArrival - runStart)));
+      drawPlayerFigure(365 + (DIAMOND.first.x - 6 - 365) * r1Prog, 525 + (DIAMOND.first.y + 4 - 525) * r1Prog, { scale: 0.25, facing: 1, hasBat: false, stridePhase: gameState === 'ANIMATING' && r1Prog < 1 ? animProgress * 55 : 0 });
+      drawPlayerFigure(DIAMOND.first.x - 10, DIAMOND.first.y - 4, { scale: 0.25, facing: -1, hasBat: false });
+      const t = Math.min(1, Math.max(0, (animProgress - fieldDone) / Math.max(0.01, p.finalThrowArrival - fieldDone)));
+      drawPitchBaseball(p.fielderStart.x + (DIAMOND.first.x - p.fielderStart.x) * t, p.fielderStart.y + (DIAMOND.first.y - p.fielderStart.y) * t, 6.5, gameState === 'REVEALED');
     }
 
     function drawFairFoulFullField(isChallenging) {
-      const linesVisibleByMode = (difficulty === 'EASY' || difficulty === 'MEDIUM') || (gameState === 'REVEALED' && !lastCallCorrect);
-      drawFullBaseballDiamond({ showPitcher: true, showBases: false, showFoulPoles: true, showOutfieldWall: true, showFoulLines: linesVisibleByMode });
+      const showLines = (difficulty === 'EASY' || difficulty === 'MEDIUM') || (gameState === 'REVEALED' && !lastCallCorrect);
+      drawFullBaseballDiamond({ showPitcher: true, showBases: false, showFoulPoles: true, showOutfieldWall: true, showFoulLines: showLines });
       drawPlayerFigure(365, 525, { scale: 0.25, facing: 1, hasBat: true, isChallenging });
-      const polePt = currentPlay.side === 'LEFT_LINE' ? FOUL_POLES.left : FOUL_POLES.right;
-      const distT = Math.min(1, animProgress);
-      const baseLineX = DIAMOND.home.x + (polePt.x - DIAMOND.home.x) * distT, baseLineY = DIAMOND.home.y + (polePt.y - DIAMOND.home.y) * distT;
-      const inwardSign = currentPlay.side === 'LEFT_LINE' ? 1 : -1;
-      drawPitchBaseball(baseLineX + currentPlay.finalT * 120 * distT * inwardSign, baseLineY, 6.5, gameState === 'REVEALED');
+      const polePt = currentPlay.side === 'LEFT_LINE' ? FOUL_POLES.left : FOUL_POLES.right, distT = Math.min(1, animProgress);
+      const bx = DIAMOND.home.x + (polePt.x - DIAMOND.home.x) * distT, by = DIAMOND.home.y + (polePt.y - DIAMOND.home.y) * distT;
+      drawPitchBaseball(bx + currentPlay.finalT * 120 * distT * (currentPlay.side === 'LEFT_LINE' ? 1 : -1), by, 6.5, gameState === 'REVEALED');
     }
 
     function drawBaseStadiumField(batterOptions = {}) {
-      const { showHomeBatter = true, hasBat = true, swingProgress = null, isChallenging = false } = batterOptions;
-      ctx.fillStyle = '#064e3b'; ctx.fillRect(0, 0, canvas.width, 220);
-      ctx.fillStyle = '#022c22'; ctx.fillRect(0, 145, canvas.width, 75);
-      ctx.fillStyle = '#15803d'; ctx.fillRect(0, 220, canvas.width, 130);
-      ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.moveTo(0, 310); ctx.lineTo(800, 310); ctx.lineTo(800, 600); ctx.lineTo(0, 600); ctx.fill();
-      ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.ellipse(400, 250, 75, 22, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(382, 245, 36, 5);
-      ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(400, 200, 11, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(388, 212, 24, 34);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)'; ctx.lineWidth = 4; ctx.strokeRect(180, 440, 110, 130); ctx.strokeRect(510, 440, 110, 130);
-      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(335, 485); ctx.lineTo(465, 485); ctx.lineTo(465, 515); ctx.lineTo(400, 545); ctx.lineTo(335, 515); ctx.closePath(); ctx.fill(); ctx.stroke();
-      if (showHomeBatter) drawPlayerFigure(255, 490, { scale: 1.0, facing: 1, hasBat, swingProgress, isChallenging });
+      ctx.fillStyle = '#064e3b'; ctx.fillRect(0, 0, canvas.width, 220); ctx.fillStyle = '#15803d'; ctx.fillRect(0, 220, canvas.width, 130); ctx.fillStyle = '#92400e'; ctx.fillRect(0, 350, canvas.width, 250);
+      if (batterOptions.showHomeBatter) drawPlayerFigure(255, 490, { scale: 1.0, facing: 1, hasBat: true, isChallenging: batterOptions.isChallenging });
     }
 
     function getPitchZoneOpacity() {
@@ -2578,48 +2126,29 @@
 
     function drawStrikeZone(opacity) {
       if (opacity <= 0.01) return;
-      ctx.save(); ctx.globalAlpha = opacity;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)'; ctx.fillRect(ZONE.left, ZONE.top, ZONE.right - ZONE.left, ZONE.bottom - ZONE.top);
-      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3.5; ctx.strokeRect(ZONE.left, ZONE.top, ZONE.right - ZONE.left, ZONE.bottom - ZONE.top);
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.45)'; ctx.lineWidth = 1.5;
-      const wThird = (ZONE.right - ZONE.left) / 3, hThird = (ZONE.bottom - ZONE.top) / 3;
-      for (let i = 1; i <= 2; i++) {
-        ctx.beginPath(); ctx.moveTo(ZONE.left + wThird * i, ZONE.top); ctx.lineTo(ZONE.left + wThird * i, ZONE.bottom); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(ZONE.left, ZONE.top + hThird * i); ctx.lineTo(ZONE.right, ZONE.top + hThird * i); ctx.stroke();
-      }
-      ctx.restore();
+      ctx.save(); ctx.globalAlpha = opacity; ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(ZONE.left, ZONE.top, ZONE.right - ZONE.left, ZONE.bottom - ZONE.top);
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3.5; ctx.strokeRect(ZONE.left, ZONE.top, ZONE.right - ZONE.left, ZONE.bottom - ZONE.top); ctx.restore();
     }
 
     function drawPitchBaseball(x, y, radius, isFinalReveal) {
       ctx.save();
-      if (isFinalReveal) {
-        ctx.beginPath(); ctx.arc(x, y, radius + 6, 0, Math.PI * 2);
-        const col = section === 'PITCHING' ? (currentPlay.actualAnswer === 'STRIKE' ? 'rgba(220, 38, 38, 0.55)' : 'rgba(37, 99, 235, 0.55)') : (currentPlay.actualAnswer === 'FAIR' || currentPlay.actualAnswer === 'SAFE' ? 'rgba(34, 197, 94, 0.55)' : 'rgba(239, 68, 68, 0.55)');
-        ctx.fillStyle = col; ctx.fill();
-      }
-      ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#374151'; ctx.stroke();
-      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(x - radius * 0.45, y, radius * 0.55, -0.8, 0.8); ctx.stroke();
-      ctx.beginPath(); ctx.arc(x + radius * 0.45, y, radius * 0.55, Math.PI - 0.8, Math.PI + 0.8); ctx.stroke();
-      ctx.restore();
+      if (isFinalReveal) { ctx.beginPath(); ctx.arc(x, y, radius + 6, 0, Math.PI * 2); ctx.fillStyle = 'rgba(34,197,94,0.45)'; ctx.fill(); }
+      ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
     }
 
     function drawScene() {
       const isOverturned = (gameState === 'REVEALED' && !lastCallCorrect);
-      if (section === 'PITCHING') { drawBaseStadiumField({ showHomeBatter: true, hasBat: true, swingProgress: null, isChallenging: isOverturned }); drawStrikeZone(getPitchZoneOpacity()); if (gameState === 'REVEALED') drawPitchBaseball(currentPlay.endX, currentPlay.endY, BALL_RADIUS, true); }
+      if (section === 'PITCHING') { drawBaseStadiumField({ showHomeBatter: true, isChallenging: isOverturned }); drawStrikeZone(getPitchZoneOpacity()); if (gameState === 'REVEALED') drawPitchBaseball(currentPlay.endX, currentPlay.endY, BALL_RADIUS, true); }
       else if (section === 'SAFE_OUT') drawSafeOutDiamondPlay();
       else drawFairFoulFullField(isOverturned);
     }
 
     function animatePlay() {
-      let speedStep = section === 'PITCHING' ? (currentPlay.speed / 95) * 0.032 : (section === 'SAFE_OUT' ? (currentPlay.playKind === 'SINGLE_OUT' ? 0.015 : 0.012) * (difficulty === 'CHALLENGE' ? 1.25 : 1) : (difficulty === 'CHALLENGE' ? 0.022 : 0.017));
+      const speedStep = section === 'PITCHING' ? (currentPlay.speed / 95) * 0.032 : 0.016;
       animProgress += speedStep;
       if (animProgress >= 1) { animProgress = 1; drawScene(); gameState = 'WAITING_CALL'; promptText.textContent = "MAKE THE CALL BEFORE TIME RUNS OUT!"; leftCallBtn.disabled = false; rightCallBtn.disabled = false; startCallCountdown(); return; }
       drawScene();
-      if (section === 'PITCHING') {
-        const t = animProgress, curveFactor = Math.sin(t * Math.PI) * 0.65;
-        drawPitchBaseball(currentPlay.startX + (currentPlay.endX - currentPlay.startX) * t - (currentPlay.breakX * curveFactor), currentPlay.startY + (currentPlay.endY - currentPlay.startY) * t - (currentPlay.breakY * curveFactor), 4 + (BALL_RADIUS - 4) * t, false);
-      }
+      if (section === 'PITCHING') { const t = animProgress, cf = Math.sin(t * Math.PI) * 0.65; drawPitchBaseball(currentPlay.startX + (currentPlay.endX - currentPlay.startX) * t - currentPlay.breakX * cf, currentPlay.startY + (currentPlay.endY - currentPlay.startY) * t - currentPlay.breakY * cf, 4 + (BALL_RADIUS - 4) * t, false); }
       animFrameId = requestAnimationFrame(animatePlay);
     }
 
@@ -2648,12 +2177,13 @@
         recordDailyChallengeAnalytics(currentPlay, lastCallCorrect, selectedDailyDateStr, difficulty);
         callTelemetry.push({ ...currentPlay, correct: lastCallCorrect });
         saveDailyProgress(selectedDailyDateStr, section, difficulty, results);
+      } else if (gameType === 'MATCH') {
+        pushMatchCallTelemetry(currentPlay, lastCallCorrect);
       }
 
       renderCircles(); drawScene();
-      if (lastCallCorrect) { resultBanner.textContent = `CORRECT! (${actualAnswer})`; resultBanner.className = 'overlay-banner banner-correct'; promptText.textContent = "Spot-on umpire call!"; }
-      else if (timedOut) { resultBanner.textContent = `TIME EXPIRED! IT WAS ${actualAnswer}`; resultBanner.className = 'overlay-banner banner-challenge'; promptText.textContent = "10-second clock expired!"; }
-      else { resultBanner.textContent = `${section === 'PITCHING' ? 'BATTER CHALLENGES! ' : 'CHALLENGED! '}IT WAS ${actualAnswer}`; resultBanner.className = 'overlay-banner banner-challenge'; promptText.textContent = "Call overturned on review!"; }
+      resultBanner.textContent = lastCallCorrect ? `CORRECT! (${actualAnswer})` : `CHALLENGED! IT WAS ${actualAnswer}`;
+      resultBanner.className = `overlay-banner ${lastCallCorrect ? 'banner-correct' : 'banner-challenge'}`;
       resultBanner.style.display = 'block';
       playInfoEl.textContent = section === 'PITCHING' ? `${currentPlay.name} • ${currentPlay.speed} MPH` : currentPlay.detailLabel;
       playInfoEl.style.display = 'block';
@@ -2661,32 +2191,26 @@
       nextBtn.style.display = 'block';
     }
 
-    function nextPlay() {
-      if (currentPlayIndex >= TOTAL_PLAYS - 1) { currentPlayIndex++; renderCircles(); showEndScreen(false); return; }
-      currentPlayIndex++; renderCircles(); startPlay();
-    }
+    function nextPlay() { if (currentPlayIndex >= TOTAL_PLAYS - 1) { currentPlayIndex++; renderCircles(); showEndScreen(false); return; } currentPlayIndex++; renderCircles(); startPlay(); }
 
     function showEndScreen(alreadyCompleted) {
       const correctCount = results.filter(Boolean).length;
       if (gameType === 'DAILY' && !alreadyCompleted) saveDailyProgress(selectedDailyDateStr, section, difficulty, results);
-      let grade = "ROOKIE UMP";
-      if (correctCount === 10) grade = "PERFECT 10/10! HALL OF FAME!";
-      else if (correctCount >= 8) grade = "BIG LEAGUE UMPIRE!";
-      else if (correctCount >= 6) grade = "TRIPLE-A CALLER";
-      else if (correctCount >= 4) grade = "MINOR LEAGUE UMP";
-
-      document.getElementById('finalGrade').textContent = grade;
-      document.getElementById('finalStats').textContent = `${gameType === 'DAILY' ? `Daily (${formatDisplayDate(selectedDailyDateStr)}) • ${SECTION_LABELS[section]} • ${difficulty}: ` : ''}You got ${correctCount} out of ${TOTAL_PLAYS} calls right.`;
+      document.getElementById('finalGrade').textContent = correctCount === 10 ? "PERFECT 10/10!" : (correctCount >= 7 ? "BIG LEAGUE UMP!" : "ROOKIE UMP");
+      document.getElementById('finalStats').textContent = `You got ${correctCount} out of ${TOTAL_PLAYS} calls right.`;
       renderCircles(document.getElementById('endCircles'));
 
       const graphBox = document.getElementById('endDailyGraphBox'), graphCanvas = document.getElementById('endDailyGraphCanvas'), graphTitle = document.getElementById('endDailyGraphTitle');
       if (gameType === 'DAILY') {
         graphBox.style.display = 'block';
-        if (section === 'PITCHING') { graphTitle.textContent = 'DAILY STRIKE ZONE (GREEN = RIGHT, RED = WRONG)'; drawDailyStrikeZoneGraph(graphCanvas, callTelemetry.length > 0 ? callTelemetry.map(t => ({ x: t.endX, y: t.endY, correct: t.correct })) : dailyAnalytics.pitches.slice(-10)); }
-        else if (section === 'SAFE_OUT') { graphTitle.textContent = 'DAILY SAFE / OUT CONSISTENCY BAR GRAPH'; drawSafeOutBarGraph(graphCanvas, callTelemetry.length > 0 ? callTelemetry.map(t => ({ actual: t.actualAnswer, correct: t.correct })) : dailyAnalytics.safeOut.slice(-10)); }
-        else { graphTitle.textContent = 'DAILY FAIR / FOUL CONSISTENCY LINE GRAPH'; drawFairFoulLineGraph(graphCanvas, callTelemetry.length > 0 ? callTelemetry.map(t => ({ actual: t.actualAnswer, correct: t.correct })) : dailyAnalytics.fairFoul.slice(-10)); }
-      } else {
-        graphBox.style.display = 'none';
+        if (section === 'PITCHING') { graphTitle.textContent = 'DAILY STRIKE ZONE (GREEN = RIGHT, RED = WRONG)'; drawDailyStrikeZoneGraph(graphCanvas, callTelemetry.map(t => ({ x: t.endX, y: t.endY, correct: t.correct }))); }
+        else if (section === 'SAFE_OUT') { graphTitle.textContent = 'DAILY SAFE / OUT CONSISTENCY BAR GRAPH'; drawSafeOutBarGraph(graphCanvas, callTelemetry.map(t => ({ actual: t.actualAnswer, correct: t.correct }))); }
+        else { graphTitle.textContent = 'DAILY FAIR / FOUL CONSISTENCY LINE GRAPH'; drawFairFoulLineGraph(graphCanvas, callTelemetry.map(t => ({ actual: t.actualAnswer, correct: t.correct }))); }
+      } else graphBox.style.display = 'none';
+
+      if (gameType === 'MATCH') {
+        document.getElementById('matchLeaderboardBox').style.display = 'block';
+        if (latestRoomData?.players) renderLeaderboardList('matchLeaderboardList', latestRoomData.players);
       }
 
       document.getElementById('endPrimaryBtn').textContent = gameType === 'DAILY' ? "DAILY CALENDAR" : "PLAY AGAIN";
@@ -2697,13 +2221,11 @@
 
     document.addEventListener('keydown', (e) => {
       if (currentView !== 'GAME') return;
-      if (gameState === 'WAITING_CALL') {
-        if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') makeCall('LEFT');
-        else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') makeCall('RIGHT');
-      } else if (gameState === 'REVEALED' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); nextPlay(); }
+      if (gameState === 'WAITING_CALL') { if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') makeCall('LEFT'); else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') makeCall('RIGHT'); }
+      else if (gameState === 'REVEALED' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); nextPlay(); }
     });
 
-    Object.assign(window, { showView, goBack, toggleFreePlayPanel, selectFreeSection, openDailyCalendar, selectCalendarSection, changeMonth, openStatsView, signOutGoogle, makeCall, nextPlay, handleEndPrimary, toggleSound, shareInviteCard, shareScoreCard });
+    Object.assign(window, { showView, goBack, toggleFreePlayPanel, selectFreeSection, openDailyCalendar, selectCalendarSection, changeMonth, openStatsView, signOutGoogle, makeCall, nextPlay, handleEndPrimary, toggleSound, shareInviteCard, shareScoreCard, openMultiplayer, selectHostSection, selectHostDiff, createHostRoom, startHostedMatch, endHostedMatchToLeaderboard, joinHostRoom });
 
     syncAuthUI(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); runLoadingScreen();
   </script>
