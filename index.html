@@ -428,21 +428,98 @@
     .mp-title { font-family: 'Titan One', cursive; font-size: 1.45rem; color: #fde047; margin-bottom: 6px; text-align: center; }
     .mp-sub { font-size: 0.86rem; color: #cbd5e1; text-align: center; margin-bottom: 16px; line-height: 1.4; }
 
+    .mp-tabs-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .mp-tab-btn {
+      font-family: 'Titan One', cursive;
+      font-size: 0.95rem;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid #475569;
+      background: #0f172a;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .mp-tab-btn.active {
+      background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+      border-color: #fde047;
+      color: #ffffff;
+    }
+
     .mp-code-box {
       background: #070d18;
       border: 2px dashed #fde047;
       border-radius: 14px;
-      padding: 14px;
+      padding: 16px;
       text-align: center;
       margin-bottom: 16px;
     }
 
     .mp-code-value {
       font-family: 'Titan One', cursive;
-      font-size: 2rem;
+      font-size: 2.2rem;
       color: #fde047;
-      letter-spacing: 4px;
+      letter-spacing: 5px;
     }
+
+    .mp-share-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .mp-link-input {
+      flex: 1 1 280px;
+      background: #0f172a;
+      border: 2px solid #475569;
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      user-select: all;
+    }
+
+    .mp-mini-btn {
+      font-family: 'Titan One', cursive;
+      font-size: 0.82rem;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 2px solid #fde047;
+      background: #2563eb;
+      color: #ffffff;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mp-mini-btn.copy-code {
+      background: #7c3aed;
+      border-color: #ddd6fe;
+    }
+
+    .host-metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 560px) { .host-metrics-bar { grid-template-columns: 1fr; } }
+
+    .host-metric-pill {
+      background: #0f172a;
+      border: 1.5px solid #334155;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .host-metric-pill .hm-k { font-size: 0.68rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; }
+    .host-metric-pill .hm-v { font-family: 'Titan One', cursive; font-size: 1.15rem; color: #38bdf8; margin-top: 2px; }
 
     .mp-input-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
     .mp-code-input {
@@ -744,99 +821,128 @@
       <div class="mp-view">
         <div id="mpLoginGate" class="google-gate-box">
           <h2>GOOGLE SIGN-IN REQUIRED</h2>
-          <p>Host and Play multiplayer require a Google account. Your username will be your email prefix (e.g. <strong>jacks8</strong>) and your avatar will be your Google profile photo.</p>
+          <p id="mpGateDesc">Host and Play multiplayer require a Google account. Sign in with Google to host rooms, share code links, or join a hosted match.</p>
           <div class="gsi-btn-wrap">
             <div id="mp_g_id_signin"></div>
           </div>
         </div>
 
-        <!-- HOST SETUP -->
-        <div id="hostSetupCard" class="mp-card" style="display:none;">
-          <div class="mp-title">HOST DAILY FACE-OFF</div>
-          <div class="mp-sub">Pick a mode and difficulty, then click PLAY to generate a room code. Hosts watch the live graphs—hosts do not play.</div>
-
-          <div class="panel-step-label">1. SELECT MODE</div>
-          <div class="section-pills">
-            <button class="section-pill-btn active" data-hostsec="PITCHING" onclick="selectHostSection('PITCHING')">BALLS &amp; STRIKES</button>
-            <button class="section-pill-btn" data-hostsec="SAFE_OUT" onclick="selectHostSection('SAFE_OUT')">SAFE OR OUT</button>
-            <button class="section-pill-btn" data-hostsec="FAIR_FOUL" onclick="selectHostSection('FAIR_FOUL')">FAIR OR FOUL</button>
+        <div id="mpShell" style="display:none;">
+          <div class="mp-tabs-bar">
+            <button id="mpTabHostBtn" class="mp-tab-btn active" onclick="switchMultiplayerTab('HOST')">🎙️ HOST ROOM</button>
+            <button id="mpTabPlayBtn" class="mp-tab-btn" onclick="switchMultiplayerTab('PLAY')">🎮 JOIN WITH CODE</button>
           </div>
 
-          <div class="panel-step-label">2. SELECT DIFFICULTY</div>
-          <div class="section-pills" style="grid-template-columns: repeat(4, 1fr);">
-            <button class="section-pill-btn active" data-hostdiff="EASY" onclick="selectHostDiff('EASY')">EASY</button>
-            <button class="section-pill-btn" data-hostdiff="MEDIUM" onclick="selectHostDiff('MEDIUM')">MEDIUM</button>
-            <button class="section-pill-btn" data-hostdiff="HARD" onclick="selectHostDiff('HARD')">HARD</button>
-            <button class="section-pill-btn" data-hostdiff="CHALLENGE" onclick="selectHostDiff('CHALLENGE')">CHALLENGE</button>
-          </div>
+          <!-- HOST SETUP -->
+          <div id="hostSetupCard" class="mp-card">
+            <div class="mp-title">HOST DAILY FACE-OFF</div>
+            <div class="mp-sub">Pick a mode and difficulty, then generate a room code + shareable invite link. Hosts watch live graphs—hosts do not play.</div>
 
-          <div style="text-align:center; margin-top:14px;">
-            <button class="mp-primary-btn" onclick="createHostRoom()">PLAY (CREATE ROOM CODE) ▶</button>
-          </div>
-        </div>
-
-        <!-- HOST SPECTATOR ROOM (GRAPHS ONLY, NO GAMEPLAY) -->
-        <div id="hostLiveCard" class="mp-card" style="display:none;">
-          <div class="mp-title">HOST SPECTATOR CONSOLE</div>
-          <div class="mp-sub">Hosts do not play. Unlimited players can join with the code below and face off.</div>
-
-          <div class="mp-code-box">
-            <div style="font-size:0.76rem; font-weight:800; color:#94a3b8; text-transform:uppercase;">ROOM CODE</div>
-            <div id="hostRoomCodeDisplay" class="mp-code-value">------</div>
-            <div id="hostRoomMeta" style="font-size:0.82rem; font-weight:800; color:#cbd5e1; margin-top:4px;"></div>
-          </div>
-
-          <div class="host-live-grid">
-            <div class="graph-card">
-              <h4>STRIKE ZONE</h4>
-              <canvas id="hostStrikeZoneCanvas" width="210" height="190"></canvas>
+            <div class="panel-step-label">1. SELECT MODE</div>
+            <div class="section-pills">
+              <button class="section-pill-btn active" data-hostsec="PITCHING" onclick="selectHostSection('PITCHING')">BALLS &amp; STRIKES</button>
+              <button class="section-pill-btn" data-hostsec="SAFE_OUT" onclick="selectHostSection('SAFE_OUT')">SAFE OR OUT</button>
+              <button class="section-pill-btn" data-hostsec="FAIR_FOUL" onclick="selectHostSection('FAIR_FOUL')">FAIR OR FOUL</button>
             </div>
-            <div class="graph-card">
-              <h4>SAFE / OUT BAR GRAPH</h4>
-              <canvas id="hostSafeOutBarCanvas" width="210" height="190"></canvas>
+
+            <div class="panel-step-label">2. SELECT DIFFICULTY</div>
+            <div class="section-pills" style="grid-template-columns: repeat(4, 1fr);">
+              <button class="section-pill-btn active" data-hostdiff="EASY" onclick="selectHostDiff('EASY')">EASY</button>
+              <button class="section-pill-btn" data-hostdiff="MEDIUM" onclick="selectHostDiff('MEDIUM')">MEDIUM</button>
+              <button class="section-pill-btn" data-hostdiff="HARD" onclick="selectHostDiff('HARD')">HARD</button>
+              <button class="section-pill-btn" data-hostdiff="CHALLENGE" onclick="selectHostDiff('CHALLENGE')">CHALLENGE</button>
             </div>
-            <div class="graph-card">
-              <h4>FAIR / FOUL LINE GRAPH</h4>
-              <canvas id="hostFairFoulLineCanvas" width="210" height="190"></canvas>
+
+            <div style="text-align:center; margin-top:14px;">
+              <button class="mp-primary-btn" onclick="createHostRoom()">CREATE ROOM &amp; CODE LINK ▶</button>
             </div>
           </div>
 
-          <div class="panel-step-label">PLAYERS IN ROOM (UNLIMITED)</div>
-          <div id="hostPlayersList" class="mp-player-list"></div>
+          <!-- HOST SPECTATOR ROOM (GRAPHS ONLY, NO GAMEPLAY) -->
+          <div id="hostLiveCard" class="mp-card" style="display:none;">
+            <div class="mp-title">HOST SPECTATOR CONSOLE</div>
+            <div class="mp-sub">Share the code or link below. Players must sign in with Google to join.</div>
 
-          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-            <button id="hostStartMatchBtn" class="mp-primary-btn" onclick="startHostedMatch()">START FACE-OFF ▶</button>
-            <button class="signout-btn" style="padding:12px 18px;" onclick="endHostedMatchToLeaderboard()">SHOW LEADERBOARD</button>
-            <button class="signout-btn" style="padding:12px 18px;" onclick="showView('MENU')">MAIN MENU</button>
-          </div>
+            <div class="mp-code-box">
+              <div style="font-size:0.76rem; font-weight:800; color:#94a3b8; text-transform:uppercase;">ROOM CODE</div>
+              <div id="hostRoomCodeDisplay" class="mp-code-value">------</div>
+              <div id="hostRoomMeta" style="font-size:0.82rem; font-weight:800; color:#cbd5e1; margin-top:4px;"></div>
 
-          <div id="hostLeaderboardBox" class="leaderboard-box" style="display:none;">
-            <h3>FINAL FACE-OFF LEADERBOARD</h3>
-            <div id="hostLeaderboardList" class="mp-player-list"></div>
-            <div style="text-align:center;">
-              <button class="mp-primary-btn" onclick="showView('MENU')">MAIN MENU</button>
+              <div class="mp-share-row">
+                <input id="hostInviteLinkInput" class="mp-link-input" type="text" readonly value="" />
+                <button class="mp-mini-btn copy-code" onclick="copyHostCode()">COPY CODE</button>
+                <button class="mp-mini-btn" onclick="copyHostInviteLink()">COPY LINK</button>
+              </div>
+            </div>
+
+            <div class="host-metrics-bar">
+              <div class="host-metric-pill">
+                <div class="hm-k">PLAYERS JOINED</div>
+                <div id="hostMetricPlayers" class="hm-v">0</div>
+              </div>
+              <div class="host-metric-pill">
+                <div class="hm-k">CALLS LOGGED</div>
+                <div id="hostMetricEvents" class="hm-v">0</div>
+              </div>
+              <div class="host-metric-pill">
+                <div class="hm-k">ROOM STATUS</div>
+                <div id="hostMetricStatus" class="hm-v">LOBBY</div>
+              </div>
+            </div>
+
+            <div class="host-live-grid">
+              <div class="graph-card">
+                <h4>STRIKE ZONE</h4>
+                <canvas id="hostStrikeZoneCanvas" width="210" height="190"></canvas>
+              </div>
+              <div class="graph-card">
+                <h4>SAFE / OUT BAR GRAPH</h4>
+                <canvas id="hostSafeOutBarCanvas" width="210" height="190"></canvas>
+              </div>
+              <div class="graph-card">
+                <h4>FAIR / FOUL LINE GRAPH</h4>
+                <canvas id="hostFairFoulLineCanvas" width="210" height="190"></canvas>
+              </div>
+            </div>
+
+            <div class="panel-step-label">PLAYERS IN ROOM (UNLIMITED)</div>
+            <div id="hostPlayersList" class="mp-player-list"></div>
+
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button id="hostStartMatchBtn" class="mp-primary-btn" onclick="startHostedMatch()">START FACE-OFF ▶</button>
+              <button class="signout-btn" style="padding:12px 16px;" onclick="newHostRoom()">NEW CODE</button>
+              <button class="signout-btn" style="padding:12px 16px;" onclick="endHostedMatchToLeaderboard()">SHOW LEADERBOARD</button>
+              <button class="signout-btn" style="padding:12px 16px;" onclick="showView('MENU')">MAIN MENU</button>
+            </div>
+
+            <div id="hostLeaderboardBox" class="leaderboard-box" style="display:none;">
+              <h3>FINAL FACE-OFF LEADERBOARD</h3>
+              <div id="hostLeaderboardList" class="mp-player-list"></div>
+              <div style="text-align:center;">
+                <button class="mp-primary-btn" onclick="showView('MENU')">MAIN MENU</button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- PLAY JOIN ROOM -->
-        <div id="playJoinCard" class="mp-card" style="display:none;">
-          <div class="mp-title">JOIN HOST ROOM</div>
-          <div class="mp-sub">Enter the host's code to join the unlimited face-off as <strong id="playUsernamePreview"></strong>.</div>
+          <!-- PLAY JOIN ROOM -->
+          <div id="playJoinCard" class="mp-card" style="display:none;">
+            <div class="mp-title">JOIN HOST ROOM</div>
+            <div class="mp-sub">Enter the host's code (or open a shared room link) to join as <strong id="playUsernamePreview"></strong>.</div>
 
-          <div class="mp-input-row">
-            <input id="joinRoomCodeInput" class="mp-code-input" maxlength="6" placeholder="CODE" />
-            <button class="mp-primary-btn" onclick="joinHostRoom()">JOIN ROOM ▶</button>
-          </div>
+            <div class="mp-input-row">
+              <input id="joinRoomCodeInput" class="mp-code-input" maxlength="6" placeholder="CODE" />
+              <button class="mp-primary-btn" onclick="joinHostRoom()">JOIN ROOM ▶</button>
+            </div>
 
-          <div id="playLobbyStatus" class="mp-sub" style="color:#fde047; font-weight:800;"></div>
-          <div id="playLobbyPlayers" class="mp-player-list"></div>
+            <div id="playLobbyStatus" class="mp-sub" style="color:#fde047; font-weight:800;"></div>
+            <div id="playLobbyPlayers" class="mp-player-list"></div>
 
-          <div id="playLeaderboardBox" class="leaderboard-box" style="display:none;">
-            <h3>FINAL FACE-OFF LEADERBOARD</h3>
-            <div id="playLeaderboardList" class="mp-player-list"></div>
-            <div style="text-align:center;">
-              <button class="mp-primary-btn" onclick="showView('MENU')">MAIN MENU</button>
+            <div id="playLeaderboardBox" class="leaderboard-box" style="display:none;">
+              <h3>FINAL FACE-OFF LEADERBOARD</h3>
+              <div id="playLeaderboardList" class="mp-player-list"></div>
+              <div style="text-align:center;">
+                <button class="mp-primary-btn" onclick="showView('MENU')">MAIN MENU</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1229,6 +1335,7 @@
     let roomUnsubscribe = null;
     let latestRoomData = null;
     let matchStartedForPlayer = false;
+    let pendingInviteRoomCode = getInviteRoomCodeFromUrl();
 
     let calViewYear = 2027;
     let calViewMonth = 0;
@@ -1284,6 +1391,20 @@
     let statsData = loadStatsData();
     let dailyAnalytics = loadDailyAnalytics();
     let activePlayTickStart = null;
+
+    function getInviteRoomCodeFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const raw = (params.get('room') || params.get('code') || '').trim().toUpperCase();
+        return raw ? raw.replace(/[^A-Z0-9]/g, '').slice(0, 6) : '';
+      } catch { return ''; }
+    }
+
+    function buildRoomInviteLink(code) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', code);
+      return url.toString();
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toastBanner');
@@ -1367,6 +1488,11 @@
       renderMultiplayerView();
     }
 
+    function switchMultiplayerTab(tab) {
+      mpTab = tab;
+      renderMultiplayerView();
+    }
+
     function selectHostSection(sec) {
       hostSection = sec;
       document.querySelectorAll('[data-hostsec]').forEach(b => b.classList.toggle('active', b.dataset.hostsec === sec));
@@ -1382,6 +1508,24 @@
       let code = '';
       for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
       return code;
+    }
+
+    function copyHostCode() {
+      if (!activeRoomCode) return;
+      navigator.clipboard?.writeText(activeRoomCode).then(() => showToast(`Room code ${activeRoomCode} copied!`)).catch(() => showToast(activeRoomCode));
+    }
+
+    function copyHostInviteLink() {
+      if (!activeRoomCode) return;
+      const link = buildRoomInviteLink(activeRoomCode);
+      navigator.clipboard?.writeText(link).then(() => showToast('Room invite link copied!')).catch(() => showToast('Invite link ready!'));
+    }
+
+    function newHostRoom() {
+      if (roomUnsubscribe) { roomUnsubscribe(); roomUnsubscribe = null; }
+      activeRoomCode = null;
+      latestRoomData = null;
+      renderMultiplayerView();
     }
 
     function renderPlayerRow(p, rank = null) {
@@ -1422,15 +1566,24 @@
 
         const playersObj = data.players || {};
         const playersArr = Object.values(playersObj);
+        const events = Object.values(data.events || {});
 
         if (currentView === 'MULTIPLAYER' && mpTab === 'HOST') {
           document.getElementById('hostRoomCodeDisplay').textContent = code;
-          document.getElementById('hostRoomMeta').textContent = `${SECTION_LABELS[data.section]} • ${data.difficulty} • Status: ${data.status}`;
+          document.getElementById('hostRoomMeta').textContent = `${SECTION_LABELS[data.section]} • ${data.difficulty} • Host: ${data.hostUsername || ''}`;
+          document.getElementById('hostInviteLinkInput').value = buildRoomInviteLink(code);
+          document.getElementById('hostMetricPlayers').textContent = String(playersArr.length);
+          document.getElementById('hostMetricEvents').textContent = String(events.length);
+          document.getElementById('hostMetricStatus').textContent = String(data.status || 'LOBBY');
+
           const listEl = document.getElementById('hostPlayersList');
           listEl.innerHTML = '';
-          playersArr.forEach(p => listEl.appendChild(renderPlayerRow(p)));
+          if (playersArr.length === 0) {
+            listEl.innerHTML = '<div class="mp-player-row"><span>Waiting for Google-signed-in players to join...</span></div>';
+          } else {
+            playersArr.forEach(p => listEl.appendChild(renderPlayerRow(p)));
+          }
 
-          const events = Object.values(data.events || {});
           const pitches = events.filter(e => e.section === 'PITCHING').map(e => ({ x: e.x, y: e.y, correct: e.correct }));
           const safeOut = events.filter(e => e.section === 'SAFE_OUT').map(e => ({ actual: e.actual, correct: e.correct }));
           const fairFoul = events.filter(e => e.section === 'FAIR_FOUL').map(e => ({ actual: e.actual, correct: e.correct }));
@@ -1470,7 +1623,11 @@
     }
 
     async function createHostRoom() {
-      if (!googleUser || !googleUser.email) return;
+      if (!googleUser || !googleUser.email) {
+        showToast('Sign in with Google to host a room');
+        renderMultiplayerView();
+        return;
+      }
       const code = generateRoomCode();
       activeRoomCode = code;
       const hostUsername = getEmailUsername(googleUser.email);
@@ -1490,8 +1647,10 @@
         document.getElementById('hostSetupCard').style.display = 'none';
         document.getElementById('hostLiveCard').style.display = 'block';
         document.getElementById('hostLeaderboardBox').style.display = 'none';
+        document.getElementById('hostRoomCodeDisplay').textContent = code;
+        document.getElementById('hostInviteLinkInput').value = buildRoomInviteLink(code);
         subscribeToRoom(code);
-        showToast(`Room ${code} created!`);
+        showToast(`Room ${code} created! Link ready to share.`);
       } catch (err) {
         console.error(err);
         showToast('Could not create room. Check Firebase rules.');
@@ -1509,16 +1668,23 @@
       await update(ref(db, `ptp_rooms/${activeRoomCode}`), { status: 'ENDED', endedAt: Date.now() });
     }
 
-    async function joinHostRoom() {
-      if (!googleUser || !googleUser.email) return;
-      const code = (document.getElementById('joinRoomCodeInput').value || '').trim().toUpperCase();
+    async function joinHostRoom(overrideCode = null) {
+      if (!googleUser || !googleUser.email) {
+        showToast('Sign in with Google to join a room');
+        renderMultiplayerView();
+        return;
+      }
+      const rawInput = overrideCode !== null ? overrideCode : (document.getElementById('joinRoomCodeInput').value || '');
+      const code = String(rawInput).trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
       if (!code) { showToast('Enter a room code'); return; }
+      document.getElementById('joinRoomCodeInput').value = code;
 
       try {
         const snap = await get(ref(db, `ptp_rooms/${code}`));
-        if (!snap.exists()) { showToast('Room not found'); return; }
+        if (!snap.exists()) { showToast(`Room ${code} not found`); return; }
         const data = snap.val();
         activeRoomCode = code;
+        pendingInviteRoomCode = '';
         matchStartedForPlayer = false;
 
         const userKey = getUserCloudKey(googleUser);
@@ -1586,27 +1752,46 @@
 
     function renderMultiplayerView() {
       const gate = document.getElementById('mpLoginGate');
+      const shell = document.getElementById('mpShell');
+      const gateDesc = document.getElementById('mpGateDesc');
       const hostSetup = document.getElementById('hostSetupCard');
       const hostLive = document.getElementById('hostLiveCard');
       const playJoin = document.getElementById('playJoinCard');
+      const tabHostBtn = document.getElementById('mpTabHostBtn');
+      const tabPlayBtn = document.getElementById('mpTabPlayBtn');
 
       if (!googleUser || !googleUser.email) {
         gate.style.display = 'block';
-        hostSetup.style.display = 'none';
-        hostLive.style.display = 'none';
-        playJoin.style.display = 'none';
+        shell.style.display = 'none';
+        if (gateDesc) {
+          gateDesc.innerHTML = pendingInviteRoomCode
+            ? `You were invited to room <strong>${pendingInviteRoomCode}</strong>. Sign in with Google to verify your account and join.`
+            : 'Host and Play multiplayer require a Google account. Sign in with Google to host rooms, share code links, or join a match.';
+        }
         initGoogleIdentityButton();
         return;
       }
 
       gate.style.display = 'none';
+      shell.style.display = 'block';
       const username = getEmailUsername(googleUser.email);
       document.getElementById('playUsernamePreview').textContent = username;
+
+      if (pendingInviteRoomCode && mpTab === 'PLAY') {
+        document.getElementById('joinRoomCodeInput').value = pendingInviteRoomCode;
+      }
+
+      tabHostBtn.classList.toggle('active', mpTab === 'HOST');
+      tabPlayBtn.classList.toggle('active', mpTab === 'PLAY');
 
       if (mpTab === 'HOST') {
         hostSetup.style.display = activeRoomCode ? 'none' : 'block';
         hostLive.style.display = activeRoomCode ? 'block' : 'none';
         playJoin.style.display = 'none';
+        if (activeRoomCode) {
+          document.getElementById('hostRoomCodeDisplay').textContent = activeRoomCode;
+          document.getElementById('hostInviteLinkInput').value = buildRoomInviteLink(activeRoomCode);
+        }
       } else {
         hostSetup.style.display = 'none';
         hostLive.style.display = 'none';
@@ -1708,6 +1893,11 @@
         const result = await signInWithPopup(auth, googleProvider);
         const u = result.user;
         saveGoogleUser({ uid: u.uid, sub: u.uid, name: u.displayName || u.email, email: u.email, picture: u.photoURL || '' });
+        if (pendingInviteRoomCode) {
+          mpTab = 'PLAY';
+          renderMultiplayerView();
+          joinHostRoom(pendingInviteRoomCode);
+        }
       } catch (err) { console.error(err); showToast('Google Sign-In failed'); }
     }
 
@@ -1849,7 +2039,20 @@
     function runLoadingScreen() {
       const screen = document.getElementById('loadingScreen'), fill = document.getElementById('loadingBarFill'), subtext = document.getElementById('loadingSubtext'), img = document.getElementById('loadingScreenImg');
       let imgLoaded = img.complete, progress = 35; fill.style.width = progress + '%';
-      const finishLoading = () => { fill.style.width = '100%'; subtext.textContent = 'READY TO PLAY!'; setTimeout(() => { screen.classList.add('hidden'); initGoogleIdentityButton(); pullAndMergeCloudStats(); }, 220); };
+      const finishLoading = () => {
+        fill.style.width = '100%';
+        subtext.textContent = 'READY TO PLAY!';
+        setTimeout(() => {
+          screen.classList.add('hidden');
+          initGoogleIdentityButton();
+          pullAndMergeCloudStats();
+          if (pendingInviteRoomCode) {
+            mpTab = 'PLAY';
+            showView('MULTIPLAYER');
+            if (googleUser && googleUser.email) joinHostRoom(pendingInviteRoomCode);
+          }
+        }, 220);
+      };
       const stepInterval = setInterval(() => { progress = Math.min(92, progress + 18); fill.style.width = progress + '%'; if (imgLoaded && progress >= 90) { clearInterval(stepInterval); finishLoading(); } }, 140);
       img.addEventListener('load', () => { imgLoaded = true; if (progress >= 70) { clearInterval(stepInterval); finishLoading(); } });
       img.addEventListener('error', () => { imgLoaded = true; clearInterval(stepInterval); finishLoading(); });
@@ -2225,7 +2428,12 @@
       else if (gameState === 'REVEALED' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); nextPlay(); }
     });
 
-    Object.assign(window, { showView, goBack, toggleFreePlayPanel, selectFreeSection, openDailyCalendar, selectCalendarSection, changeMonth, openStatsView, signOutGoogle, makeCall, nextPlay, handleEndPrimary, toggleSound, shareInviteCard, shareScoreCard, openMultiplayer, selectHostSection, selectHostDiff, createHostRoom, startHostedMatch, endHostedMatchToLeaderboard, joinHostRoom });
+    Object.assign(window, {
+      showView, goBack, toggleFreePlayPanel, selectFreeSection, openDailyCalendar, selectCalendarSection, changeMonth,
+      openStatsView, signOutGoogle, makeCall, nextPlay, handleEndPrimary, toggleSound, shareInviteCard, shareScoreCard,
+      openMultiplayer, switchMultiplayerTab, selectHostSection, selectHostDiff, createHostRoom, startHostedMatch,
+      endHostedMatchToLeaderboard, joinHostRoom, copyHostCode, copyHostInviteLink, newHostRoom
+    });
 
     syncAuthUI(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); runLoadingScreen();
   </script>
