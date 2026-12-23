@@ -1219,7 +1219,7 @@
 
     let currentPlayIndex = 0;
     let results = [];
-    let callTelemetry = []; // Daily Challenge telemetry only
+    let callTelemetry = [];
     let playDeck = [];
 
     let gameState = 'IDLE';
@@ -1234,6 +1234,30 @@
     const AUTH_STORAGE_KEY = 'ptp_google_user_v3';
     const STATS_STORAGE_KEY = 'ptp_umpire_stats_v1';
     const DAILY_ANALYTICS_KEY = 'ptp_daily_analytics_v1';
+
+    // Crowd audio clips & exact timestamp windows
+    const CROWD_CLIPS = {
+      wrong: {
+        url: 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/7278e74e01cdc1af21585006266a9ff7608d212a/freesound_community-crowd-large-outrage-then-booing-reaction-hockey-game-2011-25915.mp3',
+        startSec: 17, // 0:17
+        endSec: 21    // 0:21
+      },
+      correct: {
+        url: 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/7278e74e01cdc1af21585006266a9ff7608d212a/vishiv-crowd-cheering-in-stadium-435357.mp3',
+        startSec: 23, // 0:23
+        endSec: 30    // 0:30
+      }
+    };
+
+    const crowdAudioElements = {
+      wrong: new Audio(CROWD_CLIPS.wrong.url),
+      correct: new Audio(CROWD_CLIPS.correct.url)
+    };
+    crowdAudioElements.wrong.preload = 'auto';
+    crowdAudioElements.correct.preload = 'auto';
+    crowdAudioElements.wrong.crossOrigin = 'anonymous';
+    crowdAudioElements.correct.crossOrigin = 'anonymous';
+    let crowdStopTimer = null;
 
     let soundEnabled = true;
     let audioCtx = null;
@@ -1255,11 +1279,28 @@
       soundEnabled = !soundEnabled;
       const btn = document.getElementById('soundToggleBtn');
       if (btn) btn.textContent = soundEnabled ? '🔊 SFX ON' : '🔇 SFX OFF';
+      if (!soundEnabled) {
+        stopCrowdAudio();
+      }
       showToast(soundEnabled ? 'Umpire SFX enabled' : 'Umpire SFX muted');
     }
 
-    function playCue(type) {
-      if (!soundEnabled) return;
+    function stopCrowdAudio() {
+      if (crowdStopTimer) {
+        clearTimeout(crowdStopTimer);
+        crowdStopTimer = null;
+      }
+      ['wrong', 'correct'].forEach(key => {
+        const el = crowdAudioElements[key];
+        if (el) {
+          try {
+            el.pause();
+          } catch {}
+        }
+      });
+    }
+
+    function playSynthFallback(type) {
       try {
         if (!audioCtx) {
           const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1290,6 +1331,61 @@
           osc.stop(now + 0.25);
         }
       } catch {}
+    }
+
+    function playCue(type) {
+      if (!soundEnabled) return;
+      stopCrowdAudio();
+
+      const cfg = CROWD_CLIPS[type];
+      const audioEl = crowdAudioElements[type];
+      if (!cfg || !audioEl) {
+        playSynthFallback(type);
+        return;
+      }
+
+      const durationMs = Math.max(500, (cfg.endSec - cfg.startSec) * 1000);
+
+      const startFromTimestamp = () => {
+        try {
+          if (audioEl.duration && isFinite(audioEl.duration) && cfg.startSec < audioEl.duration) {
+            audioEl.currentTime = cfg.startSec;
+          } else {
+            audioEl.currentTime = cfg.startSec;
+          }
+          const playPromise = audioEl.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.then(() => {
+              crowdStopTimer = setTimeout(() => {
+                try { audioEl.pause(); } catch {}
+              }, durationMs);
+            }).catch(() => {
+              playSynthFallback(type);
+            });
+          } else {
+            crowdStopTimer = setTimeout(() => {
+              try { audioEl.pause(); } catch {}
+            }, durationMs);
+          }
+        } catch {
+          playSynthFallback(type);
+        }
+      };
+
+      if (audioEl.readyState >= 1) {
+        startFromTimestamp();
+      } else {
+        const onMeta = () => {
+          audioEl.removeEventListener('loadedmetadata', onMeta);
+          startFromTimestamp();
+        };
+        audioEl.addEventListener('loadedmetadata', onMeta);
+        audioEl.addEventListener('error', () => {
+          audioEl.removeEventListener('loadedmetadata', onMeta);
+          playSynthFallback(type);
+        }, { once: true });
+        audioEl.load();
+      }
     }
 
     function shareInviteCard() {
@@ -1330,7 +1426,6 @@
     }
 
     function recordDailyChallengeAnalytics(playObj, wasCorrect, dateStr, mode) {
-      // STRICTLY DAILY CHALLENGES ONLY — Free Play is never recorded here
       if (gameType !== 'DAILY') return;
 
       const entry = {
@@ -1341,23 +1436,13 @@
       };
 
       if (playObj.section === 'PITCHING') {
-        dailyAnalytics.pitches.push({
-          ...entry,
-          x: playObj.endX,
-          y: playObj.endY
-        });
+        dailyAnalytics.pitches.push({ ...entry, x: playObj.endX, y: playObj.endY });
         if (dailyAnalytics.pitches.length > 180) dailyAnalytics.pitches.shift();
       } else if (playObj.section === 'SAFE_OUT') {
-        dailyAnalytics.safeOut.push({
-          ...entry,
-          actual: playObj.actualAnswer
-        });
+        dailyAnalytics.safeOut.push({ ...entry, actual: playObj.actualAnswer });
         if (dailyAnalytics.safeOut.length > 180) dailyAnalytics.safeOut.shift();
       } else if (playObj.section === 'FAIR_FOUL') {
-        dailyAnalytics.fairFoul.push({
-          ...entry,
-          actual: playObj.actualAnswer
-        });
+        dailyAnalytics.fairFoul.push({ ...entry, actual: playObj.actualAnswer });
         if (dailyAnalytics.fairFoul.length > 180) dailyAnalytics.fairFoul.shift();
       }
 
@@ -1378,14 +1463,12 @@
       const zTop = Math.round(h * 0.2);
       const zBottom = Math.round(h * 0.8);
 
-      // Strike zone box
       gctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
       gctx.fillRect(zLeft, zTop, zRight - zLeft, zBottom - zTop);
       gctx.strokeStyle = '#fde047';
       gctx.lineWidth = 2.5;
       gctx.strokeRect(zLeft, zTop, zRight - zLeft, zBottom - zTop);
 
-      // 3x3 grid
       gctx.strokeStyle = 'rgba(253, 224, 71, 0.28)';
       gctx.lineWidth = 1;
       for (let i = 1; i <= 2; i++) {
@@ -1494,7 +1577,6 @@
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
 
-      // Grid lines (0%, 50%, 100%)
       gctx.strokeStyle = '#1e293b';
       gctx.lineWidth = 1;
       [0, 0.5, 1].forEach(p => {
@@ -1518,7 +1600,6 @@
         return;
       }
 
-      // Cumulative consistency % across calls
       let rightSoFar = 0;
       const points = entries.map((e, idx) => {
         if (e.correct) rightSoFar++;
@@ -1714,19 +1795,14 @@
     }
 
     function recordPitchAttempt(modeType, secKey, wasCorrect) {
-      if (modeType === 'FREE') {
-        statsData.freePitches += 1;
-      } else {
-        statsData.dailyPitches += 1;
-      }
+      if (modeType === 'FREE') statsData.freePitches += 1;
+      else statsData.dailyPitches += 1;
 
       statsData.totalCalls += 1;
       if (wasCorrect) {
         statsData.correctCalls += 1;
         statsData.currentStreak += 1;
-        if (statsData.currentStreak > statsData.bestStreak) {
-          statsData.bestStreak = statsData.currentStreak;
-        }
+        if (statsData.currentStreak > statsData.bestStreak) statsData.bestStreak = statsData.currentStreak;
       } else {
         statsData.wrongCalls += 1;
         statsData.currentStreak = 0;
@@ -1763,7 +1839,6 @@
         } else {
           headerAuthAvatar.style.display = 'none';
         }
-
         if (userTextEl) userTextEl.textContent = `${googleUser.name} • ${googleUser.email}`;
         if (userAvatarEl) {
           if (googleUser.picture) {
@@ -1787,11 +1862,7 @@
     }
 
     async function signOutGoogle() {
-      try {
-        await signOut(auth);
-      } catch (err) {
-        console.warn("Firebase signOut error:", err);
-      }
+      try { await signOut(auth); } catch (err) { console.warn("Firebase signOut error:", err); }
       saveGoogleUser(null);
       initGoogleIdentityButton();
     }
@@ -1819,9 +1890,7 @@
 
       const todayKey = getRealTodayDateStr();
       const todaySec = statsData.dailySeconds[todayKey] || 0;
-      const acc = statsData.totalCalls > 0
-        ? Math.round((statsData.correctCalls / statsData.totalCalls) * 100)
-        : 0;
+      const acc = statsData.totalCalls > 0 ? Math.round((statsData.correctCalls / statsData.totalCalls) * 100) : 0;
 
       document.getElementById('statFreePitches').textContent = statsData.freePitches;
       document.getElementById('statDailyPitches').textContent = statsData.dailyPitches;
@@ -1887,36 +1956,16 @@
       const stepInterval = setInterval(() => {
         progress = Math.min(92, progress + 18);
         fill.style.width = progress + '%';
-        if (imgLoaded && progress >= 90) {
-          clearInterval(stepInterval);
-          finishLoading();
-        }
+        if (imgLoaded && progress >= 90) { clearInterval(stepInterval); finishLoading(); }
       }, 140);
 
-      img.addEventListener('load', () => {
-        imgLoaded = true;
-        if (progress >= 70) {
-          clearInterval(stepInterval);
-          finishLoading();
-        }
-      });
-
-      img.addEventListener('error', () => {
-        imgLoaded = true;
-        clearInterval(stepInterval);
-        finishLoading();
-      });
-
-      setTimeout(() => {
-        clearInterval(stepInterval);
-        finishLoading();
-      }, 1500);
+      img.addEventListener('load', () => { imgLoaded = true; if (progress >= 70) { clearInterval(stepInterval); finishLoading(); } });
+      img.addEventListener('error', () => { imgLoaded = true; clearInterval(stepInterval); finishLoading(); });
+      setTimeout(() => { clearInterval(stepInterval); finishLoading(); }, 1500);
     }
 
     function formatDateKey(year, monthIndex, day) {
-      const m = String(monthIndex + 1).padStart(2, '0');
-      const d = String(day).padStart(2, '0');
-      return `${year}-${m}-${d}`;
+      return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     }
 
     function formatDisplayDate(dateStr) {
@@ -1941,24 +1990,13 @@
     function getDailyRecord(dateStr, sec, mode) {
       const raw = localStorage.getItem(getDailyStorageKey(dateStr, sec, mode));
       if (!raw) return null;
-      try {
-        return JSON.parse(raw);
-      } catch {
-        return null;
-      }
+      try { return JSON.parse(raw); } catch { return null; }
     }
 
     function saveDailyProgress(dateStr, sec, mode, resultsArray) {
-      const completed = resultsArray.length >= TOTAL_PLAYS;
-      const payload = {
-        dateStr,
-        section: sec,
-        mode,
-        results: resultsArray,
-        completed,
-        updatedAt: Date.now()
-      };
-      localStorage.setItem(getDailyStorageKey(dateStr, sec, mode), JSON.stringify(payload));
+      localStorage.setItem(getDailyStorageKey(dateStr, sec, mode), JSON.stringify({
+        dateStr, section: sec, mode, results: resultsArray, completed: resultsArray.length >= TOTAL_PLAYS, updatedAt: Date.now()
+      }));
     }
 
     function findMostRecentInProgressDaily() {
@@ -1968,17 +2006,8 @@
         if (key && key.startsWith('ptp_daily_v10_')) {
           try {
             const data = JSON.parse(localStorage.getItem(key));
-            if (
-              data &&
-              isDateUnlocked(data.dateStr) &&
-              !data.completed &&
-              Array.isArray(data.results) &&
-              data.results.length > 0 &&
-              data.results.length < TOTAL_PLAYS
-            ) {
-              if (!latest || (data.updatedAt || 0) > (latest.updatedAt || 0)) {
-                latest = data;
-              }
+            if (data && isDateUnlocked(data.dateStr) && !data.completed && Array.isArray(data.results) && data.results.length > 0 && data.results.length < TOTAL_PLAYS) {
+              if (!latest || (data.updatedAt || 0) > (latest.updatedAt || 0)) latest = data;
             }
           } catch {}
         }
@@ -1991,11 +2020,8 @@
       const inProgress = findMostRecentInProgressDaily();
       if (inProgress) {
         const secTitle = SECTION_LABELS[inProgress.section] || inProgress.section;
-        document.getElementById('menuResumeText').textContent =
-          `${formatDisplayDate(inProgress.dateStr)} • ${secTitle} • ${inProgress.mode} (${inProgress.results.length}/10 Calls Made)`;
-        document.getElementById('menuResumeBtn').onclick = () => {
-          startDailyChallenge(inProgress.dateStr, inProgress.section, inProgress.mode);
-        };
+        document.getElementById('menuResumeText').textContent = `${formatDisplayDate(inProgress.dateStr)} • ${secTitle} • ${inProgress.mode} (${inProgress.results.length}/10 Calls Made)`;
+        document.getElementById('menuResumeBtn').onclick = () => startDailyChallenge(inProgress.dateStr, inProgress.section, inProgress.mode);
         banner.style.display = 'flex';
       } else {
         banner.style.display = 'none';
@@ -2003,19 +2029,13 @@
     }
 
     function stopAllTimers() {
+      stopCrowdAudio();
       if (activePlayTickStart) {
-        const elapsed = (Date.now() - activePlayTickStart) / 1000;
-        recordPlayTimeSeconds(elapsed);
+        recordPlayTimeSeconds((Date.now() - activePlayTickStart) / 1000);
         activePlayTickStart = null;
       }
-      if (animFrameId) {
-        cancelAnimationFrame(animFrameId);
-        animFrameId = null;
-      }
-      if (countdownIntervalId) {
-        clearInterval(countdownIntervalId);
-        countdownIntervalId = null;
-      }
+      if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+      if (countdownIntervalId) { clearInterval(countdownIntervalId); countdownIntervalId = null; }
     }
 
     function resetTimerDisplay() {
@@ -2033,21 +2053,10 @@
       countdownIntervalId = setInterval(() => {
         const remainingMs = Math.max(0, countdownDeadline - Date.now());
         const remainingSec = remainingMs / 1000;
-        const pct = (remainingMs / CALL_TIME_LIMIT_MS) * 100;
-
         timerBadge.textContent = `⏱ ${remainingSec.toFixed(1)}s`;
-        timerBarFill.style.width = `${pct}%`;
-
-        if (remainingSec <= 3.0) {
-          timerBadge.classList.add('urgent');
-          timerBarFill.classList.add('urgent');
-        }
-
-        if (remainingMs <= 0) {
-          clearInterval(countdownIntervalId);
-          countdownIntervalId = null;
-          handleTimeExpired();
-        }
+        timerBarFill.style.width = `${(remainingMs / CALL_TIME_LIMIT_MS) * 100}%`;
+        if (remainingSec <= 3.0) { timerBadge.classList.add('urgent'); timerBarFill.classList.add('urgent'); }
+        if (remainingMs <= 0) { clearInterval(countdownIntervalId); countdownIntervalId = null; handleTimeExpired(); }
       }, 50);
     }
 
@@ -2059,7 +2068,6 @@
     function showView(viewName) {
       stopAllTimers();
       currentView = viewName;
-
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
       if (viewName === 'MENU') {
         document.getElementById('viewMenu').classList.add('active');
@@ -2086,44 +2094,33 @@
 
     function goBack() {
       stopAllTimers();
-      if (currentView === 'GAME' && gameType === 'DAILY') {
-        openDailyCalendar(section);
-      } else {
-        showView('MENU');
-      }
+      if (currentView === 'GAME' && gameType === 'DAILY') openDailyCalendar(section);
+      else showView('MENU');
     }
 
     function toggleFreePlayPanel() {
-      const panel = document.getElementById('freePlayPanel');
-      panel.classList.toggle('open');
+      document.getElementById('freePlayPanel').classList.toggle('open');
       renderFreeDifficultyCards();
     }
 
     function selectFreeSection(sec) {
       section = sec;
-      document.querySelectorAll('#freePlayPanel .section-pill-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.sec === sec);
-      });
+      document.querySelectorAll('#freePlayPanel .section-pill-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.sec === sec));
       renderFreeDifficultyCards();
     }
 
     function renderFreeDifficultyCards() {
       const grid = document.getElementById('freeDifficultyGrid');
       grid.innerHTML = '';
-      const modes = [
+      [
         { key: 'EASY', label: 'EASY', cls: 'bg-easy' },
         { key: 'MEDIUM', label: 'MEDIUM', cls: 'bg-medium' },
         { key: 'HARD', label: 'HARD', cls: 'bg-hard' },
         { key: 'CHALLENGE', label: 'CHALLENGE', cls: 'bg-challenge' }
-      ];
-
-      modes.forEach(m => {
+      ].forEach(m => {
         const btn = document.createElement('button');
         btn.className = `mode-choice-btn ${m.cls}`;
-        btn.innerHTML = `
-          <span class="m-title">${m.label}</span>
-          <span class="m-desc">${DIFFICULTY_DESC[section][m.key]}</span>
-        `;
+        btn.innerHTML = `<span class="m-title">${m.label}</span><span class="m-desc">${DIFFICULTY_DESC[section][m.key]}</span>`;
         btn.onclick = () => startFreePlay(section, m.key);
         grid.appendChild(btn);
       });
@@ -2131,14 +2128,10 @@
 
     function openDailyCalendar(preselectSec = null) {
       if (preselectSec) calSection = preselectSec;
-      document.querySelectorAll('.cal-section-tabs .section-pill-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.calsec === calSection);
-      });
-
+      document.querySelectorAll('.cal-section-tabs .section-pill-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.calsec === calSection));
       const [y, m] = selectedDailyDateStr.split('-').map(Number);
       calViewYear = Math.max(FIRST_DAILY_YEAR, y);
       calViewMonth = (calViewYear === FIRST_DAILY_YEAR) ? Math.max(FIRST_DAILY_MONTH, m - 1) : (m - 1);
-
       renderCalendar();
       renderSelectedDayModes();
       showView('CALENDAR');
@@ -2146,38 +2139,27 @@
 
     function selectCalendarSection(sec) {
       calSection = sec;
-      document.querySelectorAll('.cal-section-tabs .section-pill-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.calsec === sec);
-      });
+      document.querySelectorAll('.cal-section-tabs .section-pill-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.calsec === sec));
       renderCalendar();
       renderSelectedDayModes();
     }
 
     function changeMonth(delta) {
-      let newMonth = calViewMonth + delta;
-      let newYear = calViewYear;
-
+      let newMonth = calViewMonth + delta, newYear = calViewYear;
       if (newMonth < 0) { newMonth = 11; newYear--; }
       else if (newMonth > 11) { newMonth = 0; newYear++; }
-
       if (newYear < FIRST_DAILY_YEAR || (newYear === FIRST_DAILY_YEAR && newMonth < FIRST_DAILY_MONTH)) return;
-
-      calViewYear = newYear;
-      calViewMonth = newMonth;
+      calViewYear = newYear; calViewMonth = newMonth;
       renderCalendar();
     }
 
     function renderCalendar() {
-      const monthNames = [
-        "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
-        "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
-      ];
+      const monthNames = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
       document.getElementById('calMonthTitle').textContent = `${monthNames[calViewMonth]} ${calViewYear}`;
       document.getElementById('prevMonthBtn').disabled = (calViewYear === FIRST_DAILY_YEAR && calViewMonth === FIRST_DAILY_MONTH);
 
       const calGrid = document.getElementById('calGrid');
       calGrid.innerHTML = '';
-
       const firstDayOfWeek = new Date(calViewYear, calViewMonth, 1).getDay();
       const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
       const todayStr = getRealTodayDateStr();
@@ -2189,11 +2171,9 @@
       }
 
       const modes = ['EASY', 'MEDIUM', 'HARD', 'CHALLENGE'];
-
       for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = formatDateKey(calViewYear, calViewMonth, day);
         const unlocked = isDateUnlocked(dateStr);
-
         const cell = document.createElement('div');
         cell.className = 'cal-day';
         if (!unlocked) cell.classList.add('disabled');
@@ -2218,12 +2198,7 @@
           if (dotsWrap.children.length > 0) cell.appendChild(dotsWrap);
         }
 
-        cell.onclick = () => {
-          selectedDailyDateStr = dateStr;
-          renderCalendar();
-          renderSelectedDayModes();
-        };
-
+        cell.onclick = () => { selectedDailyDateStr = dateStr; renderCalendar(); renderSelectedDayModes(); };
         calGrid.appendChild(cell);
       }
     }
@@ -2231,7 +2206,6 @@
     function renderSelectedDayModes() {
       const displayDate = formatDisplayDate(selectedDailyDateStr);
       document.getElementById('selectedDayTitle').textContent = `${SECTION_LABELS[calSection]} • ${displayDate}`;
-
       const container = document.getElementById('dailyModesContainer');
       container.innerHTML = '';
 
@@ -2246,38 +2220,24 @@
       const grid = document.createElement('div');
       grid.className = 'daily-modes-grid';
 
-      const modeConfigs = [
+      [
         { key: 'EASY', label: 'EASY', cls: 'bg-easy' },
         { key: 'MEDIUM', label: 'MEDIUM', cls: 'bg-medium' },
         { key: 'HARD', label: 'HARD', cls: 'bg-hard' },
         { key: 'CHALLENGE', label: 'CHALLENGE', cls: 'bg-challenge' }
-      ];
-
-      modeConfigs.forEach(m => {
+      ].forEach(m => {
         const rec = getDailyRecord(selectedDailyDateStr, calSection, m.key);
-        let statusText = 'PLAY ▶';
-        let isResume = false;
-
+        let statusText = 'PLAY ▶', isResume = false;
         if (rec && Array.isArray(rec.results)) {
-          if (rec.completed || rec.results.length >= TOTAL_PLAYS) {
-            const score = rec.results.filter(Boolean).length;
-            statusText = `✓ ${score}/10`;
-          } else if (rec.results.length > 0) {
-            statusText = `RESUME ACTIVITY (${rec.results.length}/10) ▶`;
-            isResume = true;
-          }
+          if (rec.completed || rec.results.length >= TOTAL_PLAYS) statusText = `✓ ${rec.results.filter(Boolean).length}/10`;
+          else if (rec.results.length > 0) { statusText = `RESUME ACTIVITY (${rec.results.length}/10) ▶`; isResume = true; }
         }
-
         const btn = document.createElement('button');
         btn.className = `daily-mode-card ${m.cls}`;
-        btn.innerHTML = `
-          <span class="dm-name">${m.label}</span>
-          <span class="dm-status ${isResume ? 'resume-pill' : ''}">${statusText}</span>
-        `;
+        btn.innerHTML = `<span class="dm-name">${m.label}</span><span class="dm-status ${isResume ? 'resume-pill' : ''}">${statusText}</span>`;
         btn.onclick = () => startDailyChallenge(selectedDailyDateStr, calSection, m.key);
         grid.appendChild(btn);
       });
-
       container.appendChild(grid);
     }
 
@@ -2293,18 +2253,14 @@
     function getDailySeed(dateStr, sec, mode) {
       const str = `${dateStr}_${sec}_${mode}_PROTECT_THE_PLATE_2027`;
       let hash = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        hash ^= str.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
+      for (let i = 0; i < str.length; i++) { hash ^= str.charCodeAt(i); hash = Math.imul(hash, 16777619); }
       return hash >>> 0;
     }
 
     function isBallInStrikeZone(ballX, ballY) {
       const closestX = Math.max(ZONE.left, Math.min(ballX, ZONE.right));
       const closestY = Math.max(ZONE.top, Math.min(ballY, ZONE.bottom));
-      const dx = ballX - closestX;
-      const dy = ballY - closestY;
+      const dx = ballX - closestX, dy = ballY - closestY;
       return (dx * dx + dy * dy) <= (BALL_RADIUS * BALL_RADIUS);
     }
 
@@ -2313,34 +2269,17 @@
       const speed = Math.floor(rng() * (type.mph[1] - type.mph[0] + 1)) + type.mph[0];
       const isBorderline = rng() < 0.75;
       let targetX, targetY;
-
       if (isBorderline) {
-        const edgeChoice = Math.floor(rng() * 4);
-        const offset = (rng() * 46) - 23;
+        const edgeChoice = Math.floor(rng() * 4), offset = (rng() * 46) - 23;
         if (edgeChoice === 0) { targetX = ZONE.left + offset; targetY = ZONE.top + rng() * (ZONE.bottom - ZONE.top); }
         else if (edgeChoice === 1) { targetX = ZONE.right + offset; targetY = ZONE.top + rng() * (ZONE.bottom - ZONE.top); }
         else if (edgeChoice === 2) { targetX = ZONE.left + rng() * (ZONE.right - ZONE.left); targetY = ZONE.top + offset; }
         else { targetX = ZONE.left + rng() * (ZONE.right - ZONE.left); targetY = ZONE.bottom + offset; }
       } else {
-        targetX = 285 + rng() * 230;
-        targetY = 245 + rng() * 235;
+        targetX = 285 + rng() * 230; targetY = 245 + rng() * 235;
       }
-
-      targetX = Math.round(targetX * 100) / 100;
-      targetY = Math.round(targetY * 100) / 100;
-
-      return {
-        section: 'PITCHING',
-        name: type.name,
-        speed,
-        startX: 400,
-        startY: 215,
-        endX: targetX,
-        endY: targetY,
-        breakX: type.breakX,
-        breakY: type.breakY,
-        actualAnswer: isBallInStrikeZone(targetX, targetY) ? 'STRIKE' : 'BALL'
-      };
+      targetX = Math.round(targetX * 100) / 100; targetY = Math.round(targetY * 100) / 100;
+      return { section: 'PITCHING', name: type.name, speed, startX: 400, startY: 215, endX: targetX, endY: targetY, breakX: type.breakX, breakY: type.breakY, actualAnswer: isBallInStrikeZone(targetX, targetY) ? 'STRIKE' : 'BALL' };
     }
 
     function createSafeOutPlay(rng) {
@@ -2349,73 +2288,35 @@
       const isSafe = rng() < 0.5;
       const isTight = (difficulty === 'HARD' || difficulty === 'CHALLENGE');
       const gap = isTight ? (0.035 + rng() * 0.045) : (0.095 + rng() * 0.11);
-
       let finalRunnerArrival, finalThrowArrival;
       if (isSafe) { finalRunnerArrival = 0.88; finalThrowArrival = Math.min(1.0, finalRunnerArrival + gap); }
       else { finalThrowArrival = 0.88; finalRunnerArrival = Math.min(1.0, finalThrowArrival + gap); }
 
       let fielderRole, fielderStart, detailLabel, promptLabel;
-
       if (playKind === 'SINGLE_OUT') {
-        const fielderOptions = [
-          { role: 'SS', pos: { x: 315, y: 295 }, desc: 'Grounder to Shortstop -> Throw to 1B' },
-          { role: '3B', pos: { x: 225, y: 345 }, desc: 'Grounder to 3rd Baseman -> Throw to 1B' },
-          { role: '2B', pos: { x: 485, y: 295 }, desc: 'Grounder to 2nd Baseman -> Throw to 1B' }
-        ];
-        const chosen = fielderOptions[Math.floor(rng() * fielderOptions.length)];
-        fielderRole = chosen.role; fielderStart = chosen.pos;
-        detailLabel = `Regular Play (0 On) • ${chosen.desc}`;
-        promptLabel = `Ball hit to ${chosen.role}—watch the throw to 1st Base!`;
+        const opts = [{ role: 'SS', pos: { x: 315, y: 295 }, desc: 'Grounder to Shortstop -> Throw to 1B' }, { role: '3B', pos: { x: 225, y: 345 }, desc: 'Grounder to 3rd Baseman -> Throw to 1B' }, { role: '2B', pos: { x: 485, y: 295 }, desc: 'Grounder to 2nd Baseman -> Throw to 1B' }];
+        const c = opts[Math.floor(rng() * opts.length)]; fielderRole = c.role; fielderStart = c.pos; detailLabel = `Regular Play (0 On) • ${c.desc}`; promptLabel = `Ball hit to ${c.role}—watch the throw to 1st Base!`;
       } else if (playKind === 'DOUBLE_PLAY') {
-        const dpOptions = [
-          { role: 'SS', pos: { x: 310, y: 292 }, desc: '6-4-3 Double Play Attempt (Runner on 1B)' },
-          { role: '2B', pos: { x: 488, y: 292 }, desc: '4-6-3 Double Play Attempt (Runner on 1B)' },
-          { role: '3B', pos: { x: 220, y: 342 }, desc: '5-4-3 Double Play Attempt (Runner on 1B)' }
-        ];
-        const chosen = dpOptions[Math.floor(rng() * dpOptions.length)];
-        fielderRole = chosen.role; fielderStart = chosen.pos;
-        detailLabel = `Double Play • ${chosen.desc}`;
-        promptLabel = `Runner on 1st! Grounder to ${chosen.role}—watch 2B to 1B relay!`;
+        const opts = [{ role: 'SS', pos: { x: 310, y: 292 }, desc: '6-4-3 Double Play Attempt (Runner on 1B)' }, { role: '2B', pos: { x: 488, y: 292 }, desc: '4-6-3 Double Play Attempt (Runner on 1B)' }, { role: '3B', pos: { x: 220, y: 342 }, desc: '5-4-3 Double Play Attempt (Runner on 1B)' }];
+        const c = opts[Math.floor(rng() * opts.length)]; fielderRole = c.role; fielderStart = c.pos; detailLabel = `Double Play • ${c.desc}`; promptLabel = `Runner on 1st! Grounder to ${c.role}—watch 2B to 1B relay!`;
       } else {
-        const tpOptions = [
-          { role: '3B', pos: { x: 212, y: 355 }, desc: '5-4-3 Triple Play Attempt (Runners on 1B & 2B)' },
-          { role: 'SS', pos: { x: 295, y: 302 }, desc: '6-5-4-3 Triple Play Attempt (Runners on 1B & 2B)' }
-        ];
-        const chosen = tpOptions[Math.floor(rng() * tpOptions.length)];
-        fielderRole = chosen.role; fielderStart = chosen.pos;
-        detailLabel = `Triple Play • ${chosen.desc}`;
-        promptLabel = `Runners on 1st & 2nd! Grounder to ${chosen.role}—watch 3B -> 2B -> 1B!`;
+        const opts = [{ role: '3B', pos: { x: 212, y: 355 }, desc: '5-4-3 Triple Play Attempt (Runners on 1B & 2B)' }, { role: 'SS', pos: { x: 295, y: 302 }, desc: '6-5-4-3 Triple Play Attempt (Runners on 1B & 2B)' }];
+        const c = opts[Math.floor(rng() * opts.length)]; fielderRole = c.role; fielderStart = c.pos; detailLabel = `Triple Play • ${c.desc}`; promptLabel = `Runners on 1st & 2nd! Grounder to ${c.role}—watch 3B -> 2B -> 1B!`;
       }
-
-      return {
-        section: 'SAFE_OUT',
-        playKind,
-        fielderRole,
-        fielderStart,
-        detailLabel,
-        promptLabel,
-        finalRunnerArrival,
-        finalThrowArrival,
-        actualAnswer: isSafe ? 'SAFE' : 'OUT'
-      };
+      return { section: 'SAFE_OUT', playKind, fielderRole, fielderStart, detailLabel, promptLabel, finalRunnerArrival, finalThrowArrival, actualAnswer: isSafe ? 'SAFE' : 'OUT' };
     }
 
     function createFairFoulPlay(rng) {
       const side = rng() < 0.5 ? 'LEFT_LINE' : 'RIGHT_LINE';
-      const finalT = Math.round(((rng() * (difficulty === 'CHALLENGE' || difficulty === 'HARD' ? 0.24 : 0.44)) - (difficulty === 'CHALLENGE' || difficulty === 'HARD' ? 0.12 : 0.22)) * 1000) / 1000;
+      const span = (difficulty === 'CHALLENGE' || difficulty === 'HARD') ? 0.24 : 0.44;
+      const finalT = Math.round(((rng() * span) - (span / 2)) * 1000) / 1000;
       const isFair = finalT >= -0.005;
-      const detailLabel = side === 'LEFT_LINE'
-        ? (isFair ? "Left Foul Line / Pole • Fair Ball" : "Left Foul Line / Pole • Foul Ball")
-        : (isFair ? "Right Foul Line / Pole • Fair Ball" : "Right Foul Line / Pole • Foul Ball");
-
+      const detailLabel = side === 'LEFT_LINE' ? (isFair ? "Left Foul Line / Pole • Fair Ball" : "Left Foul Line / Pole • Foul Ball") : (isFair ? "Right Foul Line / Pole • Fair Ball" : "Right Foul Line / Pole • Foul Ball");
       return { section: 'FAIR_FOUL', side, detailLabel, finalT, actualAnswer: isFair ? 'FAIR' : 'FOUL' };
     }
 
     function generateDeck() {
-      const rng = (gameType === 'DAILY')
-        ? mulberry32(getDailySeed(selectedDailyDateStr, section, difficulty))
-        : Math.random;
-
+      const rng = (gameType === 'DAILY') ? mulberry32(getDailySeed(selectedDailyDateStr, section, difficulty)) : Math.random;
       const deck = [];
       for (let i = 0; i < TOTAL_PLAYS; i++) {
         if (section === 'PITCHING') deck.push(createPitchingPlay(rng));
@@ -2443,38 +2344,23 @@
       for (let i = 0; i < TOTAL_PLAYS; i++) {
         const circle = document.createElement('div');
         circle.className = 'call-circle';
-        if (i < results.length) {
-          circle.classList.add(results[i] ? 'correct' : 'wrong');
-          circle.textContent = results[i] ? '✓' : '✕';
-        } else if (i === currentPlayIndex && container === circlesRow) {
-          circle.classList.add('current');
-        }
+        if (i < results.length) { circle.classList.add(results[i] ? 'correct' : 'wrong'); circle.textContent = results[i] ? '✓' : '✕'; }
+        else if (i === currentPlayIndex && container === circlesRow) circle.classList.add('current');
         container.appendChild(circle);
       }
     }
 
     function startFreePlay(sec, mode) {
-      gameType = 'FREE';
-      section = sec;
-      difficulty = mode;
-      callTelemetry = [];
+      gameType = 'FREE'; section = sec; difficulty = mode; callTelemetry = [];
       sessionBadge.textContent = `FREE PLAY • ${SECTION_LABELS[sec]} • ${mode}`;
-      configureCallButtonsForSection();
-      showView('GAME');
-      initGameplay();
+      configureCallButtonsForSection(); showView('GAME'); initGameplay();
     }
 
     function startDailyChallenge(dateStr, sec, mode) {
       if (!isDateUnlocked(dateStr)) return;
-      gameType = 'DAILY';
-      section = sec;
-      selectedDailyDateStr = dateStr;
-      difficulty = mode;
-      callTelemetry = [];
+      gameType = 'DAILY'; section = sec; selectedDailyDateStr = dateStr; difficulty = mode; callTelemetry = [];
       sessionBadge.textContent = `DAILY (${formatDisplayDate(dateStr)}) • ${SECTION_LABELS[sec]} • ${mode}`;
-      configureCallButtonsForSection();
-      showView('GAME');
-      initGameplay();
+      configureCallButtonsForSection(); showView('GAME'); initGameplay();
     }
 
     function initGameplay() {
@@ -2488,41 +2374,23 @@
         const rec = getDailyRecord(selectedDailyDateStr, section, difficulty);
         if (rec && Array.isArray(rec.results)) {
           if (rec.completed || rec.results.length >= TOTAL_PLAYS) {
-            results = rec.results.slice(0, TOTAL_PLAYS);
-            currentPlayIndex = TOTAL_PLAYS;
-            renderCircles();
-            drawScene();
-            resetTimerDisplay();
-            showEndScreen(true);
-            return;
+            results = rec.results.slice(0, TOTAL_PLAYS); currentPlayIndex = TOTAL_PLAYS;
+            renderCircles(); drawScene(); resetTimerDisplay(); showEndScreen(true); return;
           } else if (rec.results.length > 0) {
-            results = [...rec.results];
-            currentPlayIndex = results.length;
-            renderCircles();
-            startPlay();
-            return;
+            results = [...rec.results]; currentPlayIndex = results.length;
+            renderCircles(); startPlay(); return;
           }
         }
       }
-
-      currentPlayIndex = 0;
-      results = [];
-      renderCircles();
-      startPlay();
+      currentPlayIndex = 0; results = []; renderCircles(); startPlay();
     }
 
     function drawPlayerFigure(footX, footY, options = {}) {
       const { scale = 1.0, facing = 1, hasBat = true, swingProgress = null, stridePhase = 0, isChallenging = false } = options;
-      ctx.save();
-      ctx.translate(footX, footY);
-      ctx.scale(scale * facing, scale);
-      ctx.fillStyle = '#0f172a';
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 2;
-      const legSwing = Math.sin(stridePhase) * 14;
-      const bodyBob = Math.abs(Math.cos(stridePhase)) * -4;
+      ctx.save(); ctx.translate(footX, footY); ctx.scale(scale * facing, scale);
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+      const legSwing = Math.sin(stridePhase) * 14, bodyBob = Math.abs(Math.cos(stridePhase)) * -4;
       ctx.translate(0, bodyBob);
-
       ctx.save(); ctx.translate(-21, -95); ctx.rotate((legSwing * Math.PI) / 180); ctx.fillRect(-9, 0, 18, 95); ctx.restore();
       ctx.save(); ctx.translate(9, -95); ctx.rotate((-legSwing * Math.PI) / 180); ctx.fillRect(-9, 0, 18, 95); ctx.restore();
       ctx.fillRect(-33, -195, 54, 105);
@@ -2559,54 +2427,41 @@
 
       if (showOutfieldWall) {
         ctx.save(); ctx.fillStyle = '#064e3b'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(FOUL_POLES.left.x, FOUL_POLES.left.y);
-        ctx.quadraticCurveTo(400, 148, FOUL_POLES.right.x, FOUL_POLES.right.y);
-        ctx.lineTo(FOUL_POLES.right.x, FOUL_POLES.right.y - 16);
-        ctx.quadraticCurveTo(400, 132, FOUL_POLES.left.x, FOUL_POLES.left.y - 16);
+        ctx.beginPath(); ctx.moveTo(FOUL_POLES.left.x, FOUL_POLES.left.y); ctx.quadraticCurveTo(400, 148, FOUL_POLES.right.x, FOUL_POLES.right.y);
+        ctx.lineTo(FOUL_POLES.right.x, FOUL_POLES.right.y - 16); ctx.quadraticCurveTo(400, 132, FOUL_POLES.left.x, FOUL_POLES.left.y - 16);
         ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
       }
 
-      ctx.fillStyle = '#92400e';
-      ctx.beginPath();
-      ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y + 42);
-      ctx.lineTo(DIAMOND.first.x + 56, DIAMOND.first.y + 6);
+      ctx.fillStyle = '#92400e'; ctx.beginPath();
+      ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y + 42); ctx.lineTo(DIAMOND.first.x + 56, DIAMOND.first.y + 6);
       ctx.quadraticCurveTo(DIAMOND.second.x, DIAMOND.second.y - 68, DIAMOND.third.x - 56, DIAMOND.third.y + 6);
       ctx.closePath(); ctx.fill();
 
-      ctx.fillStyle = '#16a34a';
-      ctx.beginPath();
-      ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y - 28);
-      ctx.lineTo(DIAMOND.first.x - 28, DIAMOND.first.y);
-      ctx.lineTo(DIAMOND.second.x, DIAMOND.second.y + 22);
-      ctx.lineTo(DIAMOND.third.x + 28, DIAMOND.third.y);
+      ctx.fillStyle = '#16a34a'; ctx.beginPath();
+      ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y - 28); ctx.lineTo(DIAMOND.first.x - 28, DIAMOND.first.y);
+      ctx.lineTo(DIAMOND.second.x, DIAMOND.second.y + 22); ctx.lineTo(DIAMOND.third.x + 28, DIAMOND.third.y);
       ctx.closePath(); ctx.fill();
 
       if (showFoulLines) {
-        ctx.save(); ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)'; ctx.lineWidth = 4;
-        ctx.beginPath();
+        ctx.save(); ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)'; ctx.lineWidth = 4; ctx.beginPath();
         ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y); ctx.lineTo(FOUL_POLES.left.x, FOUL_POLES.left.y);
         ctx.moveTo(DIAMOND.home.x, DIAMOND.home.y); ctx.lineTo(FOUL_POLES.right.x, FOUL_POLES.right.y);
         ctx.stroke(); ctx.restore();
       }
 
       if (showBases) {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'; ctx.lineWidth = 2.5;
-        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'; ctx.lineWidth = 2.5; ctx.beginPath();
         ctx.moveTo(DIAMOND.first.x, DIAMOND.first.y); ctx.lineTo(DIAMOND.second.x, DIAMOND.second.y); ctx.lineTo(DIAMOND.third.x, DIAMOND.third.y);
         ctx.stroke();
       }
 
-      ctx.fillStyle = '#b45309';
-      ctx.beginPath(); ctx.ellipse(DIAMOND.mound.x, DIAMOND.mound.y, 34, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.ellipse(DIAMOND.mound.x, DIAMOND.mound.y, 34, 14, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#ffffff'; ctx.fillRect(DIAMOND.mound.x - 10, DIAMOND.mound.y - 2, 20, 4);
-
       if (showPitcher) drawPlayerFigure(DIAMOND.mound.x, DIAMOND.mound.y - 2, { scale: 0.24, facing: 1, hasBat: false });
 
       if (showBases) {
         const drawBaseBag = (pos, label) => {
-          ctx.save(); ctx.translate(pos.x, pos.y); ctx.rotate(Math.PI / 4);
-          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2;
+          ctx.save(); ctx.translate(pos.x, pos.y); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2;
           ctx.fillRect(-10, -10, 20, 20); ctx.strokeRect(-10, -10, 20, 20); ctx.restore();
           ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'; ctx.font = '800 11px Inter, sans-serif'; ctx.textAlign = 'center';
           ctx.fillText(label, pos.x, pos.y + (label === '2B' ? -16 : 22));
@@ -2616,23 +2471,18 @@
 
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)'; ctx.lineWidth = 2.5;
       ctx.strokeRect(346, 502, 30, 44); ctx.strokeRect(424, 502, 30, 44);
-
       ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(386, 515); ctx.lineTo(414, 515); ctx.lineTo(414, 527); ctx.lineTo(400, 536); ctx.lineTo(386, 527); ctx.closePath();
       ctx.fill(); ctx.stroke();
-
       if (showFoulPoles) drawFoulPoles();
     }
 
     function drawSingleFoulPole(pole, isLeft) {
-      ctx.save();
-      const screenDir = isLeft ? 1 : -1;
+      ctx.save(); const screenDir = isLeft ? 1 : -1;
       ctx.fillStyle = 'rgba(250, 204, 21, 0.24)'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(pole.x, pole.topY + 8); ctx.lineTo(pole.x + screenDir * 22, pole.topY + 14); ctx.lineTo(pole.x + screenDir * 22, pole.y - 26); ctx.lineTo(pole.x, pole.y - 22); ctx.closePath();
       ctx.fill(); ctx.stroke();
-
-      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(pole.x, pole.y); ctx.lineTo(pole.x, pole.topY); ctx.stroke();
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(pole.x, pole.y); ctx.lineTo(pole.x, pole.topY); ctx.stroke();
       ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(pole.x, pole.topY, 5, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
@@ -2641,39 +2491,30 @@
 
     function drawSafeOutDiamondPlay() {
       drawFullBaseballDiamond({ showPitcher: true, showBases: true, showFoulPoles: false, showOutfieldWall: false, showFoulLines: true });
-      const p = currentPlay;
-      const hitStart = 0.14, fieldDone = 0.36, fScale = 0.25, rScale = 0.25;
+      const p = currentPlay, hitStart = 0.14, fieldDone = 0.36, fScale = 0.25, rScale = 0.25;
       const firstBaseman = { x: DIAMOND.first.x - 10, y: DIAMOND.first.y - 4 };
       const secondBaseman = { x: DIAMOND.second.x + 12, y: DIAMOND.second.y - 2 };
       const thirdBaseman = { x: DIAMOND.third.x + 10, y: DIAMOND.third.y - 4 };
       const batterBoxPos = { x: 365, y: 525 };
 
-      if (animProgress < hitStart) {
-        drawPlayerFigure(batterBoxPos.x, batterBoxPos.y, { scale: rScale, facing: 1, hasBat: true, swingProgress: (animProgress / hitStart) * 0.35 });
-      } else if (animProgress < hitStart + 0.08) {
-        drawPlayerFigure(batterBoxPos.x, batterBoxPos.y, { scale: rScale, facing: 1, hasBat: true, swingProgress: Math.min(1, 0.35 + ((animProgress - hitStart) / 0.08) * 0.65) });
-      } else {
-        const runStart = hitStart + 0.08;
-        const r1Prog = Math.min(1, Math.max(0, (animProgress - runStart) / (p.finalRunnerArrival - runStart)));
-        const bRunX = batterBoxPos.x + (DIAMOND.first.x - 6 - batterBoxPos.x) * r1Prog;
-        const bRunY = batterBoxPos.y + (DIAMOND.first.y + 4 - batterBoxPos.y) * r1Prog;
-        drawPlayerFigure(bRunX, bRunY, { scale: rScale, facing: 1, hasBat: false, stridePhase: (gameState === 'ANIMATING' && r1Prog < 1) ? animProgress * 55 : 0, isChallenging: (gameState === 'REVEALED' && !lastCallCorrect && p.actualAnswer === 'OUT') });
+      if (animProgress < hitStart) drawPlayerFigure(batterBoxPos.x, batterBoxPos.y, { scale: rScale, facing: 1, hasBat: true, swingProgress: (animProgress / hitStart) * 0.35 });
+      else if (animProgress < hitStart + 0.08) drawPlayerFigure(batterBoxPos.x, batterBoxPos.y, { scale: rScale, facing: 1, hasBat: true, swingProgress: Math.min(1, 0.35 + ((animProgress - hitStart) / 0.08) * 0.65) });
+      else {
+        const runStart = hitStart + 0.08, r1Prog = Math.min(1, Math.max(0, (animProgress - runStart) / (p.finalRunnerArrival - runStart)));
+        drawPlayerFigure(batterBoxPos.x + (DIAMOND.first.x - 6 - batterBoxPos.x) * r1Prog, batterBoxPos.y + (DIAMOND.first.y + 4 - batterBoxPos.y) * r1Prog, { scale: rScale, facing: 1, hasBat: false, stridePhase: (gameState === 'ANIMATING' && r1Prog < 1) ? animProgress * 55 : 0, isChallenging: (gameState === 'REVEALED' && !lastCallCorrect && p.actualAnswer === 'OUT') });
       }
 
       if (p.playKind === 'DOUBLE_PLAY' || p.playKind === 'TRIPLE_PLAY') {
-        const r2End = p.playKind === 'DOUBLE_PLAY' ? 0.64 : 0.72;
-        const r2Prog = Math.min(1, Math.max(0, (animProgress - hitStart) / (r2End - hitStart)));
+        const r2End = p.playKind === 'DOUBLE_PLAY' ? 0.64 : 0.72, r2Prog = Math.min(1, Math.max(0, (animProgress - hitStart) / (r2End - hitStart)));
         drawPlayerFigure(DIAMOND.first.x + (DIAMOND.second.x + 8 - DIAMOND.first.x) * r2Prog, DIAMOND.first.y + (DIAMOND.second.y + 4 - DIAMOND.first.y) * r2Prog, { scale: rScale, facing: -1, hasBat: false, stridePhase: (gameState === 'ANIMATING' && r2Prog < 1) ? animProgress * 55 : 0 });
       }
-
       if (p.playKind === 'TRIPLE_PLAY') {
         const r3Prog = Math.min(1, Math.max(0, (animProgress - hitStart) / (0.54 - hitStart)));
         drawPlayerFigure(DIAMOND.second.x + (DIAMOND.third.x + 8 - DIAMOND.second.x) * r3Prog, DIAMOND.second.y + (DIAMOND.third.y + 4 - DIAMOND.second.y) * r3Prog, { scale: rScale, facing: -1, hasBat: false, stridePhase: (gameState === 'ANIMATING' && r3Prog < 1) ? animProgress * 55 : 0 });
       }
 
       const fMoveProg = Math.min(1, Math.max(0, (animProgress - hitStart) / (fieldDone - hitStart)));
-      const fielderX = p.fielderStart.x + fMoveProg * 8;
-      const fielderY = p.fielderStart.y + fMoveProg * 4;
+      const fielderX = p.fielderStart.x + fMoveProg * 8, fielderY = p.fielderStart.y + fMoveProg * 4;
       drawPlayerFigure(fielderX, fielderY, { scale: fScale, facing: fielderX > 400 ? -1 : 1, hasBat: false, stridePhase: (gameState === 'ANIMATING' && fMoveProg < 1) ? animProgress * 45 : 0 });
       drawPlayerFigure(firstBaseman.x, firstBaseman.y, { scale: fScale, facing: -1, hasBat: false, isChallenging: (gameState === 'REVEALED' && !lastCallCorrect && p.actualAnswer === 'SAFE') });
       if (p.playKind === 'DOUBLE_PLAY' || p.playKind === 'TRIPLE_PLAY') drawPlayerFigure(secondBaseman.x, secondBaseman.y, { scale: fScale, facing: -1, hasBat: false });
@@ -2681,49 +2522,22 @@
 
       if (gameState === 'REVEALED') {
         ctx.beginPath(); ctx.arc(DIAMOND.first.x, DIAMOND.first.y, 24, 0, Math.PI * 2);
-        ctx.fillStyle = p.actualAnswer === 'SAFE' ? 'rgba(34, 197, 94, 0.45)' : 'rgba(239, 68, 68, 0.45)';
-        ctx.fill();
+        ctx.fillStyle = p.actualAnswer === 'SAFE' ? 'rgba(34, 197, 94, 0.45)' : 'rgba(239, 68, 68, 0.45)'; ctx.fill();
       }
 
       let ballX, ballY;
-      if (animProgress < hitStart) {
-        const t = animProgress / hitStart;
-        ballX = DIAMOND.mound.x + (DIAMOND.home.x - DIAMOND.mound.x) * t;
-        ballY = DIAMOND.mound.y + (DIAMOND.home.y - DIAMOND.mound.y) * t;
-      } else if (animProgress < fieldDone) {
-        const t = (animProgress - hitStart) / (fieldDone - hitStart);
-        ballX = DIAMOND.home.x + (fielderX - DIAMOND.home.x) * t;
-        ballY = DIAMOND.home.y + (fielderY - 14 - DIAMOND.home.y) * t;
-      } else if (p.playKind === 'SINGLE_OUT') {
-        const t = Math.min(1, (animProgress - fieldDone) / (p.finalThrowArrival - fieldDone));
-        ballX = fielderX + (firstBaseman.x - fielderX) * t;
-        ballY = (fielderY - 18) + ((firstBaseman.y - 18) - (fielderY - 18)) * t;
-      } else if (p.playKind === 'DOUBLE_PLAY') {
+      if (animProgress < hitStart) { const t = animProgress / hitStart; ballX = DIAMOND.mound.x + (DIAMOND.home.x - DIAMOND.mound.x) * t; ballY = DIAMOND.mound.y + (DIAMOND.home.y - DIAMOND.mound.y) * t; }
+      else if (animProgress < fieldDone) { const t = (animProgress - hitStart) / (fieldDone - hitStart); ballX = DIAMOND.home.x + (fielderX - DIAMOND.home.x) * t; ballY = DIAMOND.home.y + (fielderY - 14 - DIAMOND.home.y) * t; }
+      else if (p.playKind === 'SINGLE_OUT') { const t = Math.min(1, (animProgress - fieldDone) / (p.finalThrowArrival - fieldDone)); ballX = fielderX + (firstBaseman.x - fielderX) * t; ballY = (fielderY - 18) + ((firstBaseman.y - 18) - (fielderY - 18)) * t; }
+      else if (p.playKind === 'DOUBLE_PLAY') {
         const midTime = 0.64;
-        if (animProgress < midTime) {
-          const t = (animProgress - fieldDone) / (midTime - fieldDone);
-          ballX = fielderX + (secondBaseman.x - fielderX) * t;
-          ballY = (fielderY - 18) + ((secondBaseman.y - 18) - (fielderY - 18)) * t;
-        } else {
-          const t = Math.min(1, (animProgress - midTime) / (p.finalThrowArrival - midTime));
-          ballX = secondBaseman.x + (firstBaseman.x - secondBaseman.x) * t;
-          ballY = (secondBaseman.y - 18) + ((firstBaseman.y - 18) - (secondBaseman.y - 18)) * t;
-        }
+        if (animProgress < midTime) { const t = (animProgress - fieldDone) / (midTime - fieldDone); ballX = fielderX + (secondBaseman.x - fielderX) * t; ballY = (fielderY - 18) + ((secondBaseman.y - 18) - (fielderY - 18)) * t; }
+        else { const t = Math.min(1, (animProgress - midTime) / (p.finalThrowArrival - midTime)); ballX = secondBaseman.x + (firstBaseman.x - secondBaseman.x) * t; ballY = (secondBaseman.y - 18) + ((firstBaseman.y - 18) - (secondBaseman.y - 18)) * t; }
       } else {
         const t1End = 0.52, t2End = 0.72;
-        if (animProgress < t1End) {
-          const t = (animProgress - fieldDone) / (t1End - fieldDone);
-          ballX = fielderX + (thirdBaseman.x - fielderX) * t;
-          ballY = (fielderY - 18) + ((thirdBaseman.y - 18) - (fielderY - 18)) * t;
-        } else if (animProgress < t2End) {
-          const t = (animProgress - t1End) / (t2End - t1End);
-          ballX = thirdBaseman.x + (secondBaseman.x - thirdBaseman.x) * t;
-          ballY = (thirdBaseman.y - 18) + ((secondBaseman.y - 18) - (thirdBaseman.y - 18)) * t;
-        } else {
-          const t = Math.min(1, (animProgress - t2End) / (p.finalThrowArrival - t2End));
-          ballX = secondBaseman.x + (firstBaseman.x - secondBaseman.x) * t;
-          ballY = (secondBaseman.y - 18) + ((firstBaseman.y - 18) - (secondBaseman.y - 18)) * t;
-        }
+        if (animProgress < t1End) { const t = (animProgress - fieldDone) / (t1End - fieldDone); ballX = fielderX + (thirdBaseman.x - fielderX) * t; ballY = (fielderY - 18) + ((thirdBaseman.y - 18) - (fielderY - 18)) * t; }
+        else if (animProgress < t2End) { const t = (animProgress - t1End) / (t2End - t1End); ballX = thirdBaseman.x + (secondBaseman.x - thirdBaseman.x) * t; ballY = (thirdBaseman.y - 18) + ((secondBaseman.y - 18) - (thirdBaseman.y - 18)) * t; }
+        else { const t = Math.min(1, (animProgress - t2End) / (p.finalThrowArrival - t2End)); ballX = secondBaseman.x + (firstBaseman.x - secondBaseman.x) * t; ballY = (secondBaseman.y - 18) + ((firstBaseman.y - 18) - (secondBaseman.y - 18)) * t; }
       }
       drawPitchBaseball(ballX, ballY, 6.5, gameState === 'REVEALED');
     }
@@ -2732,14 +2546,11 @@
       const linesVisibleByMode = (difficulty === 'EASY' || difficulty === 'MEDIUM') || (gameState === 'REVEALED' && !lastCallCorrect);
       drawFullBaseballDiamond({ showPitcher: true, showBases: false, showFoulPoles: true, showOutfieldWall: true, showFoulLines: linesVisibleByMode });
       drawPlayerFigure(365, 525, { scale: 0.25, facing: 1, hasBat: true, isChallenging });
-
       const polePt = currentPlay.side === 'LEFT_LINE' ? FOUL_POLES.left : FOUL_POLES.right;
       const distT = Math.min(1, animProgress);
-      const baseLineX = DIAMOND.home.x + (polePt.x - DIAMOND.home.x) * distT;
-      const baseLineY = DIAMOND.home.y + (polePt.y - DIAMOND.home.y) * distT;
+      const baseLineX = DIAMOND.home.x + (polePt.x - DIAMOND.home.x) * distT, baseLineY = DIAMOND.home.y + (polePt.y - DIAMOND.home.y) * distT;
       const inwardSign = currentPlay.side === 'LEFT_LINE' ? 1 : -1;
-      const ballX = baseLineX + currentPlay.finalT * 120 * distT * inwardSign;
-      drawPitchBaseball(ballX, baseLineY, 6.5, gameState === 'REVEALED');
+      drawPitchBaseball(baseLineX + currentPlay.finalT * 120 * distT * inwardSign, baseLineY, 6.5, gameState === 'REVEALED');
     }
 
     function drawBaseStadiumField(batterOptions = {}) {
@@ -2783,9 +2594,7 @@
       ctx.save();
       if (isFinalReveal) {
         ctx.beginPath(); ctx.arc(x, y, radius + 6, 0, Math.PI * 2);
-        const col = section === 'PITCHING'
-          ? (currentPlay.actualAnswer === 'STRIKE' ? 'rgba(220, 38, 38, 0.55)' : 'rgba(37, 99, 235, 0.55)')
-          : (currentPlay.actualAnswer === 'FAIR' || currentPlay.actualAnswer === 'SAFE' ? 'rgba(34, 197, 94, 0.55)' : 'rgba(239, 68, 68, 0.55)');
+        const col = section === 'PITCHING' ? (currentPlay.actualAnswer === 'STRIKE' ? 'rgba(220, 38, 38, 0.55)' : 'rgba(37, 99, 235, 0.55)') : (currentPlay.actualAnswer === 'FAIR' || currentPlay.actualAnswer === 'SAFE' ? 'rgba(34, 197, 94, 0.55)' : 'rgba(239, 68, 68, 0.55)');
         ctx.fillStyle = col; ctx.fill();
       }
       ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#374151'; ctx.stroke();
@@ -2797,81 +2606,38 @@
 
     function drawScene() {
       const isOverturned = (gameState === 'REVEALED' && !lastCallCorrect);
-      if (section === 'PITCHING') {
-        drawBaseStadiumField({ showHomeBatter: true, hasBat: true, swingProgress: null, isChallenging: isOverturned });
-        drawStrikeZone(getPitchZoneOpacity());
-        if (gameState === 'REVEALED') drawPitchBaseball(currentPlay.endX, currentPlay.endY, BALL_RADIUS, true);
-      } else if (section === 'SAFE_OUT') {
-        drawSafeOutDiamondPlay();
-      } else {
-        drawFairFoulFullField(isOverturned);
-      }
+      if (section === 'PITCHING') { drawBaseStadiumField({ showHomeBatter: true, hasBat: true, swingProgress: null, isChallenging: isOverturned }); drawStrikeZone(getPitchZoneOpacity()); if (gameState === 'REVEALED') drawPitchBaseball(currentPlay.endX, currentPlay.endY, BALL_RADIUS, true); }
+      else if (section === 'SAFE_OUT') drawSafeOutDiamondPlay();
+      else drawFairFoulFullField(isOverturned);
     }
 
     function animatePlay() {
-      let speedStep;
-      if (section === 'PITCHING') speedStep = (currentPlay.speed / 95) * 0.032;
-      else if (section === 'SAFE_OUT') speedStep = (currentPlay.playKind === 'SINGLE_OUT' ? 0.015 : 0.012) * (difficulty === 'CHALLENGE' ? 1.25 : 1);
-      else speedStep = difficulty === 'CHALLENGE' ? 0.022 : 0.017;
-
+      let speedStep = section === 'PITCHING' ? (currentPlay.speed / 95) * 0.032 : (section === 'SAFE_OUT' ? (currentPlay.playKind === 'SINGLE_OUT' ? 0.015 : 0.012) * (difficulty === 'CHALLENGE' ? 1.25 : 1) : (difficulty === 'CHALLENGE' ? 0.022 : 0.017));
       animProgress += speedStep;
-      if (animProgress >= 1) {
-        animProgress = 1;
-        drawScene();
-        gameState = 'WAITING_CALL';
-        promptText.textContent = "MAKE THE CALL BEFORE TIME RUNS OUT!";
-        leftCallBtn.disabled = false;
-        rightCallBtn.disabled = false;
-        startCallCountdown();
-        return;
-      }
-
+      if (animProgress >= 1) { animProgress = 1; drawScene(); gameState = 'WAITING_CALL'; promptText.textContent = "MAKE THE CALL BEFORE TIME RUNS OUT!"; leftCallBtn.disabled = false; rightCallBtn.disabled = false; startCallCountdown(); return; }
       drawScene();
       if (section === 'PITCHING') {
         const t = animProgress, curveFactor = Math.sin(t * Math.PI) * 0.65;
-        const curX = currentPlay.startX + (currentPlay.endX - currentPlay.startX) * t - (currentPlay.breakX * curveFactor);
-        const curY = currentPlay.startY + (currentPlay.endY - currentPlay.startY) * t - (currentPlay.breakY * curveFactor);
-        drawPitchBaseball(curX, curY, 4 + (BALL_RADIUS - 4) * t, false);
+        drawPitchBaseball(currentPlay.startX + (currentPlay.endX - currentPlay.startX) * t - (currentPlay.breakX * curveFactor), currentPlay.startY + (currentPlay.endY - currentPlay.startY) * t - (currentPlay.breakY * curveFactor), 4 + (BALL_RADIUS - 4) * t, false);
       }
       animFrameId = requestAnimationFrame(animatePlay);
     }
 
     function startPlay() {
-      stopAllTimers();
-      resetTimerDisplay();
-      currentPlay = playDeck[currentPlayIndex];
-      animProgress = 0;
-      gameState = 'ANIMATING';
-      activePlayTickStart = Date.now();
-      resultBanner.style.display = 'none';
-      playInfoEl.style.display = 'none';
-      nextBtn.style.display = 'none';
-      leftCallBtn.disabled = true;
-      rightCallBtn.disabled = true;
-
-      if (section === 'PITCHING') promptText.textContent = "Watch the pitch...";
-      else if (section === 'SAFE_OUT') promptText.textContent = currentPlay.promptLabel;
-      else promptText.textContent = "Watch the ball toward the foul line & pole!";
-
+      stopAllTimers(); resetTimerDisplay(); currentPlay = playDeck[currentPlayIndex]; animProgress = 0; gameState = 'ANIMATING'; activePlayTickStart = Date.now();
+      resultBanner.style.display = 'none'; playInfoEl.style.display = 'none'; nextBtn.style.display = 'none'; leftCallBtn.disabled = true; rightCallBtn.disabled = true;
+      promptText.textContent = section === 'PITCHING' ? "Watch the pitch..." : (section === 'SAFE_OUT' ? currentPlay.promptLabel : "Watch the ball toward the foul line & pole!");
       animatePlay();
     }
 
     function makeCall(btnSide) {
       if (gameState !== 'WAITING_CALL') return;
       gameState = 'REVEALED';
-
-      if (activePlayTickStart) {
-        recordPlayTimeSeconds((Date.now() - activePlayTickStart) / 1000);
-        activePlayTickStart = null;
-      }
+      if (activePlayTickStart) { recordPlayTimeSeconds((Date.now() - activePlayTickStart) / 1000); activePlayTickStart = null; }
       if (countdownIntervalId) { clearInterval(countdownIntervalId); countdownIntervalId = null; }
+      leftCallBtn.disabled = true; rightCallBtn.disabled = true;
 
-      leftCallBtn.disabled = true;
-      rightCallBtn.disabled = true;
-
-      const playerAnswer = mapButtonToAnswer(btnSide);
-      const actualAnswer = currentPlay.actualAnswer;
-      const timedOut = (btnSide === 'TIMEOUT');
+      const playerAnswer = mapButtonToAnswer(btnSide), actualAnswer = currentPlay.actualAnswer, timedOut = (btnSide === 'TIMEOUT');
       lastCallCorrect = (!timedOut && playerAnswer === actualAnswer);
       results.push(lastCallCorrect);
 
@@ -2884,48 +2650,25 @@
         saveDailyProgress(selectedDailyDateStr, section, difficulty, results);
       }
 
-      renderCircles();
-      drawScene();
-
-      if (lastCallCorrect) {
-        resultBanner.textContent = `CORRECT! (${actualAnswer})`;
-        resultBanner.className = 'overlay-banner banner-correct';
-        promptText.textContent = "Spot-on umpire call!";
-      } else if (timedOut) {
-        resultBanner.textContent = `TIME EXPIRED! IT WAS ${actualAnswer}`;
-        resultBanner.className = 'overlay-banner banner-challenge';
-        promptText.textContent = "10-second clock expired!";
-      } else {
-        const prefix = section === 'PITCHING' ? 'BATTER CHALLENGES! ' : 'CHALLENGED! ';
-        resultBanner.textContent = `${prefix}IT WAS ${actualAnswer}`;
-        resultBanner.className = 'overlay-banner banner-challenge';
-        promptText.textContent = "Call overturned on review!";
-      }
+      renderCircles(); drawScene();
+      if (lastCallCorrect) { resultBanner.textContent = `CORRECT! (${actualAnswer})`; resultBanner.className = 'overlay-banner banner-correct'; promptText.textContent = "Spot-on umpire call!"; }
+      else if (timedOut) { resultBanner.textContent = `TIME EXPIRED! IT WAS ${actualAnswer}`; resultBanner.className = 'overlay-banner banner-challenge'; promptText.textContent = "10-second clock expired!"; }
+      else { resultBanner.textContent = `${section === 'PITCHING' ? 'BATTER CHALLENGES! ' : 'CHALLENGED! '}IT WAS ${actualAnswer}`; resultBanner.className = 'overlay-banner banner-challenge'; promptText.textContent = "Call overturned on review!"; }
       resultBanner.style.display = 'block';
-
       playInfoEl.textContent = section === 'PITCHING' ? `${currentPlay.name} • ${currentPlay.speed} MPH` : currentPlay.detailLabel;
       playInfoEl.style.display = 'block';
-
       nextBtn.textContent = currentPlayIndex >= TOTAL_PLAYS - 1 ? "SEE FINAL RESULTS" : "NEXT PLAY";
       nextBtn.style.display = 'block';
     }
 
     function nextPlay() {
-      if (currentPlayIndex >= TOTAL_PLAYS - 1) {
-        currentPlayIndex++;
-        renderCircles();
-        showEndScreen(false);
-        return;
-      }
-      currentPlayIndex++;
-      renderCircles();
-      startPlay();
+      if (currentPlayIndex >= TOTAL_PLAYS - 1) { currentPlayIndex++; renderCircles(); showEndScreen(false); return; }
+      currentPlayIndex++; renderCircles(); startPlay();
     }
 
     function showEndScreen(alreadyCompleted) {
       const correctCount = results.filter(Boolean).length;
       if (gameType === 'DAILY' && !alreadyCompleted) saveDailyProgress(selectedDailyDateStr, section, difficulty, results);
-
       let grade = "ROOKIE UMP";
       if (correctCount === 10) grade = "PERFECT 10/10! HALL OF FAME!";
       else if (correctCount >= 8) grade = "BIG LEAGUE UMPIRE!";
@@ -2933,31 +2676,15 @@
       else if (correctCount >= 4) grade = "MINOR LEAGUE UMP";
 
       document.getElementById('finalGrade').textContent = grade;
-      document.getElementById('finalStats').textContent =
-        `${gameType === 'DAILY' ? `Daily (${formatDisplayDate(selectedDailyDateStr)}) • ${SECTION_LABELS[section]} • ${difficulty}: ` : ''}You got ${correctCount} out of ${TOTAL_PLAYS} calls right.`;
-
+      document.getElementById('finalStats').textContent = `${gameType === 'DAILY' ? `Daily (${formatDisplayDate(selectedDailyDateStr)}) • ${SECTION_LABELS[section]} • ${difficulty}: ` : ''}You got ${correctCount} out of ${TOTAL_PLAYS} calls right.`;
       renderCircles(document.getElementById('endCircles'));
 
-      const graphBox = document.getElementById('endDailyGraphBox');
-      const graphCanvas = document.getElementById('endDailyGraphCanvas');
-      const graphTitle = document.getElementById('endDailyGraphTitle');
-
-      // STRICTLY DAILY CHALLENGE ONLY
+      const graphBox = document.getElementById('endDailyGraphBox'), graphCanvas = document.getElementById('endDailyGraphCanvas'), graphTitle = document.getElementById('endDailyGraphTitle');
       if (gameType === 'DAILY') {
         graphBox.style.display = 'block';
-        if (section === 'PITCHING') {
-          graphTitle.textContent = 'DAILY STRIKE ZONE (GREEN = RIGHT, RED = WRONG)';
-          const pts = callTelemetry.length > 0 ? callTelemetry.map(t => ({ x: t.endX, y: t.endY, correct: t.correct })) : dailyAnalytics.pitches.slice(-10);
-          drawDailyStrikeZoneGraph(graphCanvas, pts);
-        } else if (section === 'SAFE_OUT') {
-          graphTitle.textContent = 'DAILY SAFE / OUT CONSISTENCY BAR GRAPH';
-          const items = callTelemetry.length > 0 ? callTelemetry.map(t => ({ actual: t.actualAnswer, correct: t.correct })) : dailyAnalytics.safeOut.slice(-10);
-          drawSafeOutBarGraph(graphCanvas, items);
-        } else {
-          graphTitle.textContent = 'DAILY FAIR / FOUL CONSISTENCY LINE GRAPH';
-          const items = callTelemetry.length > 0 ? callTelemetry.map(t => ({ actual: t.actualAnswer, correct: t.correct })) : dailyAnalytics.fairFoul.slice(-10);
-          drawFairFoulLineGraph(graphCanvas, items);
-        }
+        if (section === 'PITCHING') { graphTitle.textContent = 'DAILY STRIKE ZONE (GREEN = RIGHT, RED = WRONG)'; drawDailyStrikeZoneGraph(graphCanvas, callTelemetry.length > 0 ? callTelemetry.map(t => ({ x: t.endX, y: t.endY, correct: t.correct })) : dailyAnalytics.pitches.slice(-10)); }
+        else if (section === 'SAFE_OUT') { graphTitle.textContent = 'DAILY SAFE / OUT CONSISTENCY BAR GRAPH'; drawSafeOutBarGraph(graphCanvas, callTelemetry.length > 0 ? callTelemetry.map(t => ({ actual: t.actualAnswer, correct: t.correct })) : dailyAnalytics.safeOut.slice(-10)); }
+        else { graphTitle.textContent = 'DAILY FAIR / FOUL CONSISTENCY LINE GRAPH'; drawFairFoulLineGraph(graphCanvas, callTelemetry.length > 0 ? callTelemetry.map(t => ({ actual: t.actualAnswer, correct: t.correct })) : dailyAnalytics.fairFoul.slice(-10)); }
       } else {
         graphBox.style.display = 'none';
       }
@@ -2966,44 +2693,19 @@
       endScreen.style.display = 'flex';
     }
 
-    function handleEndPrimary() {
-      if (gameType === 'DAILY') openDailyCalendar(section);
-      else initGameplay();
-    }
+    function handleEndPrimary() { if (gameType === 'DAILY') openDailyCalendar(section); else initGameplay(); }
 
     document.addEventListener('keydown', (e) => {
       if (currentView !== 'GAME') return;
       if (gameState === 'WAITING_CALL') {
         if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') makeCall('LEFT');
         else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') makeCall('RIGHT');
-      } else if (gameState === 'REVEALED' && (e.key === ' ' || e.key === 'Enter')) {
-        e.preventDefault();
-        nextPlay();
-      }
+      } else if (gameState === 'REVEALED' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); nextPlay(); }
     });
 
-    Object.assign(window, {
-      showView,
-      goBack,
-      toggleFreePlayPanel,
-      selectFreeSection,
-      openDailyCalendar,
-      selectCalendarSection,
-      changeMonth,
-      openStatsView,
-      signOutGoogle,
-      makeCall,
-      nextPlay,
-      handleEndPrimary,
-      toggleSound,
-      shareInviteCard,
-      shareScoreCard
-    });
+    Object.assign(window, { showView, goBack, toggleFreePlayPanel, selectFreeSection, openDailyCalendar, selectCalendarSection, changeMonth, openStatsView, signOutGoogle, makeCall, nextPlay, handleEndPrimary, toggleSound, shareInviteCard, shareScoreCard });
 
-    syncAuthUI();
-    renderFreeDifficultyCards();
-    refreshMenuResumeBanner();
-    runLoadingScreen();
+    syncAuthUI(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); runLoadingScreen();
   </script>
 </body>
 </html>
