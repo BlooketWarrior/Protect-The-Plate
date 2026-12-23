@@ -1277,11 +1277,34 @@
     const DEFAULT_BG_COLOR = '#070c18';
     let userSettings = loadUserSettings();
 
-    const BG_MUSIC_URL = 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/0458d72cacd9159823260c70b82b7a0d09ef6590/musictown-news-and-sports-1-93791.mp3';
-    const bgMusicAudio = new Audio(BG_MUSIC_URL);
-    bgMusicAudio.loop = true;
+    const BG_MUSIC_TRACKS = [
+      'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/ad808c780cc20ae334b4ff8cb1b731094c76dd6a/jonasblakewood-sport-sports-rock-music-622904%202.mp3',
+      'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/ad808c780cc20ae334b4ff8cb1b731094c76dd6a/mfcc-rugby-hockey-baseball-cricket-golf-music-321973%202.mp3',
+      'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/ad808c780cc20ae334b4ff8cb1b731094c76dd6a/starostin-sport-football-baseball-music-541750%202.mp3'
+    ];
+    let bgMusicTrackIndex = 0;
+    const bgMusicAudio = new Audio(BG_MUSIC_TRACKS[0]);
+    bgMusicAudio.loop = false;
     bgMusicAudio.preload = 'auto';
     bgMusicAudio.volume = 0.35;
+
+    function loadBgMusicTrack(index, autoPlay = false) {
+      bgMusicTrackIndex = ((index % BG_MUSIC_TRACKS.length) + BG_MUSIC_TRACKS.length) % BG_MUSIC_TRACKS.length;
+      bgMusicAudio.src = BG_MUSIC_TRACKS[bgMusicTrackIndex];
+      bgMusicAudio.currentTime = 0;
+      bgMusicAudio.load();
+      if (autoPlay && userSettings.bgMusicEnabled && soundEnabled && currentView !== 'GAME') {
+        try {
+          const p = bgMusicAudio.play();
+          if (p && typeof p.catch === 'function') p.catch((err) => console.warn('BG music play blocked:', err));
+        } catch {}
+      }
+    }
+
+    bgMusicAudio.addEventListener('ended', () => {
+      if (!userSettings.bgMusicEnabled || !soundEnabled || currentView === 'GAME') return;
+      loadBgMusicTrack(bgMusicTrackIndex + 1, true);
+    });
 
     let bgAudioCtx = null;
     let bgNoiseSource = null;
@@ -1290,6 +1313,7 @@
       if (!userSettings.bgMusicEnabled || !soundEnabled) return;
       if (currentView === 'GAME') return;
       try {
+        if (!bgMusicAudio.src) loadBgMusicTrack(bgMusicTrackIndex, false);
         const p = bgMusicAudio.play();
         if (p && typeof p.catch === 'function') p.catch((err) => console.warn('BG music play blocked:', err));
       } catch {}
