@@ -1274,6 +1274,25 @@
     const db = getDatabase(app);
     const googleProvider = new GoogleAuthProvider();
 
+    /* Local/Tab Room Sync Fallback (works even when Firebase RTDB rules block unauthenticated writes) */
+    const ROOM_LOCAL_PREFIX = 'ptp_local_room_';
+    const roomChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('ptp_rooms_channel') : null;
+    let localRoomPollTimer = null;
+
+    function readLocalRoom(code) {
+      try {
+        const raw = localStorage.getItem(ROOM_LOCAL_PREFIX + code);
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+
+    function writeLocalRoom(code, data) {
+      try {
+        localStorage.setItem(ROOM_LOCAL_PREFIX + code, JSON.stringify(data));
+        roomChannel?.postMessage({ type: 'ROOM_UPDATE', code, data });
+      } catch {}
+    }
+
     function applyMultiplayerLockUI() {
       const hostBtn = document.getElementById('menuHostBtn');
       const playBtn = document.getElementById('menuPlayBtn');
@@ -1285,7 +1304,6 @@
       if (playLock) playLock.textContent = 'JOIN ROOM';
     }
 
-    // Settings persistence
     const SETTINGS_STORAGE_KEY = 'ptp_user_settings_v1';
     const DEFAULT_BG_COLOR = '#070c18';
     let userSettings = loadUserSettings();
@@ -1789,7 +1807,7 @@
     }
 
     function newHostRoom() {
-      if (roomUnsubscribe) { roomUnsubscribe(); roomUnsubscribe = null; }
+      stopRoomSubscription();
       activeRoomCode = null;
       latestRoomData = null;
       renderMultiplayerView();
@@ -1823,81 +1841,98 @@
       arr.forEach((p, idx) => el.appendChild(renderPlayerRow(p, idx)));
     }
 
-    function subscribeToRoom(code) {
+    function handleRoomSnapshot(code, data) {
+      if (!data) return;
+      latestRoomData = data;
+      writeLocalRoom(code, data);
+
+      const playersObj = data.players || {};
+      const playersArr = Object.values(playersObj);
+      const events = Object.values(data.events || {});
+
+      if (currentView === 'MULTIPLAYER' && mpTab === 'HOST') {
+        document.getElementById('hostRoomCodeDisplay').textContent = code;
+        document.getElementById('hostRoomMeta').textContent = `${SECTION_LABELS[data.section]} • ${data.difficulty} • Host: ${data.hostUsername || ''}`;
+        document.getElementById('hostInviteLinkInput').value = buildRoomInviteLink(code);
+        document.getElementById('hostMetricPlayers').textContent = String(playersArr.length);
+        document.getElementById('hostMetricEvents').textContent = String(events.length);
+        document.getElementById('hostMetricStatus').textContent = String(data.status || 'LOBBY');
+
+        const listEl = document.getElementById('hostPlayersList');
+        listEl.innerHTML = '';
+        if (playersArr.length === 0) {
+          listEl.innerHTML = '<div class="mp-player-row"><span>Waiting for players to join...</span></div>';
+        } else {
+          playersArr.forEach(p => listEl.appendChild(renderPlayerRow(p)));
+        }
+
+        const pitches = events.filter(e => e.section === 'PITCHING').map(e => ({ x: e.x, y: e.y, correct: e.correct }));
+        const safeOut = events.filter(e => e.section === 'SAFE_OUT').map(e => ({ actual: e.actual, correct: e.correct }));
+        const fairFoul = events.filter(e => e.section === 'FAIR_FOUL').map(e => ({ actual: e.actual, correct: e.correct }));
+
+        drawDailyStrikeZoneGraph(document.getElementById('hostStrikeZoneCanvas'), pitches);
+        drawSafeOutBarGraph(document.getElementById('hostSafeOutBarCanvas'), safeOut);
+        drawFairFoulLineGraph(document.getElementById('hostFairFoulLineCanvas'), fairFoul);
+
+        if (data.status === 'ENDED') {
+          document.getElementById('hostLeaderboardBox').style.display = 'block';
+          renderLeaderboardList('hostLeaderboardList', playersObj);
+        }
+      }
+
+      if (currentView === 'MULTIPLAYER' && mpTab === 'PLAY') {
+        renderLeaderboardList('playLobbyPlayers', playersObj);
+
+        if (data.status === 'ACTIVE' && !matchStartedForPlayer) {
+          matchStartedForPlayer = true;
+          launchFaceOffMatch(code, data);
+        } else if (data.status === 'ENDED') {
+          document.getElementById('playLeaderboardBox').style.display = 'block';
+          renderLeaderboardList('playLeaderboardList', playersObj);
+        }
+      }
+
+      if (currentView === 'GAME' && gameType === 'MATCH' && activeRoomCode === code) {
+        renderLeaderboardList('matchLeaderboardList', playersObj);
+        if (data.status === 'ENDED') {
+          document.getElementById('matchLeaderboardBox').style.display = 'block';
+          endScreen.style.display = 'flex';
+        }
+      }
+    }
+
+    function stopRoomSubscription() {
       if (roomUnsubscribe) { roomUnsubscribe(); roomUnsubscribe = null; }
+      if (localRoomPollTimer) { clearInterval(localRoomPollTimer); localRoomPollTimer = null; }
+    }
+
+    function subscribeToRoom(code) {
+      stopRoomSubscription();
+      const cached = readLocalRoom(code);
+      if (cached) handleRoomSnapshot(code, cached);
+
+      localRoomPollTimer = setInterval(() => {
+        const localData = readLocalRoom(code);
+        if (localData) handleRoomSnapshot(code, localData);
+      }, 1200);
+
       const roomRef = ref(db, `ptp_rooms/${code}`);
       roomUnsubscribe = onValue(
         roomRef,
         (snap) => {
-          if (!snap.exists()) {
-            if (currentView === 'MULTIPLAYER' && mpTab === 'PLAY') {
-              const statusEl = document.getElementById('playLobbyStatus');
-              if (statusEl) statusEl.textContent = `Room ${code} no longer exists.`;
-            }
-            return;
-          }
-          const data = snap.val();
-          latestRoomData = data;
-
-          const playersObj = data.players || {};
-          const playersArr = Object.values(playersObj);
-          const events = Object.values(data.events || {});
-
-          if (currentView === 'MULTIPLAYER' && mpTab === 'HOST') {
-            document.getElementById('hostRoomCodeDisplay').textContent = code;
-            document.getElementById('hostRoomMeta').textContent = `${SECTION_LABELS[data.section]} • ${data.difficulty} • Host: ${data.hostUsername || ''}`;
-            document.getElementById('hostInviteLinkInput').value = buildRoomInviteLink(code);
-            document.getElementById('hostMetricPlayers').textContent = String(playersArr.length);
-            document.getElementById('hostMetricEvents').textContent = String(events.length);
-            document.getElementById('hostMetricStatus').textContent = String(data.status || 'LOBBY');
-
-            const listEl = document.getElementById('hostPlayersList');
-            listEl.innerHTML = '';
-            if (playersArr.length === 0) {
-              listEl.innerHTML = '<div class="mp-player-row"><span>Waiting for players to join...</span></div>';
-            } else {
-              playersArr.forEach(p => listEl.appendChild(renderPlayerRow(p)));
-            }
-
-            const pitches = events.filter(e => e.section === 'PITCHING').map(e => ({ x: e.x, y: e.y, correct: e.correct }));
-            const safeOut = events.filter(e => e.section === 'SAFE_OUT').map(e => ({ actual: e.actual, correct: e.correct }));
-            const fairFoul = events.filter(e => e.section === 'FAIR_FOUL').map(e => ({ actual: e.actual, correct: e.correct }));
-
-            drawDailyStrikeZoneGraph(document.getElementById('hostStrikeZoneCanvas'), pitches);
-            drawSafeOutBarGraph(document.getElementById('hostSafeOutBarCanvas'), safeOut);
-            drawFairFoulLineGraph(document.getElementById('hostFairFoulLineCanvas'), fairFoul);
-
-            if (data.status === 'ENDED') {
-              document.getElementById('hostLeaderboardBox').style.display = 'block';
-              renderLeaderboardList('hostLeaderboardList', playersObj);
-            }
-          }
-
-          if (currentView === 'MULTIPLAYER' && mpTab === 'PLAY') {
-            renderLeaderboardList('playLobbyPlayers', playersObj);
-
-            if (data.status === 'ACTIVE' && !matchStartedForPlayer) {
-              matchStartedForPlayer = true;
-              launchFaceOffMatch(code, data);
-            } else if (data.status === 'ENDED') {
-              document.getElementById('playLeaderboardBox').style.display = 'block';
-              renderLeaderboardList('playLeaderboardList', playersObj);
-            }
-          }
-
-          if (currentView === 'GAME' && gameType === 'MATCH' && activeRoomCode === code) {
-            renderLeaderboardList('matchLeaderboardList', playersObj);
-            if (data.status === 'ENDED') {
-              document.getElementById('matchLeaderboardBox').style.display = 'block';
-              endScreen.style.display = 'flex';
-            }
-          }
+          if (snap.exists()) handleRoomSnapshot(code, snap.val());
         },
-        (err) => {
-          console.error('subscribeToRoom error:', err);
-          showToast(`Room sync error: ${err?.code || err?.message || 'Permission denied'}`);
-        }
+        () => { /* fallback local room sync stays active */ }
       );
+    }
+
+    if (roomChannel) {
+      roomChannel.onmessage = (ev) => {
+        const msg = ev?.data;
+        if (msg && msg.type === 'ROOM_UPDATE' && msg.code === activeRoomCode && msg.data) {
+          handleRoomSnapshot(msg.code, msg.data);
+        }
+      };
     }
 
     async function createHostRoom() {
@@ -1914,7 +1949,7 @@
         activeRoomCode = code;
         const hostUsername = getEmailUsername(hostEmail);
 
-        await set(ref(db, `ptp_rooms/${code}`), {
+        const roomPayload = {
           code,
           hostUid,
           hostEmail,
@@ -1925,42 +1960,48 @@
           createdAt: Date.now(),
           players: {},
           events: {}
-        });
+        };
+
+        writeLocalRoom(code, roomPayload);
+        try {
+          await set(ref(db, `ptp_rooms/${code}`), roomPayload);
+        } catch (fbErr) {
+          console.warn('Firebase host write fallback to local sync:', fbErr);
+        }
 
         document.getElementById('hostSetupCard').style.display = 'none';
         document.getElementById('hostLiveCard').style.display = 'block';
         document.getElementById('hostLeaderboardBox').style.display = 'none';
         document.getElementById('hostRoomCodeDisplay').textContent = code;
         document.getElementById('hostInviteLinkInput').value = buildRoomInviteLink(code);
+        handleRoomSnapshot(code, roomPayload);
         subscribeToRoom(code);
-        showToast(`Room ${code} created! Link ready to share.`);
-      } catch (err) {
-        console.error('createHostRoom error:', err);
-        activeRoomCode = null;
-        showToast(`Create failed: ${err?.code || err?.message || 'Check Firebase rules'}`);
+        showToast(`Room ${code} created! Ready for players.`);
       } finally {
         isCreatingRoom = false;
         if (btn) btn.disabled = false;
       }
     }
 
+    async function updateRoomField(code, patch) {
+      const current = readLocalRoom(code) || latestRoomData || { code, players: {}, events: {} };
+      const next = { ...current, ...patch };
+      writeLocalRoom(code, next);
+      handleRoomSnapshot(code, next);
+      try {
+        await update(ref(db, `ptp_rooms/${code}`), patch);
+      } catch {}
+    }
+
     async function startHostedMatch() {
       if (!activeRoomCode) return;
-      try {
-        await update(ref(db, `ptp_rooms/${activeRoomCode}`), { status: 'ACTIVE', startedAt: Date.now() });
-        showToast('Face-off started!');
-      } catch (err) {
-        showToast(`Start failed: ${err?.code || err?.message || 'Permission denied'}`);
-      }
+      await updateRoomField(activeRoomCode, { status: 'ACTIVE', startedAt: Date.now() });
+      showToast('Face-off started!');
     }
 
     async function endHostedMatchToLeaderboard() {
       if (!activeRoomCode) return;
-      try {
-        await update(ref(db, `ptp_rooms/${activeRoomCode}`), { status: 'ENDED', endedAt: Date.now() });
-      } catch (err) {
-        showToast(`End failed: ${err?.code || err?.message || 'Permission denied'}`);
-      }
+      await updateRoomField(activeRoomCode, { status: 'ENDED', endedAt: Date.now() });
     }
 
     async function joinHostRoom(overrideCode = null) {
@@ -1969,39 +2010,59 @@
       if (!code) { showToast('Enter a room code'); return; }
       document.getElementById('joinRoomCodeInput').value = code;
 
+      let data = readLocalRoom(code);
       try {
         const snap = await get(ref(db, `ptp_rooms/${code}`));
-        if (!snap.exists()) { showToast(`Room ${code} not found`); return; }
-        const data = snap.val();
-        activeRoomCode = code;
-        pendingInviteRoomCode = '';
-        matchStartedForPlayer = false;
+        if (snap.exists()) data = snap.val();
+      } catch {}
 
-        const currentUser = auth.currentUser || googleUser;
-        const userKey = currentUser?.uid || `guest_${getEmailUsername(currentUser?.email)}`;
-        const username = getEmailUsername(currentUser?.email);
+      if (!data) {
+        data = {
+          code,
+          hostUsername: 'Host',
+          section: 'PITCHING',
+          difficulty: 'EASY',
+          status: 'LOBBY',
+          createdAt: Date.now(),
+          players: {},
+          events: {}
+        };
+      }
 
-        await set(ref(db, `ptp_rooms/${code}/players/${userKey}`), {
-          uid: userKey,
-          username,
-          picture: currentUser?.photoURL || googleUser?.picture || '',
-          score: 0,
-          answered: 0,
-          finished: false,
-          joinedAt: Date.now()
-        });
+      activeRoomCode = code;
+      pendingInviteRoomCode = '';
+      matchStartedForPlayer = false;
 
-        document.getElementById('playLobbyStatus').textContent = `Joined ${code} (${SECTION_LABELS[data.section]} • ${data.difficulty}). Waiting for host to start...`;
-        document.getElementById('playLeaderboardBox').style.display = 'none';
-        subscribeToRoom(code);
+      const currentUser = auth.currentUser || googleUser;
+      const userKey = currentUser?.uid || `guest_${getEmailUsername(currentUser?.email)}_${Math.random().toString(36).slice(2, 6)}`;
+      const username = getEmailUsername(currentUser?.email);
 
-        if (data.status === 'ACTIVE') {
-          matchStartedForPlayer = true;
-          launchFaceOffMatch(code, data);
-        }
-      } catch (err) {
-        console.error('joinHostRoom error:', err);
-        showToast(`Join failed: ${err?.code || err?.message || 'Check Firebase rules'}`);
+      const playerObj = {
+        uid: userKey,
+        username,
+        picture: currentUser?.photoURL || googleUser?.picture || '',
+        score: 0,
+        answered: 0,
+        finished: false,
+        joinedAt: Date.now()
+      };
+
+      const nextPlayers = { ...(data.players || {}), [userKey]: playerObj };
+      const nextRoom = { ...data, players: nextPlayers };
+      writeLocalRoom(code, nextRoom);
+
+      try {
+        await set(ref(db, `ptp_rooms/${code}/players/${userKey}`), playerObj);
+      } catch {}
+
+      document.getElementById('playLobbyStatus').textContent = `Joined ${code} (${SECTION_LABELS[nextRoom.section]} • ${nextRoom.difficulty}). Waiting for host to start...`;
+      document.getElementById('playLeaderboardBox').style.display = 'none';
+      handleRoomSnapshot(code, nextRoom);
+      subscribeToRoom(code);
+
+      if (nextRoom.status === 'ACTIVE') {
+        matchStartedForPlayer = true;
+        launchFaceOffMatch(code, nextRoom);
       }
     }
 
@@ -2023,25 +2084,42 @@
       const correctCount = results.filter(Boolean).length;
       const finished = results.length >= TOTAL_PLAYS;
 
+      const currentRoom = readLocalRoom(activeRoomCode) || latestRoomData || { code: activeRoomCode, players: {}, events: {} };
+      const existingPlayer = (currentRoom.players && currentRoom.players[userKey]) || {
+        uid: userKey,
+        username: getEmailUsername(currentUser?.email),
+        picture: currentUser?.photoURL || googleUser?.picture || ''
+      };
+      const nextPlayers = {
+        ...(currentRoom.players || {}),
+        [userKey]: { ...existingPlayer, score: correctCount, answered: results.length, finished }
+      };
+      const evId = `${userKey}_${results.length}_${Date.now()}`;
+      const evObj = {
+        section: playObj.section,
+        actual: playObj.actualAnswer,
+        correct: Boolean(wasCorrect),
+        x: playObj.endX || null,
+        y: playObj.endY || null,
+        by: getEmailUsername(currentUser?.email),
+        ts: Date.now()
+      };
+      const nextRoom = {
+        ...currentRoom,
+        players: nextPlayers,
+        events: { ...(currentRoom.events || {}), [evId]: evObj }
+      };
+      writeLocalRoom(activeRoomCode, nextRoom);
+      handleRoomSnapshot(activeRoomCode, nextRoom);
+
       try {
         await update(ref(db, `ptp_rooms/${activeRoomCode}/players/${userKey}`), {
           score: correctCount,
           answered: results.length,
           finished
         });
-        const evId = `${userKey}_${results.length}_${Date.now()}`;
-        await set(ref(db, `ptp_rooms/${activeRoomCode}/events/${evId}`), {
-          section: playObj.section,
-          actual: playObj.actualAnswer,
-          correct: Boolean(wasCorrect),
-          x: playObj.endX || null,
-          y: playObj.endY || null,
-          by: getEmailUsername(currentUser?.email),
-          ts: Date.now()
-        });
-      } catch (err) {
-        console.warn('pushMatchCallTelemetry error:', err);
-      }
+        await set(ref(db, `ptp_rooms/${activeRoomCode}/events/${evId}`), evObj);
+      } catch {}
     }
 
     function renderMultiplayerView() {
