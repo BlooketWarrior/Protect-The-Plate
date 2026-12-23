@@ -838,7 +838,7 @@
                 <span class="sb-icon">⚙️</span>
                 <div>
                   <span class="sb-title">SETTINGS</span>
-                  <span class="sb-sub">Background color, umpire voice &amp; username</span>
+                  <span class="sb-sub">Background color, sound, voice &amp; username</span>
                 </div>
               </div>
               <span class="sb-lock">CUSTOMIZE</span>
@@ -1134,6 +1134,19 @@
           <div class="settings-row">
             <div class="settings-row-top">
               <div>
+                <div class="settings-label">BACKGROUND SOUND</div>
+                <div class="settings-desc">Enable or disable subtle stadium background ambience.</div>
+              </div>
+              <div class="voice-toggle-group">
+                <button id="bgSoundOnBtn" class="voice-choice-btn active" onclick="setBackgroundSoundEnabled(true)">ENABLED</button>
+                <button id="bgSoundOffBtn" class="voice-choice-btn" onclick="setBackgroundSoundEnabled(false)">DISABLED</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row-top">
+              <div>
                 <div class="settings-label">UMPIRE VOICE ("PLAY BALL" &amp; CALLS)</div>
                 <div class="settings-desc">Choose male or female voice for umpire announcements in games.</div>
               </div>
@@ -1323,18 +1336,74 @@
     const DEFAULT_BG_COLOR = '#070c18';
     let userSettings = loadUserSettings();
 
+    // Background sound synthesis (subtle stadium ambience)
+    let bgAudioCtx = null;
+    let bgGainNode = null;
+    let bgNoiseSource = null;
+
+    function startBackgroundSound() {
+      if (!userSettings.bgSoundEnabled || !soundEnabled) return;
+      try {
+        if (!bgAudioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          bgAudioCtx = new Ctx();
+        }
+        if (bgAudioCtx.state === 'suspended') {
+          bgAudioCtx.resume().catch(() => {});
+        }
+        if (bgNoiseSource) return;
+
+        const bufferSize = bgAudioCtx.sampleRate * 2;
+        const buffer = bgAudioCtx.createBuffer(1, bufferSize, bgAudioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.25;
+
+        const noise = bgAudioCtx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = bgAudioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 340;
+
+        const gain = bgAudioCtx.createGain();
+        gain.gain.value = 0.045;
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(bgAudioCtx.destination);
+        noise.start();
+
+        bgNoiseSource = noise;
+        bgGainNode = gain;
+      } catch {}
+    }
+
+    function stopBackgroundSound() {
+      try {
+        if (bgNoiseSource) {
+          bgNoiseSource.stop();
+          bgNoiseSource.disconnect();
+          bgNoiseSource = null;
+        }
+      } catch {}
+      bgGainNode = null;
+    }
+
     function loadUserSettings() {
       try {
         const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
-        if (!raw) return { bgColor: DEFAULT_BG_COLOR, voiceGender: 'MALE', customUsername: '' };
+        if (!raw) return { bgColor: DEFAULT_BG_COLOR, bgSoundEnabled: true, voiceGender: 'MALE', customUsername: '' };
         const p = JSON.parse(raw);
         return {
           bgColor: p.bgColor || DEFAULT_BG_COLOR,
+          bgSoundEnabled: p.bgSoundEnabled !== false,
           voiceGender: p.voiceGender === 'FEMALE' ? 'FEMALE' : 'MALE',
           customUsername: typeof p.customUsername === 'string' ? p.customUsername : ''
         };
       } catch {
-        return { bgColor: DEFAULT_BG_COLOR, voiceGender: 'MALE', customUsername: '' };
+        return { bgColor: DEFAULT_BG_COLOR, bgSoundEnabled: true, voiceGender: 'MALE', customUsername: '' };
       }
     }
 
@@ -1347,6 +1416,11 @@
       const picker = document.getElementById('bgColorPicker');
       if (picker) picker.value = userSettings.bgColor || DEFAULT_BG_COLOR;
 
+      const bgOnBtn = document.getElementById('bgSoundOnBtn');
+      const bgOffBtn = document.getElementById('bgSoundOffBtn');
+      if (bgOnBtn) bgOnBtn.classList.toggle('active', Boolean(userSettings.bgSoundEnabled));
+      if (bgOffBtn) bgOffBtn.classList.toggle('active', !userSettings.bgSoundEnabled);
+
       const maleBtn = document.getElementById('voiceMaleBtn');
       const femaleBtn = document.getElementById('voiceFemaleBtn');
       if (maleBtn) maleBtn.classList.toggle('active', userSettings.voiceGender === 'MALE');
@@ -1354,6 +1428,19 @@
 
       const unameInput = document.getElementById('customUsernameInput');
       if (unameInput) unameInput.value = userSettings.customUsername || '';
+    }
+
+    function setBackgroundSoundEnabled(enabled) {
+      userSettings.bgSoundEnabled = Boolean(enabled);
+      saveUserSettings();
+      applySettingsUI();
+      if (userSettings.bgSoundEnabled) {
+        startBackgroundSound();
+        showToast('Background sound enabled');
+      } else {
+        stopBackgroundSound();
+        showToast('Background sound disabled');
+      }
     }
 
     function updateBgColor(val) {
@@ -1371,7 +1458,7 @@
       userSettings.voiceGender = gender === 'FEMALE' ? 'FEMALE' : 'MALE';
       saveUserSettings();
       applySettingsUI();
-      speakUmpirePhrase(gender === 'FEMALE' ? 'Play ball!' : 'Play ball!');
+      speakUmpirePhrase('Play ball!');
     }
 
     function speakUmpirePhrase(phrase) {
@@ -1653,7 +1740,10 @@
       if (btn) btn.textContent = soundEnabled ? '🔊 SFX ON' : '🔇 SFX OFF';
       if (!soundEnabled) {
         stopCrowdAudio();
+        stopBackgroundSound();
         try { window.speechSynthesis?.cancel(); } catch {}
+      } else {
+        startBackgroundSound();
       }
       showToast(soundEnabled ? 'Umpire SFX enabled' : 'Umpire SFX muted');
     }
@@ -2357,6 +2447,7 @@
         subtext.textContent = 'READY TO PLAY!';
         setTimeout(() => {
           screen.classList.add('hidden');
+          startBackgroundSound();
           initGoogleIdentityButton();
           pullAndMergeCloudStats();
           if (isMultiplayerUnlocked() && pendingInviteRoomCode) {
@@ -2576,6 +2667,7 @@
     function initGameplay() {
       stopAllTimers(); endScreen.style.display = 'none'; document.getElementById('endDailyGraphBox').style.display = 'none'; document.getElementById('matchLeaderboardBox').style.display = 'none';
       playDeck = generateDeck(); callTelemetry = [];
+      startBackgroundSound();
       speakUmpirePhrase('Play ball!');
       if (gameType === 'DAILY') {
         const rec = getDailyRecord(selectedDailyDateStr, section, difficulty);
@@ -2746,7 +2838,7 @@
 
     Object.assign(window, {
       showView, goBack, toggleFreePlayPanel, selectFreeSection, openDailyCalendar, selectCalendarSection, changeMonth,
-      openStatsView, openSettingsView, updateBgColor, resetBgColor, setUmpireVoiceGender, speakUmpirePhrase, saveCustomUsername,
+      openStatsView, openSettingsView, updateBgColor, resetBgColor, setBackgroundSoundEnabled, setUmpireVoiceGender, speakUmpirePhrase, saveCustomUsername,
       signOutGoogle, makeCall, nextPlay, handleEndPrimary, toggleSound, shareInviteCard, shareScoreCard,
       openMultiplayer, switchMultiplayerTab, selectHostSection, selectHostDiff, createHostRoom, startHostedMatch,
       endHostedMatchToLeaderboard, joinHostRoom, copyHostCode, copyHostInviteLink, newHostRoom
