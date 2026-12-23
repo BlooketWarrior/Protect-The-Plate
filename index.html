@@ -1283,6 +1283,7 @@
       'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/ad808c780cc20ae334b4ff8cb1b731094c76dd6a/starostin-sport-football-baseball-music-541750%202.mp3'
     ];
     let bgMusicTrackIndex = 0;
+    let bgMusicFailedAttempts = 0;
     const bgMusicAudio = new Audio(BG_MUSIC_TRACKS[0]);
     bgMusicAudio.loop = false;
     bgMusicAudio.preload = 'auto';
@@ -1296,10 +1297,35 @@
       if (autoPlay && userSettings.bgMusicEnabled && soundEnabled && currentView !== 'GAME') {
         try {
           const p = bgMusicAudio.play();
-          if (p && typeof p.catch === 'function') p.catch((err) => console.warn('BG music play blocked:', err));
-        } catch {}
+          if (p && typeof p.catch === 'function') {
+            p.catch((err) => {
+              console.warn(`BG music track ${bgMusicTrackIndex + 1} play blocked/failed:`, err);
+            });
+          }
+        } catch (err) {
+          console.warn('BG music play error:', err);
+        }
       }
     }
+
+    bgMusicAudio.addEventListener('playing', () => {
+      bgMusicFailedAttempts = 0;
+    });
+
+    bgMusicAudio.addEventListener('error', () => {
+      const mediaErr = bgMusicAudio.error;
+      console.warn(`BG music track ${bgMusicTrackIndex + 1} load error:`, mediaErr?.code, bgMusicAudio.src);
+      bgMusicFailedAttempts += 1;
+      if (bgMusicFailedAttempts >= BG_MUSIC_TRACKS.length) {
+        console.warn('All BG music tracks failed to load; falling back to ambient sound.');
+        bgMusicFailedAttempts = 0;
+        startBackgroundSound();
+        return;
+      }
+      if (userSettings.bgMusicEnabled && soundEnabled && currentView !== 'GAME') {
+        loadBgMusicTrack(bgMusicTrackIndex + 1, true);
+      }
+    });
 
     bgMusicAudio.addEventListener('ended', () => {
       if (!userSettings.bgMusicEnabled || !soundEnabled || currentView === 'GAME') return;
@@ -1315,8 +1341,15 @@
       try {
         if (!bgMusicAudio.src) loadBgMusicTrack(bgMusicTrackIndex, false);
         const p = bgMusicAudio.play();
-        if (p && typeof p.catch === 'function') p.catch((err) => console.warn('BG music play blocked:', err));
-      } catch {}
+        if (p && typeof p.catch === 'function') {
+          p.catch((err) => {
+            console.warn('BG music play blocked:', err);
+            startBackgroundSound();
+          });
+        }
+      } catch (err) {
+        console.warn('BG music start error:', err);
+      }
     }
 
     function stopBackgroundMusic() {
@@ -1429,6 +1462,7 @@
       saveUserSettings();
       applySettingsUI();
       if (userSettings.bgMusicEnabled) {
+        bgMusicFailedAttempts = 0;
         if (currentView !== 'GAME') startBackgroundMusic();
         showToast('Background music enabled');
       } else {
@@ -1456,7 +1490,11 @@
     }
 
     function speakUmpirePhrase(phrase) {
-      if (!soundEnabled || !('speechSynthesis' in window)) return;
+      if (!soundEnabled) return;
+      if (!('speechSynthesis' in window)) {
+        playSynthFallback('correct');
+        return;
+      }
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(phrase);
@@ -1468,8 +1506,11 @@
         if (chosen) utter.voice = chosen;
         utter.pitch = userSettings.voiceGender === 'FEMALE' ? 1.25 : 0.85;
         utter.rate = 1.02;
+        utter.onerror = () => playSynthFallback('correct');
         window.speechSynthesis.speak(utter);
-      } catch {}
+      } catch {
+        playSynthFallback('correct');
+      }
     }
 
     function saveCustomUsername() {
@@ -1768,8 +1809,12 @@
     };
     crowdAudioElements.wrong.preload = 'auto';
     crowdAudioElements.correct.preload = 'auto';
-    crowdAudioElements.wrong.crossOrigin = 'anonymous';
-    crowdAudioElements.correct.crossOrigin = 'anonymous';
+    crowdAudioElements.wrong.addEventListener('error', () => {
+      console.warn('Crowd wrong SFX failed to load; using synth fallback.');
+    });
+    crowdAudioElements.correct.addEventListener('error', () => {
+      console.warn('Crowd correct SFX failed to load; using synth fallback.');
+    });
     let crowdStopTimer = null;
 
     let soundEnabled = true;
@@ -1820,6 +1865,7 @@
         stopBackgroundMusic();
         try { window.speechSynthesis?.cancel(); } catch {}
       } else {
+        bgMusicFailedAttempts = 0;
         startBackgroundSound();
         if (currentView !== 'GAME') startBackgroundMusic();
       }
@@ -1840,6 +1886,7 @@
           if (!Ctx) return;
           audioCtx = new Ctx();
         }
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
         osc.connect(gain); gain.connect(audioCtx.destination);
         if (type === 'correct') { osc.type = 'triangle'; osc.frequency.setValueAtTime(587.33, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.14); gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18); osc.start(now); osc.stop(now + 0.19); }
@@ -1851,11 +1898,13 @@
       if (!soundEnabled) return;
       stopCrowdAudio();
       const cfg = CROWD_CLIPS[type], audioEl = crowdAudioElements[type];
-      if (!cfg || !audioEl) { playSynthFallback(type); return; }
+      if (!cfg || !audioEl || audioEl.error) { playSynthFallback(type); return; }
       const durationMs = Math.max(500, (cfg.endSec - cfg.startSec) * 1000);
       const startFromTimestamp = () => {
         try {
-          audioEl.currentTime = cfg.startSec;
+          if (audioEl.duration && cfg.startSec < audioEl.duration) {
+            audioEl.currentTime = cfg.startSec;
+          }
           const p = audioEl.play();
           if (p && typeof p.then === 'function') p.then(() => { crowdStopTimer = setTimeout(() => { try { audioEl.pause(); } catch {} }, durationMs); }).catch(() => playSynthFallback(type));
           else crowdStopTimer = setTimeout(() => { try { audioEl.pause(); } catch {} }, durationMs);
@@ -3024,6 +3073,8 @@
     });
 
     const unlockBgMusicOnce = () => {
+      if (bgAudioCtx && bgAudioCtx.state === 'suspended') bgAudioCtx.resume().catch(() => {});
+      if (userSettings.bgSoundEnabled && soundEnabled) startBackgroundSound();
       if (userSettings.bgMusicEnabled && soundEnabled && currentView !== 'GAME') startBackgroundMusic();
       document.removeEventListener('pointerdown', unlockBgMusicOnce);
       document.removeEventListener('keydown', unlockBgMusicOnce);
