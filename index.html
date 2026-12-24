@@ -1092,12 +1092,12 @@
           <div class="settings-row">
             <div class="settings-row-top">
               <div>
-                <div class="settings-label">BACKGROUND MUSIC VOLUME</div>
-                <div class="settings-desc">Adjust background music only. Crowd reactions, stadium ambience, and umpire voice are not affected.</div>
+                <div class="settings-label">MASTER VOLUME</div>
+                <div class="settings-desc">Adjust all game audio from silent (0%) to full volume (100%).</div>
               </div>
               <div id="masterVolumeValue" style="font-weight:900; min-width:52px; text-align:right;">100%</div>
             </div>
-            <input id="masterVolumeSlider" type="range" min="0" max="100" step="1" value="100" aria-label="Background music volume" style="display:block; width:100%; margin-top:12px; accent-color:#f59e0b; cursor:pointer; pointer-events:auto; touch-action:pan-y; position:relative; z-index:5;" />
+            <input id="masterVolumeSlider" type="range" min="0" max="100" step="1" value="100" aria-label="Master volume" style="width:100%; margin-top:12px; accent-color:#f59e0b; cursor:pointer;" />
           </div>
 
           <div class="settings-row">
@@ -1596,76 +1596,32 @@
       if (unameInput) unameInput.value = userSettings.customUsername || '';
     }
 
-    // Background music has its own Web Audio gain stage. This is important
-    // on iPhone/iPad Safari, where HTMLAudioElement.volume is ignored or
-    // restricted. Only this playlist is routed through this gain node;
-    // crowd clips, ambience, and umpire speech remain completely independent.
-    let bgMusicAudioContext = null;
-    let bgMusicGainNode = null;
-    let bgMusicMediaSource = null;
-
-    function ensureBgMusicAudioGraph() {
-      if (bgMusicGainNode) return true;
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return false;
-
-        bgMusicAudioContext = new AudioContextClass();
-        bgMusicMediaSource = bgMusicAudioContext.createMediaElementSource(bgMusicAudio);
-        bgMusicGainNode = bgMusicAudioContext.createGain();
-        bgMusicMediaSource.connect(bgMusicGainNode);
-        bgMusicGainNode.connect(bgMusicAudioContext.destination);
-        bgMusicAudio.volume = 1;
-        return true;
-      } catch (err) {
-        console.warn('Could not initialize background music volume control:', err);
-        return false;
-      }
-    }
-
+    // This slider controls BACKGROUND MUSIC ONLY. Other game sounds and
+    // umpire speech keep their own independent levels.
     function applyMasterVolume() {
       const volume = Math.max(0, Math.min(100, Number(userSettings.masterVolume ?? 100))) / 100;
-      // Do not create the Web Audio graph during page load. On iPhone Safari,
-      // routing an autoplaying media element into a still-suspended AudioContext
-      // can make the music completely silent. Let the audio element play normally
-      // first, then attach the gain stage inside the first real user gesture.
-      if (bgMusicGainNode && bgMusicAudioContext) {
-        bgMusicAudio.volume = 1;
-        bgMusicGainNode.gain.setTargetAtTime(volume, bgMusicAudioContext.currentTime, 0.015);
-      } else if (bgMusicAudio) {
-        // Fallback for browsers without Web Audio, and before iOS audio unlock.
-        bgMusicAudio.volume = volume;
-      }
+      bgMusicAudio.volume = volume;
     }
 
     function setMasterVolume(value) {
       const parsed = Number(value);
-      const nextVolume = Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 100;
-      userSettings.masterVolume = nextVolume;
-      const slider = document.getElementById('masterVolumeSlider');
+      userSettings.masterVolume = Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 100;
       const label = document.getElementById('masterVolumeValue');
-      if (slider && Number(slider.value) !== nextVolume) slider.value = String(nextVolume);
-      if (label) label.textContent = `${nextVolume}%`;
+      if (label) label.textContent = `${userSettings.masterVolume}%`;
       applyMasterVolume();
-      // Persist the dedicated music volume immediately, independently of
-      // the rest of the settings object.
       try {
-        localStorage.setItem(BG_MUSIC_VOLUME_KEY, String(nextVolume));
-        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(userSettings));
+        localStorage.setItem(BG_MUSIC_VOLUME_KEY, String(userSettings.masterVolume));
       } catch (err) {
         console.warn('Could not save background music volume:', err);
       }
+      saveUserSettings();
     }
 
     const masterVolumeSlider = document.getElementById('masterVolumeSlider');
     if (masterVolumeSlider) {
-      // input fires continuously while dragging (including touch on iPhone).
-      masterVolumeSlider.addEventListener('input', () => setMasterVolume(masterVolumeSlider.value));
-      masterVolumeSlider.addEventListener('change', () => setMasterVolume(masterVolumeSlider.value));
-      masterVolumeSlider.addEventListener('pointerup', () => setMasterVolume(masterVolumeSlider.value));
+      masterVolumeSlider.addEventListener('input', (event) => setMasterVolume(event.currentTarget.value));
+      masterVolumeSlider.addEventListener('change', (event) => setMasterVolume(event.currentTarget.value));
     }
-    bgMusicAudio.addEventListener('play', applyMasterVolume);
-    bgMusicAudio.addEventListener('playing', applyMasterVolume);
 
     function setBackgroundSoundEnabled(enabled) {
       userSettings.bgSoundEnabled = Boolean(enabled);
@@ -3249,22 +3205,9 @@
     document.getElementById('joinRoomCodeInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); joinHostRoom(); } });
 
     const unlockAudioOnInteraction = () => {
-      // Resume the dedicated music context after a user gesture. iOS Safari
-      // requires this before gain adjustments become audible.
-      if (ensureBgMusicAudioGraph()) {
-        // Resume synchronously from this user gesture so iOS Safari can make
-        // the routed background playlist audible. Re-apply the saved slider value.
-        applyMasterVolume();
-        if (bgMusicAudioContext.state === 'suspended') {
-          bgMusicAudioContext.resume().then(() => {
-            applyMasterVolume();
-            if (userSettings.bgMusicEnabled && currentView !== 'GAME' && bgMusicAudio.paused) {
-              startBackgroundMusic();
-            }
-          }).catch(() => {});
-        }
-      }
-      // Keep this listener active: a later menu tap can unlock music on mobile.
+      // Keep this listener active: the first tap may happen during gameplay,
+      // when background music is intentionally paused. A later menu tap must
+      // still be able to start it on mobile Safari.
       if (bgAudioCtx && bgAudioCtx.state === 'suspended') bgAudioCtx.resume().catch(() => {});
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       if (userSettings.bgSoundEnabled && soundEnabled) startBackgroundSound();
