@@ -1625,10 +1625,16 @@
 
     function applyMasterVolume() {
       const volume = Math.max(0, Math.min(100, Number(userSettings.masterVolume ?? 100))) / 100;
-      // Native volume is a fallback only; the gain node is used on iOS Safari.
-      if (bgMusicAudio) bgMusicAudio.volume = bgMusicGainNode ? 1 : volume;
-      if (ensureBgMusicAudioGraph()) {
+      // Do not create the Web Audio graph during page load. On iPhone Safari,
+      // routing an autoplaying media element into a still-suspended AudioContext
+      // can make the music completely silent. Let the audio element play normally
+      // first, then attach the gain stage inside the first real user gesture.
+      if (bgMusicGainNode && bgMusicAudioContext) {
+        bgMusicAudio.volume = 1;
         bgMusicGainNode.gain.setTargetAtTime(volume, bgMusicAudioContext.currentTime, 0.015);
+      } else if (bgMusicAudio) {
+        // Fallback for browsers without Web Audio, and before iOS audio unlock.
+        bgMusicAudio.volume = volume;
       }
     }
 
@@ -3246,8 +3252,17 @@
       // Resume the dedicated music context after a user gesture. iOS Safari
       // requires this before gain adjustments become audible.
       if (ensureBgMusicAudioGraph()) {
+        // Resume synchronously from this user gesture so iOS Safari can make
+        // the routed background playlist audible. Re-apply the saved slider value.
         applyMasterVolume();
-        if (bgMusicAudioContext.state === 'suspended') bgMusicAudioContext.resume().catch(() => {});
+        if (bgMusicAudioContext.state === 'suspended') {
+          bgMusicAudioContext.resume().then(() => {
+            applyMasterVolume();
+            if (userSettings.bgMusicEnabled && currentView !== 'GAME' && bgMusicAudio.paused) {
+              startBackgroundMusic();
+            }
+          }).catch(() => {});
+        }
       }
       // Keep this listener active: a later menu tap can unlock music on mobile.
       if (bgAudioCtx && bgAudioCtx.state === 'suspended') bgAudioCtx.resume().catch(() => {});
