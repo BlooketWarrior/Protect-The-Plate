@@ -1112,6 +1112,12 @@
           </div>
 
           <div id="marketPacksGrid" class="vault-grid">
+            <div class="vault-item-card" style="border-color: rgba(253, 224, 71, 0.65);">
+              <div class="vault-item-icon">🏆</div>
+              <div class="vault-item-title" style="color:#fde047;">LEGENDS PACK</div>
+              <div class="vault-item-sub">The exclusive baseball card pack. Pack opening &amp; cards coming soon.</div>
+              <button type="button" class="mp-mini-btn" disabled style="opacity:0.55; cursor:not-allowed;">COMING SOON</button>
+            </div>
             <div class="vault-item-card">
               <div class="vault-item-icon">📦</div>
               <div class="vault-item-title">STARTER PACK</div>
@@ -1123,7 +1129,7 @@
               <div class="vault-item-sub">Baseball pack slot coming soon.</div>
             </div>
             <div class="vault-item-card">
-              <div class="vault-item-icon">🏆</div>
+              <div class="vault-item-icon">🌟</div>
               <div class="vault-item-title">ALL-STAR PACK</div>
               <div class="vault-item-sub">Baseball pack slot coming soon.</div>
             </div>
@@ -1151,21 +1157,27 @@
             This Collectibles page is set up in the same file to hold your baseball cards when you're ready to add them.
           </div>
 
-          <div id="collectiblesCardsGrid" class="vault-grid">
-            <div class="vault-item-card">
-              <div class="vault-item-icon">🃏</div>
-              <div class="vault-item-title">CARD SLOT #1</div>
-              <div class="vault-item-sub">Baseball card coming soon.</div>
+          <div style="margin-top: 12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <div class="vault-item-title" style="color:#fde047; font-size:1.05rem;">🏆 LEGENDS PACK</div>
+              <span class="vault-badge-pill">SECTION</span>
             </div>
-            <div class="vault-item-card">
-              <div class="vault-item-icon">🃏</div>
-              <div class="vault-item-title">CARD SLOT #2</div>
-              <div class="vault-item-sub">Baseball card coming soon.</div>
-            </div>
-            <div class="vault-item-card">
-              <div class="vault-item-icon">🃏</div>
-              <div class="vault-item-title">CARD SLOT #3</div>
-              <div class="vault-item-sub">Baseball card coming soon.</div>
+            <div id="collectiblesCardsGrid" class="vault-grid">
+              <div class="vault-item-card">
+                <div class="vault-item-icon">🃏</div>
+                <div class="vault-item-title">LEGEND CARD #1</div>
+                <div class="vault-item-sub">Baseball card coming soon.</div>
+              </div>
+              <div class="vault-item-card">
+                <div class="vault-item-icon">🃏</div>
+                <div class="vault-item-title">LEGEND CARD #2</div>
+                <div class="vault-item-sub">Baseball card coming soon.</div>
+              </div>
+              <div class="vault-item-card">
+                <div class="vault-item-icon">🃏</div>
+                <div class="vault-item-title">LEGEND CARD #3</div>
+                <div class="vault-item-sub">Baseball card coming soon.</div>
+              </div>
             </div>
           </div>
         </div>
@@ -2153,16 +2165,36 @@
       return `${rank}th`;
     }
 
+    const DEFAULT_SEED_LEADERBOARD = {
+      PITCHING: {
+        seed_jacksons8: { uid: 'seed_jacksons8', username: 'jacksons8', calls: 100, correct: 78, percentage: 78 },
+        seed_bluecrew99: { uid: 'seed_bluecrew99', username: 'BlueCrew99', calls: 100, correct: 92, percentage: 92 },
+        seed_plateboss: { uid: 'seed_plateboss', username: 'PlateBoss', calls: 100, correct: 88, percentage: 88 }
+      },
+      SAFE_OUT: {
+        seed_tagmaster: { uid: 'seed_tagmaster', username: 'TagMaster', calls: 100, correct: 90, percentage: 90 },
+        seed_speedyref: { uid: 'seed_speedyref', username: 'SpeedyRef', calls: 100, correct: 84, percentage: 84 }
+      },
+      FAIR_FOUL: {
+        seed_chalkline: { uid: 'seed_chalkline', username: 'ChalkLine', calls: 100, correct: 86, percentage: 86 },
+        seed_cornercall: { uid: 'seed_cornercall', username: 'CornerCall', calls: 100, correct: 80, percentage: 80 }
+      }
+    };
+
     function loadLocalLeaderboard() {
       try {
         const parsed = JSON.parse(localStorage.getItem(GLOBAL_LB_KEY) || '{}');
         return {
-          PITCHING: parsed.PITCHING || {},
-          SAFE_OUT: parsed.SAFE_OUT || {},
-          FAIR_FOUL: parsed.FAIR_FOUL || {}
+          PITCHING: { ...DEFAULT_SEED_LEADERBOARD.PITCHING, ...(parsed.PITCHING || {}) },
+          SAFE_OUT: { ...DEFAULT_SEED_LEADERBOARD.SAFE_OUT, ...(parsed.SAFE_OUT || {}) },
+          FAIR_FOUL: { ...DEFAULT_SEED_LEADERBOARD.FAIR_FOUL, ...(parsed.FAIR_FOUL || {}) }
         };
       } catch {
-        return { PITCHING: {}, SAFE_OUT: {}, FAIR_FOUL: {} };
+        return {
+          PITCHING: { ...DEFAULT_SEED_LEADERBOARD.PITCHING },
+          SAFE_OUT: { ...DEFAULT_SEED_LEADERBOARD.SAFE_OUT },
+          FAIR_FOUL: { ...DEFAULT_SEED_LEADERBOARD.FAIR_FOUL }
+        };
       }
     }
 
@@ -2468,7 +2500,9 @@
       const modeText = gameType === 'DAILY'
         ? `Daily (${formatDisplayDate(selectedDailyDateStr)}) ${SECTION_LABELS[section]} ${difficulty}`
         : (gameType === 'MATCH' ? `Face-Off Room ${activeRoomCode}` : `Free Play ${SECTION_LABELS[section]} ${difficulty}`);
-      const text = `PROTECT THE PLATE\n${modeText}: ${correctCount}/${TOTAL_PLAYS}\n${emojiRow}`;
+      const text = `PROTECT THE PLATE
+${modeText}: ${correctCount}/${TOTAL_PLAYS}
+${emojiRow}`;
       navigator.clipboard?.writeText(text).then(() => showToast('Score card copied!')).catch(() => showToast('Score card copied!'));
     }
 
