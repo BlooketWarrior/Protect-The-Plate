@@ -1097,7 +1097,7 @@
               </div>
               <div id="masterVolumeValue" style="font-weight:900; min-width:52px; text-align:right;">100%</div>
             </div>
-            <input id="masterVolumeSlider" type="range" min="0" max="100" step="1" value="100" aria-label="Master volume" oninput="window.setMasterVolume(this.value)" style="width:100%; margin-top:12px; accent-color:#f59e0b; cursor:pointer;" />
+            <input id="masterVolumeSlider" type="range" min="0" max="100" step="1" value="100" aria-label="Master volume" style="width:100%; margin-top:12px; accent-color:#f59e0b; cursor:pointer;" />
           </div>
 
           <div class="settings-row">
@@ -1323,7 +1323,21 @@
       'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/refs/heads/main/mfcc-rugby-hockey-baseball-cricket-golf-music-321973%202.mp3',
       'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/refs/heads/main/starostin-sport-football-baseball-music-541750%202.mp3'
     ];
-    let bgMusicTrackIndex = 0;
+    const BG_MUSIC_PROGRESS_KEY = 'ptp_background_music_progress_v1';
+    function readSavedBgMusicProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(BG_MUSIC_PROGRESS_KEY) || 'null');
+        if (!saved || !Number.isInteger(saved.trackIndex) || !Number.isFinite(saved.currentTime)) return null;
+        return {
+          trackIndex: Math.max(0, Math.min(BG_MUSIC_TRACKS.length - 1, saved.trackIndex)),
+          currentTime: Math.max(0, saved.currentTime)
+        };
+      } catch { return null; }
+    }
+    const savedBgMusicProgress = readSavedBgMusicProgress();
+    let bgMusicTrackIndex = savedBgMusicProgress ? savedBgMusicProgress.trackIndex : 0;
+    let bgMusicRestorePosition = savedBgMusicProgress ? savedBgMusicProgress.currentTime : 0;
+    let bgMusicLastSavedSecond = -1;
     let bgMusicFailedAttempts = 0;
     let bgMusicLastStatus = 'idle';
     let bgMusicRetryTimer = null;
@@ -1340,6 +1354,7 @@
         bgMusicAudio.pause();
         bgMusicAudio.currentTime = 0;
         bgMusicAudio.src = nextSrc;
+        applyMasterVolume();
         bgMusicAudio.load();
         bgMusicLastStatus = 'loading';
       } catch (err) {
@@ -1383,8 +1398,34 @@
       loadBgMusicTrack(bgMusicTrackIndex + 1, true);
     });
 
-    // Select Track 1 immediately; actual playback is attempted at startup and again on the first tap.
-    loadBgMusicTrack(0, false);
+    // Restore the same playlist track and playback position after a refresh.
+    // The position is applied only after the browser has loaded audio metadata.
+    bgMusicAudio.addEventListener('loadedmetadata', () => {
+      if (bgMusicRestorePosition > 0 && Number.isFinite(bgMusicAudio.duration)) {
+        const safePosition = Math.min(bgMusicRestorePosition, Math.max(0, bgMusicAudio.duration - 1));
+        try { bgMusicAudio.currentTime = safePosition; } catch {}
+      }
+      bgMusicRestorePosition = 0;
+    }, { once: true });
+    function saveBgMusicProgress() {
+      try {
+        const position = Number.isFinite(bgMusicAudio.currentTime) ? bgMusicAudio.currentTime : 0;
+        localStorage.setItem(BG_MUSIC_PROGRESS_KEY, JSON.stringify({
+          trackIndex: bgMusicTrackIndex,
+          currentTime: position
+        }));
+      } catch {}
+    }
+    bgMusicAudio.addEventListener('timeupdate', () => {
+      const second = Math.floor(bgMusicAudio.currentTime || 0);
+      if (second !== bgMusicLastSavedSecond) {
+        bgMusicLastSavedSecond = second;
+        saveBgMusicProgress();
+      }
+    });
+
+    // Select the saved track (or Track 1 for a first visit).
+    loadBgMusicTrack(bgMusicTrackIndex, false);
 
     let bgAudioCtx = null;
     let bgNoiseSource = null;
@@ -1419,17 +1460,23 @@
       try { bgMusicAudio.pause(); } catch {}
     }
 
-    // A page refresh/navigation must never leave the old playlist playing.
+    // Save the current playlist position before stopping the old page's audio.
+    // This lets a refreshed page resume at the same track and timestamp.
     // pagehide also covers Safari's back-forward cache lifecycle.
     function stopMusicWhenLeavingPage() {
+      saveBgMusicProgress();
       try {
         bgMusicAudio.pause();
-        bgMusicAudio.currentTime = 0;
+        // Detach the media source as well, so Safari cannot keep the old
+        // document's audio stream alive during a refresh/navigation.
+        bgMusicAudio.removeAttribute('src');
+        bgMusicAudio.load();
       } catch {}
       bgMusicLastStatus = 'stopped-on-page-exit';
     }
     window.addEventListener('pagehide', stopMusicWhenLeavingPage);
     window.addEventListener('beforeunload', stopMusicWhenLeavingPage);
+    window.addEventListener('unload', stopMusicWhenLeavingPage);
 
     function startBackgroundSound() {
       if (!userSettings.bgSoundEnabled || !soundEnabled) return;
@@ -1457,7 +1504,7 @@
 
         const gain = bgAudioCtx.createGain();
         bgSoundGainNode = gain;
-        gain.gain.value = 0.045 * (Math.max(0, Math.min(100, Number(userSettings.masterVolume ?? 100))) / 100);
+        gain.gain.value = 0.045;
 
         noise.connect(filter);
         filter.connect(gain);
@@ -1524,25 +1571,27 @@
       if (unameInput) unameInput.value = userSettings.customUsername || '';
     }
 
+    // This slider controls BACKGROUND MUSIC ONLY. Other game sounds and
+    // umpire speech keep their own independent levels.
     function applyMasterVolume() {
       const volume = Math.max(0, Math.min(100, Number(userSettings.masterVolume ?? 100))) / 100;
-      if (bgMusicAudio) bgMusicAudio.volume = volume;
-      if (crowdAudioElements) {
-        crowdAudioElements.wrong.volume = 0.8 * volume;
-        crowdAudioElements.correct.volume = 0.8 * volume;
-      }
-      if (bgSoundGainNode && bgAudioCtx) bgSoundGainNode.gain.setTargetAtTime(0.045 * volume, bgAudioCtx.currentTime, 0.03);
+      bgMusicAudio.volume = volume;
     }
 
     function setMasterVolume(value) {
-      userSettings.masterVolume = Math.max(0, Math.min(100, Number(value) || 0));
+      const parsed = Number(value);
+      userSettings.masterVolume = Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 100;
       const label = document.getElementById('masterVolumeValue');
       if (label) label.textContent = `${userSettings.masterVolume}%`;
       applyMasterVolume();
       saveUserSettings();
     }
 
-    window.setMasterVolume = setMasterVolume;
+    const masterVolumeSlider = document.getElementById('masterVolumeSlider');
+    if (masterVolumeSlider) {
+      masterVolumeSlider.addEventListener('input', (event) => setMasterVolume(event.currentTarget.value));
+      masterVolumeSlider.addEventListener('change', (event) => setMasterVolume(event.currentTarget.value));
+    }
 
     function setBackgroundSoundEnabled(enabled) {
       userSettings.bgSoundEnabled = Boolean(enabled);
@@ -1600,7 +1649,7 @@
         if (chosen) utter.voice = chosen;
         utter.pitch = userSettings.voiceGender === 'FEMALE' ? 1.25 : 0.85;
         utter.rate = 1.02;
-        utter.volume = Math.max(0, Math.min(100, Number(userSettings.masterVolume ?? 100))) / 100;
+        utter.volume = 1;
         utter.onerror = () => playSynthFallback('correct');
         window.speechSynthesis.speak(utter);
       } catch {
@@ -1956,8 +2005,8 @@
         if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
         osc.connect(gain); gain.connect(audioCtx.destination);
-        if (type === 'correct') { osc.type = 'triangle'; osc.frequency.setValueAtTime(587.33, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.14); gain.gain.setValueAtTime(0.14 * (Number(userSettings.masterVolume ?? 100) / 100), now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18); osc.start(now); osc.stop(now + 0.19); }
-        else { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(220, now); osc.frequency.linearRampToValueAtTime(140, now + 0.22); gain.gain.setValueAtTime(0.12 * (Number(userSettings.masterVolume ?? 100) / 100), now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24); osc.start(now); osc.stop(now + 0.25); }
+        if (type === 'correct') { osc.type = 'triangle'; osc.frequency.setValueAtTime(587.33, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.14); gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18); osc.start(now); osc.stop(now + 0.19); }
+        else { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(220, now); osc.frequency.linearRampToValueAtTime(140, now + 0.22); gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24); osc.start(now); osc.stop(now + 0.25); }
       } catch {}
     }
 
