@@ -329,6 +329,22 @@
       box-shadow: 0 8px 18px rgba(29, 78, 216, 0.25);
     }
 
+    .leaderboard-sub-btn {
+      background: linear-gradient(135deg, #b45309 0%, #78350f 100%);
+      border: 3px solid #fde047;
+      border-radius: 16px;
+      padding: 13px 16px;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .leaderboard-sub-btn:hover { transform: translateY(-2px); border-color: #fef08a; }
+
     .stats-sub-btn:hover { transform: translateY(-2px); border-color: #fde047; }
     .stats-sub-btn-left { display: flex; align-items: center; gap: 10px; text-align: left; }
     .stats-sub-btn .sb-icon { font-size: 1.45rem; }
@@ -547,6 +563,21 @@
     .hosted-lb-main { color: #f8fafc; }
     .hosted-lb-meta { color: #fde047; font-family: 'Titan One', cursive; font-size: 0.84rem; }
 
+    /* GLOBAL TOP 10 LEADERBOARD VIEW */
+    .lb-view { padding: 20px; background: #0f172a; }
+    .lb-shell { max-width: 740px; margin: 0 auto; background: #1e293b; border: 3px solid #334155; border-radius: 18px; padding: 20px; }
+    .lb-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    @media (max-width: 560px) { .lb-tabs { grid-template-columns: 1fr; } }
+    .lb-tab-btn { font-family: 'Titan One', cursive; font-size: 0.9rem; padding: 11px 12px; border-radius: 12px; border: 2px solid #475569; background: #0f172a; color: #cbd5e1; cursor: pointer; }
+    .lb-tab-btn.active { background: linear-gradient(135deg, #d98d06 0%, #b45309 100%); border-color: #fde047; color: #ffffff; }
+    .lb-list { display: flex; flex-direction: column; gap: 8px; }
+    .lb-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #0f172a; border: 1.5px solid #334155; border-radius: 12px; padding: 11px 14px; font-weight: 800; }
+    .lb-row.is-me { border-color: #fde047; background: rgba(217, 141, 6, 0.16); }
+    .lb-rank { font-family: 'Titan One', cursive; color: #fde047; min-width: 52px; font-size: 0.95rem; }
+    .lb-name { color: #f8fafc; flex: 1; font-size: 0.92rem; }
+    .lb-pct { font-family: 'Titan One', cursive; color: #4ade80; font-size: 1rem; }
+    .lb-samples { font-size: 0.75rem; color: #94a3b8; font-weight: 700; }
+
     /* STATS & SETTINGS VIEWS */
     .stats-view { padding: 20px; background: #0f172a; }
     .google-gate-box { background: #1e293b; border: 3px solid #334155; border-radius: 18px; padding: 28px 20px; text-align: center; max-width: 520px; margin: 12px auto; }
@@ -761,6 +792,17 @@
               </button>
             </div>
 
+            <button type="button" class="leaderboard-sub-btn" onclick="openLeaderboardView()">
+              <div class="stats-sub-btn-left">
+                <span class="sb-icon">🏆</span>
+                <div>
+                  <span class="sb-title">TOP 10 LEADERBOARD</span>
+                  <span class="sb-sub">Balls or Strikes • Safe or Out • Fair or Foul</span>
+                </div>
+              </div>
+              <span class="sb-lock">OPEN</span>
+            </button>
+
             <button type="button" class="stats-sub-btn" onclick="openStatsView()">
               <div class="stats-sub-btn-left">
                 <span class="sb-icon">📊</span>
@@ -926,6 +968,24 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2B. TOP 10 LEADERBOARD VIEW -->
+    <div id="viewLeaderboard" class="view-section">
+      <div class="lb-view">
+        <div class="lb-shell">
+          <div class="mp-title">TOP 10 LEADERBOARD</div>
+          <div class="mp-sub">Ranked by accuracy percentage in each umpire section (example: 7th jacksons8 78%).</div>
+
+          <div class="lb-tabs">
+            <button type="button" class="lb-tab-btn active" data-lbsec="PITCHING" onclick="selectLeaderboardSection('PITCHING')">BALLS OR STRIKES</button>
+            <button type="button" class="lb-tab-btn" data-lbsec="SAFE_OUT" onclick="selectLeaderboardSection('SAFE_OUT')">SAFE OR OUT</button>
+            <button type="button" class="lb-tab-btn" data-lbsec="FAIR_FOUL" onclick="selectLeaderboardSection('FAIR_FOUL')">FAIR OR FOUL</button>
+          </div>
+
+          <div id="leaderboardTop10List" class="lb-list"></div>
         </div>
       </div>
     </div>
@@ -1789,6 +1849,7 @@
     let gameType = 'FREE';
     let section = 'PITCHING';
     let calSection = 'PITCHING';
+    let lbSection = 'PITCHING';
     let difficulty = 'EASY';
     let selectedDailyDateStr = FIRST_DAILY_DATE_STR;
 
@@ -1826,6 +1887,8 @@
     let callPromptStartedAt = 0;
 
     const HOSTED_LB_KEY = 'ptp_my_hosted_leaderboard_v1';
+    const GLOBAL_LB_KEY = 'ptp_global_top10_v1';
+    let cloudLeaderboardCache = { PITCHING: {}, SAFE_OUT: {}, FAIR_FOUL: {} };
 
     function ordinalSuffix(rank) {
       if (rank % 100 >= 11 && rank % 100 <= 13) return `${rank}th`;
@@ -1834,6 +1897,132 @@
       if (mod === 2) return `${rank}nd`;
       if (mod === 3) return `${rank}rd`;
       return `${rank}th`;
+    }
+
+    function loadLocalLeaderboard() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(GLOBAL_LB_KEY) || '{}');
+        return {
+          PITCHING: parsed.PITCHING || {},
+          SAFE_OUT: parsed.SAFE_OUT || {},
+          FAIR_FOUL: parsed.FAIR_FOUL || {}
+        };
+      } catch {
+        return { PITCHING: {}, SAFE_OUT: {}, FAIR_FOUL: {} };
+      }
+    }
+
+    function saveLocalLeaderboard(data) {
+      try { localStorage.setItem(GLOBAL_LB_KEY, JSON.stringify(data)); } catch {}
+    }
+
+    function syncPlayerLeaderboardEntry(secKey, calls, correct) {
+      if (!calls || calls <= 0) return;
+      const username = getEmailUsername(auth?.currentUser?.email || googleUser?.email);
+      const uid = getCurrentPlayerKey();
+      const percentage = Math.round((correct / calls) * 100);
+      const entry = { uid, username, calls, correct, percentage, updatedAt: Date.now() };
+
+      const localLb = loadLocalLeaderboard();
+      localLb[secKey] = localLb[secKey] || {};
+      localLb[secKey][uid] = entry;
+      saveLocalLeaderboard(localLb);
+
+      cloudLeaderboardCache[secKey] = cloudLeaderboardCache[secKey] || {};
+      cloudLeaderboardCache[secKey][uid] = entry;
+
+      if (currentView === 'LEADERBOARD') renderLeaderboardView();
+
+      if (db) {
+        withTimeout(set(ref(db, `ptp_leaderboard/${secKey}/${uid}`), entry), 1800).catch(() => {});
+      }
+    }
+
+    function seedOwnStatsIntoLeaderboard() {
+      ['PITCHING', 'SAFE_OUT', 'FAIR_FOUL'].forEach(secKey => {
+        const s = statsData.bySection?.[secKey];
+        if (s && s.calls > 0) syncPlayerLeaderboardEntry(secKey, s.calls, s.correct);
+      });
+    }
+
+    async function fetchCloudLeaderboard() {
+      if (!db) return;
+      try {
+        const snap = await withTimeout(get(ref(db, 'ptp_leaderboard')), 2000);
+        if (snap && snap.exists()) {
+          const val = snap.val();
+          cloudLeaderboardCache = {
+            PITCHING: val.PITCHING || {},
+            SAFE_OUT: val.SAFE_OUT || {},
+            FAIR_FOUL: val.FAIR_FOUL || {}
+          };
+          if (currentView === 'LEADERBOARD') renderLeaderboardView();
+        }
+      } catch {}
+    }
+
+    function openLeaderboardView() {
+      showView('LEADERBOARD');
+      renderLeaderboardView();
+      fetchCloudLeaderboard();
+    }
+
+    function selectLeaderboardSection(secKey) {
+      lbSection = secKey;
+      document.querySelectorAll('[data-lbsec]').forEach(btn => btn.classList.toggle('active', btn.dataset.lbsec === secKey));
+      renderLeaderboardView();
+    }
+
+    function renderLeaderboardView() {
+      document.querySelectorAll('[data-lbsec]').forEach(btn => btn.classList.toggle('active', btn.dataset.lbsec === lbSection));
+      const listEl = document.getElementById('leaderboardTop10List');
+      if (!listEl) return;
+
+      const localSec = loadLocalLeaderboard()[lbSection] || {};
+      const cloudSec = cloudLeaderboardCache[lbSection] || {};
+      const mergedMap = { ...localSec, ...cloudSec };
+
+      const myUid = getCurrentPlayerKey();
+      const mySecStats = statsData.bySection?.[lbSection];
+      if (mySecStats && mySecStats.calls > 0) {
+        mergedMap[myUid] = {
+          uid: myUid,
+          username: getEmailUsername(auth?.currentUser?.email || googleUser?.email),
+          calls: mySecStats.calls,
+          correct: mySecStats.correct,
+          percentage: Math.round((mySecStats.correct / mySecStats.calls) * 100)
+        };
+      }
+
+      const top10 = Object.values(mergedMap)
+        .filter(item => item && item.username && (item.calls || 0) > 0)
+        .map(item => ({
+          ...item,
+          percentage: typeof item.percentage === 'number' ? item.percentage : Math.round(((item.correct || 0) / (item.calls || 1)) * 100)
+        }))
+        .sort((a, b) => {
+          if (b.percentage !== a.percentage) return b.percentage - a.percentage;
+          return (b.calls || 0) - (a.calls || 0);
+        })
+        .slice(0, 10);
+
+      if (top10.length === 0) {
+        listEl.innerHTML = '<div class="lb-row"><span class="lb-name">No players ranked in this section yet. Play a round to claim #1!</span></div>';
+        return;
+      }
+
+      listEl.innerHTML = top10.map((p, idx) => {
+        const rankStr = ordinalSuffix(idx + 1);
+        const isMe = p.uid === myUid;
+        return `
+          <div class="lb-row ${isMe ? 'is-me' : ''}">
+            <span class="lb-rank">${rankStr}</span>
+            <span class="lb-name">${p.username}</span>
+            <span class="lb-samples">${p.correct || 0}/${p.calls || 0}</span>
+            <span class="lb-pct">${p.percentage}%</span>
+          </div>
+        `;
+      }).join('');
     }
 
     function getCurrentPlayerKey() {
@@ -2642,7 +2831,11 @@
       statsData.totalCalls += 1;
       if (wasCorrect) { statsData.correctCalls += 1; statsData.currentStreak += 1; if (statsData.currentStreak > statsData.bestStreak) statsData.bestStreak = statsData.currentStreak; }
       else { statsData.wrongCalls += 1; statsData.currentStreak = 0; }
-      if (statsData.bySection[secKey]) { statsData.bySection[secKey].calls += 1; if (wasCorrect) statsData.bySection[secKey].correct += 1; }
+      if (statsData.bySection[secKey]) {
+        statsData.bySection[secKey].calls += 1;
+        if (wasCorrect) statsData.bySection[secKey].correct += 1;
+        syncPlayerLeaderboardEntry(secKey, statsData.bySection[secKey].calls, statsData.bySection[secKey].correct);
+      }
       persistStats();
     }
 
@@ -2674,6 +2867,7 @@
       applyMultiplayerLockUI();
       renderStatsView();
       if (currentView === 'MULTIPLAYER') renderMultiplayerView();
+      if (currentView === 'LEADERBOARD') renderLeaderboardView();
     }
 
     async function signOutGoogle() {
@@ -2796,6 +2990,7 @@
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
       if (viewName === 'MENU') { document.getElementById('viewMenu').classList.add('active'); headerBackBtn.style.display = 'none'; refreshMenuResumeBanner(); syncAuthUI(); }
       else if (viewName === 'MULTIPLAYER') { document.getElementById('viewMultiplayer').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; renderMultiplayerView(); }
+      else if (viewName === 'LEADERBOARD') { document.getElementById('viewLeaderboard').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; renderLeaderboardView(); fetchCloudLeaderboard(); }
       else if (viewName === 'STATS') { document.getElementById('viewStats').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; renderStatsView(); initGoogleIdentityButton(); pullAndMergeCloudStats(); }
       else if (viewName === 'SETTINGS') { document.getElementById('viewSettings').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; applySettingsUI(); }
       else if (viewName === 'CALENDAR') { document.getElementById('viewCalendar').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; }
@@ -3086,6 +3281,8 @@
     function showEndScreen(alreadyCompleted) {
       const correctCount = results.filter(Boolean).length;
       if (gameType === 'DAILY' && !alreadyCompleted) saveDailyProgress(selectedDailyDateStr, section, difficulty, results);
+      const secStats = statsData.bySection?.[section];
+      if (secStats && secStats.calls > 0) syncPlayerLeaderboardEntry(section, secStats.calls, secStats.correct);
       document.getElementById('finalGrade').textContent = correctCount === 10 ? "PERFECT 10/10!" : (correctCount >= 7 ? "BIG LEAGUE UMP!" : "ROOKIE UMP");
       document.getElementById('finalStats').textContent = `You got ${correctCount} out of ${TOTAL_PLAYS} calls right.`;
       renderCircles(document.getElementById('endCircles'));
@@ -3118,6 +3315,7 @@
 
     Object.assign(window, {
       showView, goBack, toggleFreePlayPanel, selectFreeSection, openDailyCalendar, selectCalendarSection, changeMonth,
+      openLeaderboardView, selectLeaderboardSection,
       openStatsView, openSettingsView, updateBgColor, resetBgColor, setBackgroundSoundEnabled, setBackgroundMusicEnabled, setUmpireVoiceGender, speakUmpirePhrase, saveCustomUsername,
       signOutGoogle, makeCall, nextPlay, handleEndPrimary, toggleSound, shareInviteCard, shareScoreCard,
       openMultiplayer, switchMultiplayerTab, selectHostSection, selectHostDiff, createHostRoom, startHostedMatch,
@@ -3158,7 +3356,7 @@
       }
     });
 
-    applySettingsUI(); syncAuthUI(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); renderHostedGamesLeaderboard();
+    applySettingsUI(); syncAuthUI(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); renderHostedGamesLeaderboard(); seedOwnStatsIntoLeaderboard(); fetchCloudLeaderboard();
     runLoadingScreen();
   </script>
 </body>
