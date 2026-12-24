@@ -565,7 +565,6 @@
     .voice-toggle-group { display: flex; gap: 10px; flex-wrap: wrap; }
     .voice-choice-btn { font-family: 'Titan One', cursive; padding: 10px 16px; border-radius: 10px; border: 2px solid #475569; background: #1e293b; color: #e2e8f0; cursor: pointer; }
     .voice-choice-btn.active { background: #2563eb; border-color: #fde047; color: #ffffff; }
-    .audio-debug-box { background: #070d18; border: 1.5px dashed #475569; border-radius: 10px; padding: 10px 12px; font-size: 0.78rem; color: #cbd5e1; font-weight: 700; line-height: 1.45; }
 
     .stats-top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; }
     .stats-user-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.9rem; color: #fde047; }
@@ -1081,33 +1080,28 @@
             <div class="settings-row-top">
               <div>
                 <div class="settings-label">BACKGROUND MUSIC</div>
-                <div class="settings-desc">3-track playlist across main pages (stops when "Play Ball!" hits).</div>
+                <div class="settings-desc">Background playlist across the main pages. Music pauses during gameplay.</div>
               </div>
               <div class="voice-toggle-group">
                 <button id="bgMusicOnBtn" type="button" class="voice-choice-btn active" onclick="setBackgroundMusicEnabled(true)">ENABLED</button>
                 <button id="bgMusicOffBtn" type="button" class="voice-choice-btn" onclick="setBackgroundMusicEnabled(false)">DISABLED</button>
               </div>
             </div>
-            <div class="voice-toggle-group">
-              <button type="button" class="mp-mini-btn" onclick="testBgMusicTrack(0)">TEST TRACK 1</button>
-              <button type="button" class="mp-mini-btn" onclick="testBgMusicTrack(1)">TEST TRACK 2</button>
-              <button type="button" class="mp-mini-btn" onclick="testBgMusicTrack(2)">TEST TRACK 3</button>
-              <button type="button" class="signout-btn" onclick="refreshAudioDebugStatus()">REFRESH STATUS</button>
-            </div>
-            <div id="audioDebugStatus" class="audio-debug-box">Track: 1/3 • Status: idle</div>
           </div>
 
           <div class="settings-row">
             <div class="settings-row-top">
               <div>
                 <div class="settings-label">UMPIRE VOICE ("PLAY BALL" &amp; CALLS)</div>
-                <div class="settings-desc">Choose male or female voice for umpire announcements in games.</div>
+                <div class="settings-desc">Choose Male or Female, then use TEST "PLAY BALL" to hear the selected voice before playing.</div>
               </div>
-              <button type="button" class="mp-mini-btn" onclick="speakUmpirePhrase('Play ball!')">TEST "PLAY BALL"</button>
             </div>
             <div class="voice-toggle-group">
               <button id="voiceMaleBtn" type="button" class="voice-choice-btn active" onclick="setUmpireVoiceGender('MALE')">MALE VOICE</button>
               <button id="voiceFemaleBtn" type="button" class="voice-choice-btn" onclick="setUmpireVoiceGender('FEMALE')">FEMALE VOICE</button>
+            </div>
+            <div style="margin-top:10px;">
+              <button type="button" class="mp-mini-btn" onclick="speakUmpirePhrase('Play ball!')">TEST "PLAY BALL"</button>
             </div>
           </div>
 
@@ -1301,8 +1295,10 @@
       wrong: new Audio(CROWD_CLIPS.wrong.url),
       correct: new Audio(CROWD_CLIPS.correct.url)
     };
-    crowdAudioElements.wrong.preload = 'none';
-    crowdAudioElements.correct.preload = 'none';
+    crowdAudioElements.wrong.preload = 'auto';
+    crowdAudioElements.correct.preload = 'auto';
+    crowdAudioElements.wrong.volume = 0.8;
+    crowdAudioElements.correct.volume = 0.8;
 
     let userSettings = loadUserSettings();
     let soundEnabled = true;
@@ -1321,93 +1317,58 @@
     bgMusicAudio.preload = 'none';
     bgMusicAudio.volume = 0.35;
 
-    function describeMediaError(err) {
-      if (!err) return 'none';
-      const map = { 1: 'ABORTED', 2: 'NETWORK', 3: 'DECODE', 4: 'SRC_NOT_SUPPORTED' };
-      return `${err.code} (${map[err.code] || 'UNKNOWN'})`;
-    }
-
-    function refreshAudioDebugStatus() {
-      const box = document.getElementById('audioDebugStatus');
-      if (!box) return;
-      const readyMap = ['HAVE_NOTHING', 'HAVE_METADATA', 'HAVE_CURRENT_DATA', 'HAVE_FUTURE_DATA', 'HAVE_ENOUGH_DATA'];
-      const readyLabel = readyMap[bgMusicAudio.readyState] || bgMusicAudio.readyState;
-      const errText = describeMediaError(bgMusicAudio.error);
-      const crowdErr = `wrong=${describeMediaError(crowdAudioElements.wrong.error)}, correct=${describeMediaError(crowdAudioElements.correct.error)}`;
-      box.textContent = `Track: ${bgMusicTrackIndex + 1}/${BG_MUSIC_TRACKS.length} • Status: ${bgMusicLastStatus} • Paused: ${bgMusicAudio.paused} • Ready: ${readyLabel} • Err: ${errText} • Crowd: ${crowdErr}`;
-    }
-
     function loadBgMusicTrack(index, autoPlay = false) {
       bgMusicTrackIndex = ((index % BG_MUSIC_TRACKS.length) + BG_MUSIC_TRACKS.length) % BG_MUSIC_TRACKS.length;
-      bgMusicAudio.src = BG_MUSIC_TRACKS[bgMusicTrackIndex];
-      bgMusicAudio.currentTime = 0;
-      bgMusicLastStatus = `ready track ${bgMusicTrackIndex + 1}`;
-      refreshAudioDebugStatus();
-      if (autoPlay && userSettings.bgMusicEnabled && soundEnabled && currentView !== 'GAME') {
-        bgMusicAudio.load();
-        const p = bgMusicAudio.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch((err) => {
-            bgMusicLastStatus = `blocked/failed (${err?.name || 'Error'})`;
-            refreshAudioDebugStatus();
-          });
-        }
-      }
-    }
+      const nextSrc = BG_MUSIC_TRACKS[bgMusicTrackIndex];
 
-    function testBgMusicTrack(index) {
-      userSettings.bgMusicEnabled = true;
-      soundEnabled = true;
-      bgMusicFailedAttempts = 0;
-      saveUserSettings();
-      applySettingsUI();
-      loadBgMusicTrack(index, true);
-      showToast(`Testing Track ${index + 1}...`);
+      try {
+        bgMusicAudio.pause();
+        bgMusicAudio.src = nextSrc;
+        bgMusicAudio.load();
+      } catch (err) {
+        console.warn('Unable to load background music:', err);
+      }
+
+      if (autoPlay) startBackgroundMusic();
     }
 
     bgMusicAudio.addEventListener('playing', () => {
       bgMusicFailedAttempts = 0;
-      bgMusicLastStatus = `playing track ${bgMusicTrackIndex + 1}`;
-      refreshAudioDebugStatus();
     });
 
     bgMusicAudio.addEventListener('error', () => {
-      const mediaErr = bgMusicAudio.error;
-      bgMusicLastStatus = `error ${describeMediaError(mediaErr)}`;
-      refreshAudioDebugStatus();
+      if (!userSettings.bgMusicEnabled || !soundEnabled || currentView === 'GAME') return;
       bgMusicFailedAttempts += 1;
       if (bgMusicFailedAttempts >= BG_MUSIC_TRACKS.length) {
-        bgMusicFailedAttempts = 0;
-        startBackgroundSound();
+        console.warn('All background music tracks failed to load.');
         return;
       }
-      if (userSettings.bgMusicEnabled && soundEnabled && currentView !== 'GAME') {
-        loadBgMusicTrack(bgMusicTrackIndex + 1, true);
-      }
-    });
-
-    bgMusicAudio.addEventListener('ended', () => {
-      bgMusicLastStatus = `ended track ${bgMusicTrackIndex + 1}`;
-      refreshAudioDebugStatus();
-      if (!userSettings.bgMusicEnabled || !soundEnabled || currentView === 'GAME') return;
       loadBgMusicTrack(bgMusicTrackIndex + 1, true);
     });
 
-    crowdAudioElements.wrong.addEventListener('error', refreshAudioDebugStatus);
-    crowdAudioElements.correct.addEventListener('error', refreshAudioDebugStatus);
+    bgMusicAudio.addEventListener('ended', () => {
+      if (!userSettings.bgMusicEnabled || !soundEnabled || currentView === 'GAME') return;
+      loadBgMusicTrack(bgMusicTrackIndex + 1, true);
+    });
 
     let bgAudioCtx = null;
     let bgNoiseSource = null;
 
     function startBackgroundMusic() {
       if (!userSettings.bgMusicEnabled || !soundEnabled || currentView === 'GAME') return;
-      if (!bgMusicAudio.src) bgMusicAudio.src = BG_MUSIC_TRACKS[bgMusicTrackIndex];
-      const p = bgMusicAudio.play();
-      if (p && typeof p.catch === 'function') {
-        p.catch((err) => {
-          bgMusicLastStatus = `blocked (${err?.name || 'Autoplay'})`;
-          refreshAudioDebugStatus();
-          startBackgroundSound();
+      if (!bgMusicAudio.src) {
+        bgMusicAudio.src = BG_MUSIC_TRACKS[bgMusicTrackIndex];
+        bgMusicAudio.load();
+      }
+
+      // Calling play() from a user gesture allows mobile browsers to unlock audio.
+      const playPromise = bgMusicAudio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch((err) => {
+          // Autoplay restrictions are normal until the player interacts with the page.
+          if (err && err.name !== 'NotAllowedError') {
+            console.warn('Background music could not start:', err);
+          }
         });
       }
     }
@@ -1416,8 +1377,6 @@
       try {
         bgMusicAudio.pause();
         bgMusicAudio.currentTime = 0;
-        bgMusicLastStatus = 'stopped (in game/muted)';
-        refreshAudioDebugStatus();
       } catch {}
     }
 
@@ -1503,7 +1462,6 @@
 
       const unameInput = document.getElementById('customUsernameInput');
       if (unameInput) unameInput.value = userSettings.customUsername || '';
-      refreshAudioDebugStatus();
     }
 
     function setBackgroundSoundEnabled(enabled) {
@@ -1543,7 +1501,6 @@
       userSettings.voiceGender = gender === 'FEMALE' ? 'FEMALE' : 'MALE';
       saveUserSettings();
       applySettingsUI();
-      speakUmpirePhrase('Play ball!');
     }
 
     function speakUmpirePhrase(phrase) {
@@ -1904,7 +1861,7 @@
     function stopCrowdAudio() {
       if (crowdStopTimer) { clearTimeout(crowdStopTimer); crowdStopTimer = null; }
       ['wrong', 'correct'].forEach(key => {
-        try { crowdAudioElements[key]?.pause(); } catch {}
+        try { if (crowdAudioElements[key]) { crowdAudioElements[key].pause(); crowdAudioElements[key].currentTime = 0; } } catch {}
       });
     }
 
@@ -3049,7 +3006,6 @@
     Object.assign(window, {
       showView, goBack, toggleFreePlayPanel, selectFreeSection, openDailyCalendar, selectCalendarSection, changeMonth,
       openStatsView, openSettingsView, updateBgColor, resetBgColor, setBackgroundSoundEnabled, setBackgroundMusicEnabled, setUmpireVoiceGender, speakUmpirePhrase, saveCustomUsername,
-      testBgMusicTrack, refreshAudioDebugStatus,
       signOutGoogle, makeCall, nextPlay, handleEndPrimary, toggleSound, shareInviteCard, shareScoreCard,
       openMultiplayer, switchMultiplayerTab, selectHostSection, selectHostDiff, createHostRoom, startHostedMatch,
       endHostedMatchToLeaderboard, joinHostRoom, copyHostCode, copyHostInviteLink, newHostRoom
@@ -3067,12 +3023,15 @@
 
     const unlockBgMusicOnce = () => {
       if (bgAudioCtx && bgAudioCtx.state === 'suspended') bgAudioCtx.resume().catch(() => {});
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       if (userSettings.bgSoundEnabled && soundEnabled) startBackgroundSound();
       if (userSettings.bgMusicEnabled && soundEnabled && currentView !== 'GAME') startBackgroundMusic();
       document.removeEventListener('pointerdown', unlockBgMusicOnce);
+      document.removeEventListener('touchstart', unlockBgMusicOnce);
       document.removeEventListener('keydown', unlockBgMusicOnce);
     };
-    document.addEventListener('pointerdown', unlockBgMusicOnce);
+    document.addEventListener('pointerdown', unlockBgMusicOnce, { passive: true });
+    document.addEventListener('touchstart', unlockBgMusicOnce, { passive: true });
     document.addEventListener('keydown', unlockBgMusicOnce);
 
     applySettingsUI(); syncAuthUI(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); renderHostedGamesLeaderboard(); runLoadingScreen();
