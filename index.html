@@ -1280,13 +1280,13 @@
 
     const CROWD_CLIPS = {
       wrong: {
-        url: 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/91e0a86c164c1dabfb02ad88ee00db1f08caed64/freesound_community-crowd-large-outrage-then-booing-reaction-hockey-game-2011-25915.mp3',
+        url: 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/refs/heads/main/freesound_community-crowd-large-outrage-then-booing-reaction-hockey-game-2011-25915.mp3',
         startSec: 17,
         endSec: 21
       },
       correct: {
-        url: 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/91e0a86c164c1dabfb02ad88ee00db1f08caed64/vishiv-crowd-cheering-in-stadium-435357.mp3',
-        startSec: 25,
+        url: 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/refs/heads/main/vishiv-crowd-cheering-in-stadium-435357.mp3',
+        startSec: 24,
         endSec: 30
       }
     };
@@ -1307,9 +1307,9 @@
     let currentView = 'MENU';
 
     const BG_MUSIC_TRACKS = [
-      'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/91e0a86c164c1dabfb02ad88ee00db1f08caed64/jonasblakewood-sport-sports-rock-music-622904%202.mp3',
-      'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/91e0a86c164c1dabfb02ad88ee00db1f08caed64/mfcc-rugby-hockey-baseball-cricket-golf-music-321973%202.mp3',
-      'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/91e0a86c164c1dabfb02ad88ee00db1f08caed64/starostin-sport-football-baseball-music-541750%202.mp3'
+      'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/refs/heads/main/jonasblakewood-sport-sports-rock-music-622904%202.mp3',
+      'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/refs/heads/main/mfcc-rugby-hockey-baseball-cricket-golf-music-321973%202.mp3',
+      'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/refs/heads/main/starostin-sport-football-baseball-music-541750%202.mp3'
     ];
     let bgMusicTrackIndex = 0;
     let bgMusicFailedAttempts = 0;
@@ -1353,7 +1353,7 @@
 
     bgMusicAudio.addEventListener('error', () => {
       bgMusicLastStatus = 'error';
-      if (!userSettings.bgMusicEnabled || currentView === 'GAME') return;
+      if (!userSettings.bgMusicEnabled || (currentView === 'GAME' && endScreen.style.display !== 'flex')) return;
 
       bgMusicFailedAttempts += 1;
       console.warn('Background music track failed:', bgMusicTrackIndex + 1, bgMusicAudio.error || 'Unknown media error');
@@ -1367,7 +1367,7 @@
     });
 
     bgMusicAudio.addEventListener('ended', () => {
-      if (!userSettings.bgMusicEnabled || currentView === 'GAME') return;
+      if (!userSettings.bgMusicEnabled || (currentView === 'GAME' && endScreen.style.display !== 'flex')) return;
       loadBgMusicTrack(bgMusicTrackIndex + 1, true);
     });
 
@@ -1378,7 +1378,7 @@
     let bgNoiseSource = null;
 
     function startBackgroundMusic() {
-      if (!userSettings.bgMusicEnabled || currentView === 'GAME') return;
+      if (!userSettings.bgMusicEnabled || (currentView === 'GAME' && endScreen.style.display !== 'flex')) return;
       if (!bgMusicAudio.src) {
         loadBgMusicTrack(0, false);
       }
@@ -1403,10 +1403,8 @@
     }
 
     function stopBackgroundMusic() {
-      try {
-        bgMusicAudio.pause();
-        bgMusicAudio.currentTime = 0;
-      } catch {}
+      // Pause during active gameplay without resetting the current playlist track.
+      try { bgMusicAudio.pause(); } catch {}
     }
 
     function startBackgroundSound() {
@@ -1910,7 +1908,7 @@
     }
 
     function playCue(type) {
-      if (!soundEnabled) return;
+      if (!soundEnabled || currentView !== 'GAME' || endScreen.style.display === 'flex') return;
       stopCrowdAudio();
       const cfg = CROWD_CLIPS[type], audioEl = crowdAudioElements[type];
       if (!cfg || !audioEl || audioEl.error) { playSynthFallback(type); return; }
@@ -2108,6 +2106,7 @@
           document.getElementById('matchLeaderboardBox').style.display = 'block';
           recordMyHostedGameLeaderboard(code, playersObj);
           endScreen.style.display = 'flex';
+          if (userSettings.bgMusicEnabled) startBackgroundMusic();
         }
       }
     }
@@ -3040,6 +3039,7 @@
 
       document.getElementById('endPrimaryBtn').textContent = gameType === 'DAILY' ? "DAILY CALENDAR" : "PLAY AGAIN";
       endScreen.style.display = 'flex';
+      if (userSettings.bgMusicEnabled) startBackgroundMusic();
     }
 
     function handleEndPrimary() { if (gameType === 'DAILY') openDailyCalendar(section); else initGameplay(); }
