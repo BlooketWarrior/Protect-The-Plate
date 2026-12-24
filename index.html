@@ -1081,7 +1081,7 @@
             <div class="settings-row-top">
               <div>
                 <div class="settings-label">BACKGROUND MUSIC</div>
-                <div class="settings-desc">Loop sports theme music across the main pages (stops when "Play Ball!" hits).</div>
+                <div class="settings-desc">3-track playlist across main pages (stops when "Play Ball!" hits).</div>
               </div>
               <div class="voice-toggle-group">
                 <button id="bgMusicOnBtn" type="button" class="voice-choice-btn active" onclick="setBackgroundMusicEnabled(true)">ENABLED</button>
@@ -1283,7 +1283,30 @@
 
     const SETTINGS_STORAGE_KEY = 'ptp_settings_v2';
     const DEFAULT_BG_COLOR = '#070c18';
+
+    const CROWD_CLIPS = {
+      wrong: {
+        url: 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/7278e74e01cdc1af21585006266a9ff7608d212a/freesound_community-crowd-large-outrage-then-booing-reaction-hockey-game-2011-25915.mp3',
+        startSec: 17,
+        endSec: 21
+      },
+      correct: {
+        url: 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/7278e74e01cdc1af21585006266a9ff7608d212a/vishiv-crowd-cheering-in-stadium-435357.mp3',
+        startSec: 23,
+        endSec: 30
+      }
+    };
+
+    const crowdAudioElements = {
+      wrong: new Audio(CROWD_CLIPS.wrong.url),
+      correct: new Audio(CROWD_CLIPS.correct.url)
+    };
+    crowdAudioElements.wrong.preload = 'none';
+    crowdAudioElements.correct.preload = 'none';
+
     let userSettings = loadUserSettings();
+    let soundEnabled = true;
+    let currentView = 'MENU';
 
     const BG_MUSIC_TRACKS = [
       'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/ad808c780cc20ae334b4ff8cb1b731094c76dd6a/jonasblakewood-sport-sports-rock-music-622904%202.mp3',
@@ -1293,9 +1316,9 @@
     let bgMusicTrackIndex = 0;
     let bgMusicFailedAttempts = 0;
     let bgMusicLastStatus = 'idle';
-    const bgMusicAudio = new Audio(BG_MUSIC_TRACKS[0]);
+    const bgMusicAudio = new Audio();
     bgMusicAudio.loop = false;
-    bgMusicAudio.preload = 'auto';
+    bgMusicAudio.preload = 'none';
     bgMusicAudio.volume = 0.35;
 
     function describeMediaError(err) {
@@ -1318,23 +1341,16 @@
       bgMusicTrackIndex = ((index % BG_MUSIC_TRACKS.length) + BG_MUSIC_TRACKS.length) % BG_MUSIC_TRACKS.length;
       bgMusicAudio.src = BG_MUSIC_TRACKS[bgMusicTrackIndex];
       bgMusicAudio.currentTime = 0;
-      bgMusicLastStatus = `loading track ${bgMusicTrackIndex + 1}`;
-      bgMusicAudio.load();
+      bgMusicLastStatus = `ready track ${bgMusicTrackIndex + 1}`;
       refreshAudioDebugStatus();
       if (autoPlay && userSettings.bgMusicEnabled && soundEnabled && currentView !== 'GAME') {
-        try {
-          const p = bgMusicAudio.play();
-          if (p && typeof p.catch === 'function') {
-            p.catch((err) => {
-              bgMusicLastStatus = `blocked/failed (${err?.name || 'Error'})`;
-              console.warn(`BG music track ${bgMusicTrackIndex + 1} play blocked/failed:`, err);
-              refreshAudioDebugStatus();
-            });
-          }
-        } catch (err) {
-          bgMusicLastStatus = `error (${err?.name || 'Error'})`;
-          console.warn('BG music play error:', err);
-          refreshAudioDebugStatus();
+        bgMusicAudio.load();
+        const p = bgMusicAudio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch((err) => {
+            bgMusicLastStatus = `blocked/failed (${err?.name || 'Error'})`;
+            refreshAudioDebugStatus();
+          });
         }
       }
     }
@@ -1358,11 +1374,9 @@
     bgMusicAudio.addEventListener('error', () => {
       const mediaErr = bgMusicAudio.error;
       bgMusicLastStatus = `error ${describeMediaError(mediaErr)}`;
-      console.warn(`BG music track ${bgMusicTrackIndex + 1} load error:`, mediaErr?.code, bgMusicAudio.src);
       refreshAudioDebugStatus();
       bgMusicFailedAttempts += 1;
       if (bgMusicFailedAttempts >= BG_MUSIC_TRACKS.length) {
-        console.warn('All BG music tracks failed to load; falling back to ambient sound.');
         bgMusicFailedAttempts = 0;
         startBackgroundSound();
         return;
@@ -1379,27 +1393,22 @@
       loadBgMusicTrack(bgMusicTrackIndex + 1, true);
     });
 
+    crowdAudioElements.wrong.addEventListener('error', refreshAudioDebugStatus);
+    crowdAudioElements.correct.addEventListener('error', refreshAudioDebugStatus);
+
     let bgAudioCtx = null;
     let bgNoiseSource = null;
 
     function startBackgroundMusic() {
-      if (!userSettings.bgMusicEnabled || !soundEnabled) return;
-      if (currentView === 'GAME') return;
-      try {
-        if (!bgMusicAudio.src) loadBgMusicTrack(bgMusicTrackIndex, false);
-        const p = bgMusicAudio.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch((err) => {
-            bgMusicLastStatus = `blocked (${err?.name || 'Autoplay'})`;
-            console.warn('BG music play blocked:', err);
-            refreshAudioDebugStatus();
-            startBackgroundSound();
-          });
-        }
-      } catch (err) {
-        bgMusicLastStatus = `error (${err?.name || 'Error'})`;
-        console.warn('BG music start error:', err);
-        refreshAudioDebugStatus();
+      if (!userSettings.bgMusicEnabled || !soundEnabled || currentView === 'GAME') return;
+      if (!bgMusicAudio.src) bgMusicAudio.src = BG_MUSIC_TRACKS[bgMusicTrackIndex];
+      const p = bgMusicAudio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch((err) => {
+          bgMusicLastStatus = `blocked (${err?.name || 'Autoplay'})`;
+          refreshAudioDebugStatus();
+          startBackgroundSound();
+        });
       }
     }
 
@@ -1483,20 +1492,14 @@
       const picker = document.getElementById('bgColorPicker');
       if (picker) picker.value = userSettings.bgColor || DEFAULT_BG_COLOR;
 
-      const bgOnBtn = document.getElementById('bgSoundOnBtn');
-      const bgOffBtn = document.getElementById('bgSoundOffBtn');
-      if (bgOnBtn) bgOnBtn.classList.toggle('active', Boolean(userSettings.bgSoundEnabled));
-      if (bgOffBtn) bgOffBtn.classList.toggle('active', !userSettings.bgSoundEnabled);
+      document.getElementById('bgSoundOnBtn')?.classList.toggle('active', Boolean(userSettings.bgSoundEnabled));
+      document.getElementById('bgSoundOffBtn')?.classList.toggle('active', !userSettings.bgSoundEnabled);
 
-      const bgMusicOnBtn = document.getElementById('bgMusicOnBtn');
-      const bgMusicOffBtn = document.getElementById('bgMusicOffBtn');
-      if (bgMusicOnBtn) bgMusicOnBtn.classList.toggle('active', Boolean(userSettings.bgMusicEnabled));
-      if (bgMusicOffBtn) bgMusicOffBtn.classList.toggle('active', !userSettings.bgMusicEnabled);
+      document.getElementById('bgMusicOnBtn')?.classList.toggle('active', Boolean(userSettings.bgMusicEnabled));
+      document.getElementById('bgMusicOffBtn')?.classList.toggle('active', !userSettings.bgMusicEnabled);
 
-      const maleBtn = document.getElementById('voiceMaleBtn');
-      const femaleBtn = document.getElementById('voiceFemaleBtn');
-      if (maleBtn) maleBtn.classList.toggle('active', userSettings.voiceGender === 'MALE');
-      if (femaleBtn) femaleBtn.classList.toggle('active', userSettings.voiceGender === 'FEMALE');
+      document.getElementById('voiceMaleBtn')?.classList.toggle('active', userSettings.voiceGender === 'MALE');
+      document.getElementById('voiceFemaleBtn')?.classList.toggle('active', userSettings.voiceGender === 'FEMALE');
 
       const unameInput = document.getElementById('customUsernameInput');
       if (unameInput) unameInput.value = userSettings.customUsername || '';
@@ -1728,7 +1731,6 @@
     const FIRST_DAILY_MONTH = 0;
     const FIRST_DAILY_DATE_STR = '2027-01-01';
 
-    let currentView = 'MENU';
     let gameType = 'FREE';
     let section = 'PITCHING';
     let calSection = 'PITCHING';
@@ -1844,36 +1846,7 @@
     const STATS_STORAGE_KEY = 'ptp_umpire_stats_v1';
     const DAILY_ANALYTICS_KEY = 'ptp_daily_analytics_v1';
 
-    const CROWD_CLIPS = {
-      wrong: {
-        url: 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/7278e74e01cdc1af21585006266a9ff7608d212a/freesound_community-crowd-large-outrage-then-booing-reaction-hockey-game-2011-25915.mp3',
-        startSec: 17,
-        endSec: 21
-      },
-      correct: {
-        url: 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/7278e74e01cdc1af21585006266a9ff7608d212a/vishiv-crowd-cheering-in-stadium-435357.mp3',
-        startSec: 23,
-        endSec: 30
-      }
-    };
-
-    const crowdAudioElements = {
-      wrong: new Audio(CROWD_CLIPS.wrong.url),
-      correct: new Audio(CROWD_CLIPS.correct.url)
-    };
-    crowdAudioElements.wrong.preload = 'auto';
-    crowdAudioElements.correct.preload = 'auto';
-    crowdAudioElements.wrong.addEventListener('error', () => {
-      console.warn('Crowd wrong SFX failed to load; using synth fallback.');
-      refreshAudioDebugStatus();
-    });
-    crowdAudioElements.correct.addEventListener('error', () => {
-      console.warn('Crowd correct SFX failed to load; using synth fallback.');
-      refreshAudioDebugStatus();
-    });
     let crowdStopTimer = null;
-
-    let soundEnabled = true;
     let audioCtx = null;
 
     let googleUser = loadGoogleUser();
@@ -2535,17 +2508,15 @@
     }
 
     function initGoogleIdentityButton() {
-      ['g_id_signin', 'mp_g_id_signin'].forEach(id => {
-        const c = document.getElementById(id);
-        if (!c) return;
-        c.innerHTML = '';
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'google-signin-btn';
-        btn.innerHTML = `<span>Sign in with Google</span>`;
-        btn.addEventListener('click', signInWithGoogleFirebase);
-        c.appendChild(btn);
-      });
+      const c = document.getElementById('g_id_signin');
+      if (!c) return;
+      c.innerHTML = '';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'google-signin-btn';
+      btn.innerHTML = `<span>Sign in with Google</span>`;
+      btn.addEventListener('click', signInWithGoogleFirebase);
+      c.appendChild(btn);
     }
 
     if (auth) {
@@ -2684,8 +2655,6 @@
         subtext.textContent = 'READY TO PLAY!';
         setTimeout(() => {
           screen.classList.add('hidden');
-          startBackgroundSound();
-          startBackgroundMusic();
           initGoogleIdentityButton();
           pullAndMergeCloudStats();
           if (pendingInviteRoomCode) {
@@ -2987,6 +2956,7 @@
     }
 
     function drawScene() {
+      if (!currentPlay) return;
       const isOverturned = (gameState === 'REVEALED' && !lastCallCorrect);
       if (section === 'PITCHING') { drawBaseStadiumField({ showHomeBatter: true, isChallenging: isOverturned }); drawStrikeZone(getPitchZoneOpacity()); if (gameState === 'REVEALED') drawPitchBaseball(currentPlay.endX, currentPlay.endY, BALL_RADIUS, true); }
       else if (section === 'SAFE_OUT') drawSafeOutDiamondPlay();
@@ -3085,49 +3055,15 @@
       endHostedMatchToLeaderboard, joinHostRoom, copyHostCode, copyHostInviteLink, newHostRoom
     });
 
-    /* Direct click listeners so HOST, JOIN, mode/diff pills, Create Room, and Join Room always fire reliably */
-    document.getElementById('menuHostBtn')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      openMultiplayer('HOST');
-    });
-    document.getElementById('menuPlayBtn')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      openMultiplayer('PLAY');
-    });
-    document.getElementById('mpTabHostBtn')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      switchMultiplayerTab('HOST');
-    });
-    document.getElementById('mpTabPlayBtn')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      switchMultiplayerTab('PLAY');
-    });
-    document.querySelectorAll('[data-hostsec]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        selectHostSection(btn.dataset.hostsec);
-      });
-    });
-    document.querySelectorAll('[data-hostdiff]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        selectHostDiff(btn.dataset.hostdiff);
-      });
-    });
-    document.getElementById('createHostRoomBtn')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      createHostRoom();
-    });
-    document.getElementById('joinRoomBtn')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      joinHostRoom();
-    });
-    document.getElementById('joinRoomCodeInput')?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        joinHostRoom();
-      }
-    });
+    document.getElementById('menuHostBtn')?.addEventListener('click', (e) => { e.preventDefault(); openMultiplayer('HOST'); });
+    document.getElementById('menuPlayBtn')?.addEventListener('click', (e) => { e.preventDefault(); openMultiplayer('PLAY'); });
+    document.getElementById('mpTabHostBtn')?.addEventListener('click', (e) => { e.preventDefault(); switchMultiplayerTab('HOST'); });
+    document.getElementById('mpTabPlayBtn')?.addEventListener('click', (e) => { e.preventDefault(); switchMultiplayerTab('PLAY'); });
+    document.querySelectorAll('[data-hostsec]').forEach(btn => { btn.addEventListener('click', (e) => { e.preventDefault(); selectHostSection(btn.dataset.hostsec); }); });
+    document.querySelectorAll('[data-hostdiff]').forEach(btn => { btn.addEventListener('click', (e) => { e.preventDefault(); selectHostDiff(btn.dataset.hostdiff); }); });
+    document.getElementById('createHostRoomBtn')?.addEventListener('click', (e) => { e.preventDefault(); createHostRoom(); });
+    document.getElementById('joinRoomBtn')?.addEventListener('click', (e) => { e.preventDefault(); joinHostRoom(); });
+    document.getElementById('joinRoomCodeInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); joinHostRoom(); } });
 
     const unlockBgMusicOnce = () => {
       if (bgAudioCtx && bgAudioCtx.state === 'suspended') bgAudioCtx.resume().catch(() => {});
