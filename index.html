@@ -587,6 +587,50 @@
 
     .google-signin-btn { display: inline-flex; align-items: center; gap: 10px; background: #ffffff; color: #0f172a; border: 2px solid #cbd5e1; border-radius: 10px; padding: 11px 18px; font-family: 'Inter', sans-serif; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
 
+    .stats-vault-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 560px) { .stats-vault-bar { grid-template-columns: 1fr; } }
+
+    .stats-vault-btn {
+      background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+      border: 2.5px solid #64748b;
+      border-radius: 14px;
+      padding: 13px 16px;
+      color: #e2e8f0;
+      cursor: not-allowed;
+      opacity: 0.68;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: transform 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    .stats-vault-btn.unlocked {
+      cursor: pointer;
+      opacity: 1;
+      border-color: #fde047;
+      background: linear-gradient(135deg, #92400e 0%, #78350f 100%);
+      color: #ffffff;
+    }
+    .stats-vault-btn.unlocked:hover { transform: translateY(-2px); }
+    .stats-vault-title { font-family: 'Titan One', cursive; font-size: 1.05rem; letter-spacing: 0.5px; display: block; }
+    .stats-vault-sub { font-size: 0.72rem; font-weight: 800; color: #cbd5e1; display: block; margin-top: 2px; }
+    .stats-vault-badge {
+      font-size: 0.72rem;
+      font-weight: 900;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1.5px solid rgba(253, 224, 71, 0.5);
+      color: #fde047;
+      padding: 5px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
     .settings-card { max-width: 640px; margin: 0 auto; background: #1e293b; border: 3px solid #334155; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 18px; }
     .settings-row { background: #0f172a; border: 1.5px solid #334155; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
     .settings-row-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -1008,6 +1052,24 @@
               <span id="statsUserText"></span>
             </div>
             <button type="button" class="signout-btn" onclick="signOutGoogle()">Sign Out</button>
+          </div>
+
+          <div class="stats-vault-bar">
+            <button id="statsMarketBtn" type="button" class="stats-vault-btn" disabled onclick="handleStatsVaultClick('MARKET')">
+              <div>
+                <span class="stats-vault-title">🛒 MARKET</span>
+                <span id="statsMarketSub" class="stats-vault-sub">Locked until Sept 13, 2027</span>
+              </div>
+              <span id="statsMarketBadge" class="stats-vault-badge">🔒 09/13/2027</span>
+            </button>
+
+            <button id="statsCollectiblesBtn" type="button" class="stats-vault-btn" disabled onclick="handleStatsVaultClick('COLLECTIBLES')">
+              <div>
+                <span class="stats-vault-title">🏅 COLLECTIBLES</span>
+                <span id="statsCollectiblesSub" class="stats-vault-sub">Locked until Sept 13, 2027</span>
+              </div>
+              <span id="statsCollectiblesBadge" class="stats-vault-badge">🔒 09/13/2027</span>
+            </button>
           </div>
 
           <div class="stats-kpi-grid">
@@ -1715,6 +1777,57 @@
       }
       if (!email) return "js8200";
       return String(email).split("@")[0].trim() || "js8200";
+    }
+
+    const MARKET_COLLECTIBLES_UNLOCK_MS = new Date(2027, 8, 13, 0, 0, 0).getTime(); // Sept 13, 2027
+    const CANDYCANE_EMAIL = 'blooketlord71@gmail.com';
+
+    function isCandyCaneUser() {
+      const email = String((auth?.currentUser?.email || googleUser?.email || '')).trim().toLowerCase();
+      return email === CANDYCANE_EMAIL;
+    }
+
+    function isMarketCollectiblesDateUnlocked() {
+      return Date.now() >= MARKET_COLLECTIBLES_UNLOCK_MS;
+    }
+
+    function syncStatsVaultButtons() {
+      const marketBtn = document.getElementById('statsMarketBtn');
+      const collectiblesBtn = document.getElementById('statsCollectiblesBtn');
+      const marketSub = document.getElementById('statsMarketSub');
+      const collectiblesSub = document.getElementById('statsCollectiblesSub');
+      const marketBadge = document.getElementById('statsMarketBadge');
+      const collectiblesBadge = document.getElementById('statsCollectiblesBadge');
+      if (!marketBtn || !collectiblesBtn) return;
+
+      const dateUnlocked = isMarketCollectiblesDateUnlocked();
+      const isCandyCane = isCandyCaneUser();
+      const canAccess = dateUnlocked && isCandyCane;
+
+      [marketBtn, collectiblesBtn].forEach(btn => {
+        btn.disabled = !canAccess;
+        btn.classList.toggle('unlocked', canAccess);
+      });
+
+      const subText = !dateUnlocked
+        ? 'Locked until Sept 13, 2027'
+        : (isCandyCane ? 'CandyCane VIP Access' : 'CandyCane Only');
+      const badgeText = !dateUnlocked
+        ? '🔒 09/13/2027'
+        : (isCandyCane ? 'UNLOCKED' : '🔒 VIP ONLY');
+
+      if (marketSub) marketSub.textContent = subText;
+      if (collectiblesSub) collectiblesSub.textContent = subText;
+      if (marketBadge) marketBadge.textContent = badgeText;
+      if (collectiblesBadge) collectiblesBadge.textContent = badgeText;
+    }
+
+    function handleStatsVaultClick(sectionName) {
+      if (!isMarketCollectiblesDateUnlocked() || !isCandyCaneUser()) {
+        showToast(`${sectionName} is locked until September 13, 2027 (CandyCane only).`);
+        return;
+      }
+      showToast(`Welcome CandyCane! ${sectionName} opened.`);
     }
 
     function mergeStatsObjects(localObj, cloudObj) {
@@ -2865,6 +2978,7 @@
         initGoogleIdentityButton();
       }
       applyMultiplayerLockUI();
+      syncStatsVaultButtons();
       renderStatsView();
       if (currentView === 'MULTIPLAYER') renderMultiplayerView();
       if (currentView === 'LEADERBOARD') renderLeaderboardView();
@@ -2883,6 +2997,7 @@
       if (!gate || !dash) return;
       if (!googleUser || !googleUser.email) { gate.style.display = 'block'; dash.style.display = 'none'; return; }
       gate.style.display = 'none'; dash.style.display = 'block';
+      syncStatsVaultButtons();
       const todayKey = getRealTodayDateStr(), todaySec = statsData.dailySeconds[todayKey] || 0;
       const acc = statsData.totalCalls > 0 ? Math.round((statsData.correctCalls / statsData.totalCalls) * 100) : 0;
       document.getElementById('statFreePitches').textContent = statsData.freePitches;
@@ -3316,7 +3431,7 @@
     Object.assign(window, {
       showView, goBack, toggleFreePlayPanel, selectFreeSection, openDailyCalendar, selectCalendarSection, changeMonth,
       openLeaderboardView, selectLeaderboardSection,
-      openStatsView, openSettingsView, updateBgColor, resetBgColor, setBackgroundSoundEnabled, setBackgroundMusicEnabled, setUmpireVoiceGender, speakUmpirePhrase, saveCustomUsername,
+      openStatsView, handleStatsVaultClick, openSettingsView, updateBgColor, resetBgColor, setBackgroundSoundEnabled, setBackgroundMusicEnabled, setUmpireVoiceGender, speakUmpirePhrase, saveCustomUsername,
       signOutGoogle, makeCall, nextPlay, handleEndPrimary, toggleSound, shareInviteCard, shareScoreCard,
       openMultiplayer, switchMultiplayerTab, selectHostSection, selectHostDiff, createHostRoom, startHostedMatch,
       endHostedMatchToLeaderboard, joinHostRoom, copyHostCode, copyHostInviteLink, newHostRoom
