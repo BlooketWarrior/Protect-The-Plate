@@ -1092,17 +1092,6 @@
           <div class="settings-row">
             <div class="settings-row-top">
               <div>
-                <div class="settings-label">BACKGROUND MUSIC VOLUME</div>
-                <div class="settings-desc">Adjust background music only: 0% is muted, 50% is half volume, and 100% is full volume.</div>
-              </div>
-              <div id="masterVolumeValue" style="font-weight:900; min-width:52px; text-align:right;">100%</div>
-            </div>
-            <input id="masterVolumeSlider" type="range" min="0" max="100" step="1" value="100" aria-label="Background music volume" style="width:100%; margin-top:12px; accent-color:#f59e0b; cursor:pointer; touch-action:pan-y;" />
-          </div>
-
-          <div class="settings-row">
-            <div class="settings-row-top">
-              <div>
                 <div class="settings-label">UMPIRE VOICE ("PLAY BALL" &amp; CALLS)</div>
                 <div class="settings-desc">Choose Male or Female, then use TEST "PLAY BALL" to hear the selected voice before playing.</div>
               </div>
@@ -1287,9 +1276,6 @@
     }
 
     const SETTINGS_STORAGE_KEY = 'ptp_settings_v2';
-    // Store the background-music volume separately so other settings updates
-    // cannot overwrite it and it survives every page refresh.
-    const BG_MUSIC_VOLUME_KEY = 'ptp_background_music_volume_v1';
     const DEFAULT_BG_COLOR = '#070c18';
 
     const CROWD_CLIPS = {
@@ -1353,8 +1339,6 @@
 
     function loadBgMusicTrack(index, autoPlay = false) {
       bgMusicTrackIndex = ((index % BG_MUSIC_TRACKS.length) + BG_MUSIC_TRACKS.length) % BG_MUSIC_TRACKS.length;
-      // A deliberate playlist change starts the new track at 0; initial page
-      // setup keeps the previously saved timestamp for restoration.
       if (bgMusicAudio.src && bgMusicAudio.src !== BG_MUSIC_TRACKS[bgMusicTrackIndex]) {
         bgMusicLastKnownPosition = 0;
         bgMusicRestorePosition = 0;
@@ -1366,7 +1350,7 @@
         bgMusicAudio.pause();
         bgMusicAudio.currentTime = 0;
         bgMusicAudio.src = nextSrc;
-        applyMasterVolume();
+        bgMusicAudio.volume = 1;
         bgMusicAudio.load();
         bgMusicLastStatus = 'loading';
       } catch (err) {
@@ -1410,8 +1394,6 @@
       loadBgMusicTrack(bgMusicTrackIndex + 1, true);
     });
 
-    // Restore the exact playlist track and timestamp after a refresh/navigation.
-    // Do not discard the saved timestamp until the media element accepts the seek.
     function restoreBgMusicPosition() {
       if (bgMusicRestoreApplied || !Number.isFinite(bgMusicAudio.duration) || !Number.isFinite(bgMusicRestorePosition)) return;
       const safePosition = Math.min(bgMusicRestorePosition, Math.max(0, bgMusicAudio.duration - 0.25));
@@ -1449,7 +1431,6 @@
     });
     bgMusicAudio.addEventListener('pause', () => saveBgMusicProgress());
 
-    // Select the saved track (or Track 1 for a first visit).
     loadBgMusicTrack(bgMusicTrackIndex, false);
 
     let bgAudioCtx = null;
@@ -1461,8 +1442,6 @@
         loadBgMusicTrack(0, false);
       }
 
-      // Attempt autoplay on page load. iOS Safari may reject audible autoplay
-      // until the visitor interacts with the page; the global fallback handles that.
       try {
         const playPromise = bgMusicAudio.play();
         bgMusicLastStatus = 'starting';
@@ -1481,13 +1460,9 @@
     }
 
     function stopBackgroundMusic() {
-      // Pause during active gameplay without resetting the current playlist track.
       try { bgMusicAudio.pause(); } catch {}
     }
 
-    // Persist the current track/time as the page is hidden or refreshed.
-    // Keep the source attached: clearing it can reset the media timestamp before
-    // Safari finishes its page lifecycle. The old document is stopped by pause().
     function stopMusicWhenLeavingPage() {
       saveBgMusicProgress(true);
       try { bgMusicAudio.pause(); } catch {}
@@ -1546,17 +1521,14 @@
     }
 
     function loadUserSettings() {
-      const defaults = { bgColor: DEFAULT_BG_COLOR, bgSoundEnabled: true, bgMusicEnabled: true, masterVolume: 100, voiceGender: 'MALE', customUsername: 'js8200' };
+      const defaults = { bgColor: DEFAULT_BG_COLOR, bgSoundEnabled: true, bgMusicEnabled: true, voiceGender: 'MALE', customUsername: 'js8200' };
       try {
         const raw = localStorage.getItem(SETTINGS_STORAGE_KEY) || localStorage.getItem('ptp_user_settings_v1');
         const p = raw ? JSON.parse(raw) : {};
-        const separatelySavedVolume = localStorage.getItem(BG_MUSIC_VOLUME_KEY);
-        const storedVolume = separatelySavedVolume !== null ? Number(separatelySavedVolume) : Number(p.masterVolume);
         return {
           bgColor: p.bgColor || defaults.bgColor,
           bgSoundEnabled: p.bgSoundEnabled !== false,
           bgMusicEnabled: p.bgMusicEnabled !== false,
-          masterVolume: Number.isFinite(storedVolume) ? Math.max(0, Math.min(100, storedVolume)) : defaults.masterVolume,
           voiceGender: p.voiceGender === 'FEMALE' ? 'FEMALE' : 'MALE',
           customUsername: typeof p.customUsername === 'string' && p.customUsername ? p.customUsername : defaults.customUsername
         };
@@ -1567,8 +1539,6 @@
 
     function saveUserSettings() {
       localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(userSettings));
-      // Keep the music slider value in its own durable key as a second safeguard.
-      localStorage.setItem(BG_MUSIC_VOLUME_KEY, String(Math.max(0, Math.min(100, Number(userSettings.masterVolume ?? 100)))));
     }
 
     function applySettingsUI() {
@@ -1582,51 +1552,13 @@
       document.getElementById('bgMusicOnBtn')?.classList.toggle('active', Boolean(userSettings.bgMusicEnabled));
       document.getElementById('bgMusicOffBtn')?.classList.toggle('active', !userSettings.bgMusicEnabled);
 
-      const volume = Math.max(0, Math.min(100, Number(userSettings.masterVolume ?? 100)));
-      const volumeSlider = document.getElementById('masterVolumeSlider');
-      const volumeLabel = document.getElementById('masterVolumeValue');
-      if (volumeSlider) volumeSlider.value = String(volume);
-      if (volumeLabel) volumeLabel.textContent = `${volume}%`;
-      applyMasterVolume();
+      bgMusicAudio.volume = 1;
 
       document.getElementById('voiceMaleBtn')?.classList.toggle('active', userSettings.voiceGender === 'MALE');
       document.getElementById('voiceFemaleBtn')?.classList.toggle('active', userSettings.voiceGender === 'FEMALE');
 
       const unameInput = document.getElementById('customUsernameInput');
       if (unameInput) unameInput.value = userSettings.customUsername || '';
-    }
-
-    // This slider controls BACKGROUND MUSIC ONLY. Other game sounds and
-    // umpire speech keep their own independent levels.
-    function applyMasterVolume() {
-      const volume = Math.max(0, Math.min(100, Number(userSettings.masterVolume ?? 100))) / 100;
-      bgMusicAudio.volume = volume;
-    }
-
-    function setMasterVolume(value) {
-      const parsed = Number(value);
-      userSettings.masterVolume = Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 100;
-      const label = document.getElementById('masterVolumeValue');
-      if (label) label.textContent = `${userSettings.masterVolume}%`;
-      applyMasterVolume();
-      try {
-        localStorage.setItem(BG_MUSIC_VOLUME_KEY, String(userSettings.masterVolume));
-      } catch (err) {
-        console.warn('Could not save background music volume:', err);
-      }
-      saveUserSettings();
-    }
-
-    const masterVolumeSlider = document.getElementById('masterVolumeSlider');
-    if (masterVolumeSlider) {
-      // Update continuously while the user drags, including on mobile touch screens.
-      masterVolumeSlider.addEventListener('input', () => {
-        setMasterVolume(masterVolumeSlider.value);
-      });
-      // Apply/save the final position when the drag is released.
-      masterVolumeSlider.addEventListener('change', () => {
-        setMasterVolume(masterVolumeSlider.value);
-      });
     }
 
     function setBackgroundSoundEnabled(enabled) {
@@ -2014,8 +1946,6 @@
       if (!soundEnabled) {
         stopCrowdAudio();
         stopBackgroundSound();
-        // The SFX switch controls effects and umpire speech only.
-        // Background music has its own independent setting.
         try { window.speechSynthesis?.cancel(); } catch {}
       } else {
         bgMusicFailedAttempts = 0;
@@ -2052,13 +1982,9 @@
       const cfg = CROWD_CLIPS[type], audioEl = crowdAudioElements[type];
       if (!cfg || !audioEl || audioEl.error) { playSynthFallback(type); return; }
 
-      // Start play() immediately inside the player's button press. Waiting for
-      // loadedmetadata first loses iOS Safari's temporary user-gesture permission.
       const durationMs = Math.max(500, (cfg.endSec - cfg.startSec) * 1000);
       try {
         audioEl.pause();
-        // Seeking before metadata is ready is supported by most browsers. If
-        // metadata is still loading, repeat the seek as soon as it becomes available.
         try { audioEl.currentTime = cfg.startSec; } catch {}
         if (audioEl.readyState < 1) {
           const seekToClip = () => {
@@ -2789,8 +2715,6 @@
     }
 
     function runLoadingScreen() {
-      // Attempt background music immediately as the loading screen appears.
-      // Browsers that block audible autoplay will resume it after the first page interaction.
       if (userSettings.bgMusicEnabled) startBackgroundMusic();
       const screen = document.getElementById('loadingScreen'), fill = document.getElementById('loadingBarFill'), subtext = document.getElementById('loadingSubtext'), img = document.getElementById('loadingScreenImg');
       let imgLoaded = img.complete, progress = 35; fill.style.width = progress + '%';
@@ -3194,7 +3118,7 @@
 
     Object.assign(window, {
       showView, goBack, toggleFreePlayPanel, selectFreeSection, openDailyCalendar, selectCalendarSection, changeMonth,
-      openStatsView, openSettingsView, updateBgColor, resetBgColor, setBackgroundSoundEnabled, setBackgroundMusicEnabled, setMasterVolume, setUmpireVoiceGender, speakUmpirePhrase, saveCustomUsername,
+      openStatsView, openSettingsView, updateBgColor, resetBgColor, setBackgroundSoundEnabled, setBackgroundMusicEnabled, setUmpireVoiceGender, speakUmpirePhrase, saveCustomUsername,
       signOutGoogle, makeCall, nextPlay, handleEndPrimary, toggleSound, shareInviteCard, shareScoreCard,
       openMultiplayer, switchMultiplayerTab, selectHostSection, selectHostDiff, createHostRoom, startHostedMatch,
       endHostedMatchToLeaderboard, joinHostRoom, copyHostCode, copyHostInviteLink, newHostRoom
@@ -3211,9 +3135,6 @@
     document.getElementById('joinRoomCodeInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); joinHostRoom(); } });
 
     const unlockAudioOnInteraction = () => {
-      // Keep this listener active: the first tap may happen during gameplay,
-      // when background music is intentionally paused. A later menu tap must
-      // still be able to start it on mobile Safari.
       if (bgAudioCtx && bgAudioCtx.state === 'suspended') bgAudioCtx.resume().catch(() => {});
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       if (userSettings.bgSoundEnabled && soundEnabled) startBackgroundSound();
@@ -3222,7 +3143,6 @@
       }
     };
     document.addEventListener('pointerdown', unlockAudioOnInteraction, { passive: true, capture: true });
-    // Fallback for older mobile Safari versions without Pointer Events.
     if (!('PointerEvent' in window)) {
       document.addEventListener('touchstart', unlockAudioOnInteraction, { passive: true, capture: true });
     }
@@ -3239,8 +3159,6 @@
     });
 
     applySettingsUI(); syncAuthUI(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); renderHostedGamesLeaderboard();
-    // Start the playlist attempt immediately on page load, during the loading screen.
-    applyMasterVolume();
     runLoadingScreen();
   </script>
 </body>
