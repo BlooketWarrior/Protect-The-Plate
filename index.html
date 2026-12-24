@@ -1092,12 +1092,12 @@
           <div class="settings-row">
             <div class="settings-row-top">
               <div>
-                <div class="settings-label">MASTER VOLUME</div>
-                <div class="settings-desc">Adjust all game audio from silent (0%) to full volume (100%).</div>
+                <div class="settings-label">BACKGROUND MUSIC VOLUME</div>
+                <div class="settings-desc">Adjust background music only. Crowd reactions, stadium ambience, and umpire voice are not affected.</div>
               </div>
               <div id="masterVolumeValue" style="font-weight:900; min-width:52px; text-align:right;">100%</div>
             </div>
-            <input id="masterVolumeSlider" type="range" min="0" max="100" step="1" value="100" aria-label="Master volume" style="width:100%; margin-top:12px; accent-color:#f59e0b; cursor:pointer;" />
+            <input id="masterVolumeSlider" type="range" min="0" max="100" step="1" value="100" aria-label="Background music volume" style="display:block; width:100%; margin-top:12px; accent-color:#f59e0b; cursor:pointer; pointer-events:auto; touch-action:pan-y; position:relative; z-index:5;" />
           </div>
 
           <div class="settings-row">
@@ -1599,29 +1599,40 @@
     // This slider controls BACKGROUND MUSIC ONLY. Other game sounds and
     // umpire speech keep their own independent levels.
     function applyMasterVolume() {
+      // Only the background playlist is controlled here. Crowd clips,
+      // stadium ambience, and speech deliberately keep independent levels.
       const volume = Math.max(0, Math.min(100, Number(userSettings.masterVolume ?? 100))) / 100;
-      bgMusicAudio.volume = volume;
+      if (bgMusicAudio) bgMusicAudio.volume = volume;
     }
 
     function setMasterVolume(value) {
       const parsed = Number(value);
-      userSettings.masterVolume = Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 100;
+      const nextVolume = Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 100;
+      userSettings.masterVolume = nextVolume;
+      const slider = document.getElementById('masterVolumeSlider');
       const label = document.getElementById('masterVolumeValue');
-      if (label) label.textContent = `${userSettings.masterVolume}%`;
+      if (slider && Number(slider.value) !== nextVolume) slider.value = String(nextVolume);
+      if (label) label.textContent = `${nextVolume}%`;
       applyMasterVolume();
+      // Persist the dedicated music volume immediately, independently of
+      // the rest of the settings object.
       try {
-        localStorage.setItem(BG_MUSIC_VOLUME_KEY, String(userSettings.masterVolume));
+        localStorage.setItem(BG_MUSIC_VOLUME_KEY, String(nextVolume));
+        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(userSettings));
       } catch (err) {
         console.warn('Could not save background music volume:', err);
       }
-      saveUserSettings();
     }
 
     const masterVolumeSlider = document.getElementById('masterVolumeSlider');
     if (masterVolumeSlider) {
-      masterVolumeSlider.addEventListener('input', (event) => setMasterVolume(event.currentTarget.value));
-      masterVolumeSlider.addEventListener('change', (event) => setMasterVolume(event.currentTarget.value));
+      // input fires continuously while dragging (including touch on iPhone).
+      masterVolumeSlider.addEventListener('input', () => setMasterVolume(masterVolumeSlider.value));
+      masterVolumeSlider.addEventListener('change', () => setMasterVolume(masterVolumeSlider.value));
+      masterVolumeSlider.addEventListener('touchmove', () => setMasterVolume(masterVolumeSlider.value), { passive: true });
     }
+    bgMusicAudio.addEventListener('play', applyMasterVolume);
+    bgMusicAudio.addEventListener('playing', applyMasterVolume);
 
     function setBackgroundSoundEnabled(enabled) {
       userSettings.bgSoundEnabled = Boolean(enabled);
