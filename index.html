@@ -1297,6 +1297,8 @@
     };
     crowdAudioElements.wrong.preload = 'auto';
     crowdAudioElements.correct.preload = 'auto';
+    crowdAudioElements.wrong.load();
+    crowdAudioElements.correct.load();
     crowdAudioElements.wrong.volume = 0.8;
     crowdAudioElements.correct.volume = 0.8;
 
@@ -1314,7 +1316,7 @@
     let bgMusicLastStatus = 'idle';
     const bgMusicAudio = new Audio();
     bgMusicAudio.loop = false;
-    bgMusicAudio.preload = 'none';
+    bgMusicAudio.preload = 'auto';
     bgMusicAudio.volume = 0.35;
 
     function loadBgMusicTrack(index, autoPlay = false) {
@@ -1337,7 +1339,7 @@
     });
 
     bgMusicAudio.addEventListener('error', () => {
-      if (!userSettings.bgMusicEnabled || !soundEnabled || currentView === 'GAME') return;
+      if (!userSettings.bgMusicEnabled || currentView === 'GAME') return;
       bgMusicFailedAttempts += 1;
       if (bgMusicFailedAttempts >= BG_MUSIC_TRACKS.length) {
         console.warn('All background music tracks failed to load.');
@@ -1347,7 +1349,7 @@
     });
 
     bgMusicAudio.addEventListener('ended', () => {
-      if (!userSettings.bgMusicEnabled || !soundEnabled || currentView === 'GAME') return;
+      if (!userSettings.bgMusicEnabled || currentView === 'GAME') return;
       loadBgMusicTrack(bgMusicTrackIndex + 1, true);
     });
 
@@ -1355,7 +1357,7 @@
     let bgNoiseSource = null;
 
     function startBackgroundMusic() {
-      if (!userSettings.bgMusicEnabled || !soundEnabled || currentView === 'GAME') return;
+      if (!userSettings.bgMusicEnabled || currentView === 'GAME') return;
       if (!bgMusicAudio.src) {
         bgMusicAudio.src = BG_MUSIC_TRACKS[bgMusicTrackIndex];
         bgMusicAudio.load();
@@ -1848,12 +1850,12 @@
       if (!soundEnabled) {
         stopCrowdAudio();
         stopBackgroundSound();
-        stopBackgroundMusic();
+        // The SFX switch controls effects and umpire speech only.
+        // Background music has its own independent setting.
         try { window.speechSynthesis?.cancel(); } catch {}
       } else {
         bgMusicFailedAttempts = 0;
         startBackgroundSound();
-        if (currentView !== 'GAME') startBackgroundMusic();
       }
       showToast(soundEnabled ? 'Umpire SFX enabled' : 'Umpire SFX muted');
     }
@@ -1885,23 +1887,31 @@
       stopCrowdAudio();
       const cfg = CROWD_CLIPS[type], audioEl = crowdAudioElements[type];
       if (!cfg || !audioEl || audioEl.error) { playSynthFallback(type); return; }
+
+      // Start play() immediately inside the player's button press. Waiting for
+      // loadedmetadata first loses iOS Safari's temporary user-gesture permission.
       const durationMs = Math.max(500, (cfg.endSec - cfg.startSec) * 1000);
-      const startFromTimestamp = () => {
-        try {
-          if (audioEl.duration && cfg.startSec < audioEl.duration) {
-            audioEl.currentTime = cfg.startSec;
-          }
-          const p = audioEl.play();
-          if (p && typeof p.then === 'function') p.then(() => { crowdStopTimer = setTimeout(() => { try { audioEl.pause(); } catch {} }, durationMs); }).catch(() => playSynthFallback(type));
-          else crowdStopTimer = setTimeout(() => { try { audioEl.pause(); } catch {} }, durationMs);
-        } catch { playSynthFallback(type); }
-      };
-      if (audioEl.readyState >= 1) startFromTimestamp();
-      else {
-        const onMeta = () => { audioEl.removeEventListener('loadedmetadata', onMeta); startFromTimestamp(); };
-        audioEl.addEventListener('loadedmetadata', onMeta);
-        audioEl.addEventListener('error', () => { audioEl.removeEventListener('loadedmetadata', onMeta); playSynthFallback(type); }, { once: true });
-        audioEl.load();
+      try {
+        audioEl.pause();
+        try { audioEl.currentTime = cfg.startSec; } catch {}
+        const playPromise = audioEl.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => {
+            crowdStopTimer = setTimeout(() => {
+              try { audioEl.pause(); audioEl.currentTime = 0; } catch {}
+            }, durationMs);
+          }).catch((err) => {
+            console.warn(`Crowd ${type} audio failed:`, err);
+            playSynthFallback(type);
+          });
+        } else {
+          crowdStopTimer = setTimeout(() => {
+            try { audioEl.pause(); audioEl.currentTime = 0; } catch {}
+          }, durationMs);
+        }
+      } catch (err) {
+        console.warn(`Crowd ${type} audio failed:`, err);
+        playSynthFallback(type);
       }
     }
 
@@ -2689,7 +2699,8 @@
       else if (viewName === 'SETTINGS') { document.getElementById('viewSettings').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; applySettingsUI(); }
       else if (viewName === 'CALENDAR') { document.getElementById('viewCalendar').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = 'MAIN MENU'; }
       else if (viewName === 'GAME') { document.getElementById('viewGame').classList.add('active'); headerBackBtn.style.display = 'block'; headerBackBtn.textContent = gameType === 'DAILY' ? 'CALENDAR' : 'MAIN MENU'; }
-      if (viewName !== 'GAME') startBackgroundMusic();
+      if (viewName === 'GAME') stopBackgroundMusic();
+      else startBackgroundMusic();
     }
 
     function goBack() { stopAllTimers(); if (currentView === 'GAME' && gameType === 'DAILY') openDailyCalendar(section); else showView('MENU'); }
@@ -3021,18 +3032,23 @@
     document.getElementById('joinRoomBtn')?.addEventListener('click', (e) => { e.preventDefault(); joinHostRoom(); });
     document.getElementById('joinRoomCodeInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); joinHostRoom(); } });
 
-    const unlockBgMusicOnce = () => {
+    const unlockAudioOnInteraction = () => {
+      // Keep this listener active: the first tap may happen during gameplay,
+      // when background music is intentionally paused. A later menu tap must
+      // still be able to start it on mobile Safari.
       if (bgAudioCtx && bgAudioCtx.state === 'suspended') bgAudioCtx.resume().catch(() => {});
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       if (userSettings.bgSoundEnabled && soundEnabled) startBackgroundSound();
-      if (userSettings.bgMusicEnabled && soundEnabled && currentView !== 'GAME') startBackgroundMusic();
-      document.removeEventListener('pointerdown', unlockBgMusicOnce);
-      document.removeEventListener('touchstart', unlockBgMusicOnce);
-      document.removeEventListener('keydown', unlockBgMusicOnce);
+      if (userSettings.bgMusicEnabled && currentView !== 'GAME' && bgMusicAudio.paused) {
+        startBackgroundMusic();
+      }
     };
-    document.addEventListener('pointerdown', unlockBgMusicOnce, { passive: true });
-    document.addEventListener('touchstart', unlockBgMusicOnce, { passive: true });
-    document.addEventListener('keydown', unlockBgMusicOnce);
+    document.addEventListener('pointerdown', unlockAudioOnInteraction, { passive: true, capture: true });
+    // Fallback for older mobile Safari versions without Pointer Events.
+    if (!('PointerEvent' in window)) {
+      document.addEventListener('touchstart', unlockAudioOnInteraction, { passive: true, capture: true });
+    }
+    document.addEventListener('keydown', unlockAudioOnInteraction);
 
     applySettingsUI(); syncAuthUI(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); renderHostedGamesLeaderboard(); runLoadingScreen();
   </script>
