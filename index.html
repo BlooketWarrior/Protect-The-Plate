@@ -1287,6 +1287,9 @@
     }
 
     const SETTINGS_STORAGE_KEY = 'ptp_settings_v2';
+    // Store the background-music volume separately so other settings updates
+    // cannot overwrite it and it survives every page refresh.
+    const BG_MUSIC_VOLUME_KEY = 'ptp_background_music_volume_v1';
     const DEFAULT_BG_COLOR = '#070c18';
 
     const CROWD_CLIPS = {
@@ -1525,25 +1528,29 @@
     }
 
     function loadUserSettings() {
+      const defaults = { bgColor: DEFAULT_BG_COLOR, bgSoundEnabled: true, bgMusicEnabled: true, masterVolume: 100, voiceGender: 'MALE', customUsername: 'js8200' };
       try {
         const raw = localStorage.getItem(SETTINGS_STORAGE_KEY) || localStorage.getItem('ptp_user_settings_v1');
-        if (!raw) return { bgColor: DEFAULT_BG_COLOR, bgSoundEnabled: true, bgMusicEnabled: true, masterVolume: 100, voiceGender: 'MALE', customUsername: 'js8200' };
-        const p = JSON.parse(raw);
+        const p = raw ? JSON.parse(raw) : {};
+        const separatelySavedVolume = localStorage.getItem(BG_MUSIC_VOLUME_KEY);
+        const storedVolume = separatelySavedVolume !== null ? Number(separatelySavedVolume) : Number(p.masterVolume);
         return {
-          bgColor: p.bgColor || DEFAULT_BG_COLOR,
+          bgColor: p.bgColor || defaults.bgColor,
           bgSoundEnabled: p.bgSoundEnabled !== false,
           bgMusicEnabled: p.bgMusicEnabled !== false,
-          masterVolume: Number.isFinite(Number(p.masterVolume)) ? Math.max(0, Math.min(100, Number(p.masterVolume))) : 100,
+          masterVolume: Number.isFinite(storedVolume) ? Math.max(0, Math.min(100, storedVolume)) : defaults.masterVolume,
           voiceGender: p.voiceGender === 'FEMALE' ? 'FEMALE' : 'MALE',
-          customUsername: typeof p.customUsername === 'string' && p.customUsername ? p.customUsername : 'js8200'
+          customUsername: typeof p.customUsername === 'string' && p.customUsername ? p.customUsername : defaults.customUsername
         };
       } catch {
-        return { bgColor: DEFAULT_BG_COLOR, bgSoundEnabled: true, bgMusicEnabled: true, masterVolume: 100, voiceGender: 'MALE', customUsername: 'js8200' };
+        return defaults;
       }
     }
 
     function saveUserSettings() {
       localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(userSettings));
+      // Keep the music slider value in its own durable key as a second safeguard.
+      localStorage.setItem(BG_MUSIC_VOLUME_KEY, String(Math.max(0, Math.min(100, Number(userSettings.masterVolume ?? 100)))));
     }
 
     function applySettingsUI() {
@@ -1584,6 +1591,11 @@
       const label = document.getElementById('masterVolumeValue');
       if (label) label.textContent = `${userSettings.masterVolume}%`;
       applyMasterVolume();
+      try {
+        localStorage.setItem(BG_MUSIC_VOLUME_KEY, String(userSettings.masterVolume));
+      } catch (err) {
+        console.warn('Could not save background music volume:', err);
+      }
       saveUserSettings();
     }
 
