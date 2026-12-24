@@ -1371,7 +1371,10 @@
       loadBgMusicTrack(bgMusicTrackIndex + 1, true);
     });
 
-    // Select Track 1 immediately; actual playback is attempted at startup and again on the first tap.\n    loadBgMusicTrack(0, false);\n\n    let bgAudioCtx = null;
+    // Select Track 1 immediately; actual playback is attempted at startup and again on the first tap.
+    loadBgMusicTrack(0, false);
+
+    let bgAudioCtx = null;
     let bgNoiseSource = null;
 
     function startBackgroundMusic() {
