@@ -1092,12 +1092,12 @@
           <div class="settings-row">
             <div class="settings-row-top">
               <div>
-                <div class="settings-label">MASTER VOLUME</div>
-                <div class="settings-desc">Adjust all game audio from silent (0%) to full volume (100%).</div>
+                <div class="settings-label">BACKGROUND MUSIC VOLUME</div>
+                <div class="settings-desc">Adjust background music only: 0% is muted, 50% is half volume, and 100% is full volume.</div>
               </div>
               <div id="masterVolumeValue" style="font-weight:900; min-width:52px; text-align:right;">100%</div>
             </div>
-            <input id="masterVolumeSlider" type="range" min="0" max="100" step="1" value="100" aria-label="Master volume" style="width:100%; margin-top:12px; accent-color:#f59e0b; cursor:pointer;" />
+            <input id="masterVolumeSlider" type="range" min="0" max="100" step="1" value="100" aria-label="Background music volume" style="width:100%; margin-top:12px; accent-color:#f59e0b; cursor:pointer; touch-action:pan-y;" />
           </div>
 
           <div class="settings-row">
@@ -1619,8 +1619,14 @@
 
     const masterVolumeSlider = document.getElementById('masterVolumeSlider');
     if (masterVolumeSlider) {
-      masterVolumeSlider.addEventListener('input', (event) => setMasterVolume(event.currentTarget.value));
-      masterVolumeSlider.addEventListener('change', (event) => setMasterVolume(event.currentTarget.value));
+      // Update continuously while the user drags, including on mobile touch screens.
+      masterVolumeSlider.addEventListener('input', () => {
+        setMasterVolume(masterVolumeSlider.value);
+      });
+      // Apply/save the final position when the drag is released.
+      masterVolumeSlider.addEventListener('change', () => {
+        setMasterVolume(masterVolumeSlider.value);
+      });
     }
 
     function setBackgroundSoundEnabled(enabled) {
