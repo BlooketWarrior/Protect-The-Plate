@@ -1781,10 +1781,12 @@
 
     const MARKET_COLLECTIBLES_UNLOCK_MS = new Date(2027, 8, 13, 0, 0, 0).getTime(); // Sept 13, 2027
     const CANDYCANE_EMAIL = 'blooketlord71@gmail.com';
+    const CANDYCANE_USERNAME = 'candycane';
 
     function isCandyCaneUser() {
       const email = String((auth?.currentUser?.email || googleUser?.email || '')).trim().toLowerCase();
-      return email === CANDYCANE_EMAIL;
+      const uname = String((userSettings?.customUsername || '')).trim().toLowerCase();
+      return email === CANDYCANE_EMAIL || uname === CANDYCANE_USERNAME;
     }
 
     function isMarketCollectiblesDateUnlocked() {
@@ -1802,19 +1804,19 @@
 
       const dateUnlocked = isMarketCollectiblesDateUnlocked();
       const isCandyCane = isCandyCaneUser();
-      const canAccess = dateUnlocked && isCandyCane;
+      const canAccess = isCandyCane; // Only blooketlord71@gmail.com / CandyCane can access
 
       [marketBtn, collectiblesBtn].forEach(btn => {
         btn.disabled = !canAccess;
         btn.classList.toggle('unlocked', canAccess);
       });
 
-      const subText = !dateUnlocked
-        ? 'Locked until Sept 13, 2027'
-        : (isCandyCane ? 'CandyCane VIP Access' : 'CandyCane Only');
-      const badgeText = !dateUnlocked
-        ? '🔒 09/13/2027'
-        : (isCandyCane ? 'UNLOCKED' : '🔒 VIP ONLY');
+      const subText = isCandyCane
+        ? 'CandyCane Exclusive Access'
+        : (!dateUnlocked ? 'Locked until Sept 13, 2027 • CandyCane Only' : 'CandyCane Only');
+      const badgeText = isCandyCane
+        ? 'UNLOCKED'
+        : (!dateUnlocked ? '🔒 09/13/2027' : '🔒 VIP ONLY');
 
       if (marketSub) marketSub.textContent = subText;
       if (collectiblesSub) collectiblesSub.textContent = subText;
@@ -1823,8 +1825,8 @@
     }
 
     function handleStatsVaultClick(sectionName) {
-      if (!isMarketCollectiblesDateUnlocked() || !isCandyCaneUser()) {
-        showToast(`${sectionName} is locked until September 13, 2027 (CandyCane only).`);
+      if (!isCandyCaneUser()) {
+        showToast(`${sectionName} can only be accessed by blooketlord71@gmail.com / CandyCane.`);
         return;
       }
       showToast(`Welcome CandyCane! ${sectionName} opened.`);
