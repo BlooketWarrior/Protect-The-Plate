@@ -1340,7 +1340,9 @@
     const savedBgMusicProgress = readSavedBgMusicProgress();
     let bgMusicTrackIndex = savedBgMusicProgress ? savedBgMusicProgress.trackIndex : 0;
     let bgMusicRestorePosition = savedBgMusicProgress ? savedBgMusicProgress.currentTime : 0;
+    let bgMusicLastKnownPosition = bgMusicRestorePosition;
     let bgMusicLastSavedSecond = -1;
+    let bgMusicRestoreApplied = false;
     let bgMusicFailedAttempts = 0;
     let bgMusicLastStatus = 'idle';
     let bgMusicRetryTimer = null;
@@ -1351,6 +1353,13 @@
 
     function loadBgMusicTrack(index, autoPlay = false) {
       bgMusicTrackIndex = ((index % BG_MUSIC_TRACKS.length) + BG_MUSIC_TRACKS.length) % BG_MUSIC_TRACKS.length;
+      // A deliberate playlist change starts the new track at 0; initial page
+      // setup keeps the previously saved timestamp for restoration.
+      if (bgMusicAudio.src && bgMusicAudio.src !== BG_MUSIC_TRACKS[bgMusicTrackIndex]) {
+        bgMusicLastKnownPosition = 0;
+        bgMusicRestorePosition = 0;
+        bgMusicRestoreApplied = true;
+      }
       const nextSrc = BG_MUSIC_TRACKS[bgMusicTrackIndex];
 
       try {
@@ -1401,21 +1410,32 @@
       loadBgMusicTrack(bgMusicTrackIndex + 1, true);
     });
 
-    // Restore the same playlist track and playback position after a refresh.
-    // The position is applied only after the browser has loaded audio metadata.
-    bgMusicAudio.addEventListener('loadedmetadata', () => {
-      if (bgMusicRestorePosition > 0 && Number.isFinite(bgMusicAudio.duration)) {
-        const safePosition = Math.min(bgMusicRestorePosition, Math.max(0, bgMusicAudio.duration - 1));
-        try { bgMusicAudio.currentTime = safePosition; } catch {}
-      }
-      bgMusicRestorePosition = 0;
-    }, { once: true });
-    function saveBgMusicProgress() {
+    // Restore the exact playlist track and timestamp after a refresh/navigation.
+    // Do not discard the saved timestamp until the media element accepts the seek.
+    function restoreBgMusicPosition() {
+      if (bgMusicRestoreApplied || !Number.isFinite(bgMusicAudio.duration) || !Number.isFinite(bgMusicRestorePosition)) return;
+      const safePosition = Math.min(bgMusicRestorePosition, Math.max(0, bgMusicAudio.duration - 0.25));
       try {
-        const position = Number.isFinite(bgMusicAudio.currentTime) ? bgMusicAudio.currentTime : 0;
+        bgMusicAudio.currentTime = safePosition;
+        bgMusicLastKnownPosition = safePosition;
+        bgMusicRestoreApplied = true;
+        bgMusicRestorePosition = 0;
+      } catch {}
+    }
+    bgMusicAudio.addEventListener('loadedmetadata', restoreBgMusicPosition);
+    bgMusicAudio.addEventListener('durationchange', restoreBgMusicPosition);
+
+    function saveBgMusicProgress(force = false) {
+      try {
+        const livePosition = Number(bgMusicAudio.currentTime);
+        if (Number.isFinite(livePosition) && (livePosition > 0 || bgMusicAudio.readyState >= 1)) {
+          bgMusicLastKnownPosition = livePosition;
+        }
+        const position = Number.isFinite(bgMusicLastKnownPosition) ? bgMusicLastKnownPosition : 0;
         localStorage.setItem(BG_MUSIC_PROGRESS_KEY, JSON.stringify({
           trackIndex: bgMusicTrackIndex,
-          currentTime: position
+          currentTime: position,
+          savedAt: Date.now()
         }));
       } catch {}
     }
@@ -1423,9 +1443,11 @@
       const second = Math.floor(bgMusicAudio.currentTime || 0);
       if (second !== bgMusicLastSavedSecond) {
         bgMusicLastSavedSecond = second;
+        bgMusicLastKnownPosition = Number(bgMusicAudio.currentTime) || 0;
         saveBgMusicProgress();
       }
     });
+    bgMusicAudio.addEventListener('pause', () => saveBgMusicProgress());
 
     // Select the saved track (or Track 1 for a first visit).
     loadBgMusicTrack(bgMusicTrackIndex, false);
@@ -1463,23 +1485,19 @@
       try { bgMusicAudio.pause(); } catch {}
     }
 
-    // Save the current playlist position before stopping the old page's audio.
-    // This lets a refreshed page resume at the same track and timestamp.
-    // pagehide also covers Safari's back-forward cache lifecycle.
+    // Persist the current track/time as the page is hidden or refreshed.
+    // Keep the source attached: clearing it can reset the media timestamp before
+    // Safari finishes its page lifecycle. The old document is stopped by pause().
     function stopMusicWhenLeavingPage() {
-      saveBgMusicProgress();
-      try {
-        bgMusicAudio.pause();
-        // Detach the media source as well, so Safari cannot keep the old
-        // document's audio stream alive during a refresh/navigation.
-        bgMusicAudio.removeAttribute('src');
-        bgMusicAudio.load();
-      } catch {}
+      saveBgMusicProgress(true);
+      try { bgMusicAudio.pause(); } catch {}
       bgMusicLastStatus = 'stopped-on-page-exit';
     }
     window.addEventListener('pagehide', stopMusicWhenLeavingPage);
     window.addEventListener('beforeunload', stopMusicWhenLeavingPage);
-    window.addEventListener('unload', stopMusicWhenLeavingPage);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) saveBgMusicProgress(true);
+    });
 
     function startBackgroundSound() {
       if (!userSettings.bgSoundEnabled || !soundEnabled) return;
