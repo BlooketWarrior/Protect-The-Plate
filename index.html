@@ -1097,7 +1097,7 @@
               </div>
               <div id="masterVolumeValue" style="font-weight:900; min-width:52px; text-align:right;">100%</div>
             </div>
-            <input id="masterVolumeSlider" type="range" min="0" max="100" step="1" value="100" aria-label="Master volume" oninput="setMasterVolume(this.value)" style="width:100%; margin-top:12px; accent-color:#f59e0b; cursor:pointer;" />
+            <input id="masterVolumeSlider" type="range" min="0" max="100" step="1" value="100" aria-label="Master volume" oninput="window.setMasterVolume(this.value)" style="width:100%; margin-top:12px; accent-color:#f59e0b; cursor:pointer;" />
           </div>
 
           <div class="settings-row">
@@ -1419,6 +1419,18 @@
       try { bgMusicAudio.pause(); } catch {}
     }
 
+    // A page refresh/navigation must never leave the old playlist playing.
+    // pagehide also covers Safari's back-forward cache lifecycle.
+    function stopMusicWhenLeavingPage() {
+      try {
+        bgMusicAudio.pause();
+        bgMusicAudio.currentTime = 0;
+      } catch {}
+      bgMusicLastStatus = 'stopped-on-page-exit';
+    }
+    window.addEventListener('pagehide', stopMusicWhenLeavingPage);
+    window.addEventListener('beforeunload', stopMusicWhenLeavingPage);
+
     function startBackgroundSound() {
       if (!userSettings.bgSoundEnabled || !soundEnabled) return;
       try {
@@ -1529,6 +1541,8 @@
       applyMasterVolume();
       saveUserSettings();
     }
+
+    window.setMasterVolume = setMasterVolume;
 
     function setBackgroundSoundEnabled(enabled) {
       userSettings.bgSoundEnabled = Boolean(enabled);
@@ -3095,7 +3109,7 @@
 
     Object.assign(window, {
       showView, goBack, toggleFreePlayPanel, selectFreeSection, openDailyCalendar, selectCalendarSection, changeMonth,
-      openStatsView, openSettingsView, updateBgColor, resetBgColor, setBackgroundSoundEnabled, setBackgroundMusicEnabled, setUmpireVoiceGender, speakUmpirePhrase, saveCustomUsername,
+      openStatsView, openSettingsView, updateBgColor, resetBgColor, setBackgroundSoundEnabled, setBackgroundMusicEnabled, setMasterVolume, setUmpireVoiceGender, speakUmpirePhrase, saveCustomUsername,
       signOutGoogle, makeCall, nextPlay, handleEndPrimary, toggleSound, shareInviteCard, shareScoreCard,
       openMultiplayer, switchMultiplayerTab, selectHostSection, selectHostDiff, createHostRoom, startHostedMatch,
       endHostedMatchToLeaderboard, joinHostRoom, copyHostCode, copyHostInviteLink, newHostRoom
