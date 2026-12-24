@@ -1280,13 +1280,13 @@
 
     const CROWD_CLIPS = {
       wrong: {
-        url: 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/7278e74e01cdc1af21585006266a9ff7608d212a/freesound_community-crowd-large-outrage-then-booing-reaction-hockey-game-2011-25915.mp3',
+        url: 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/527726e96f5baed25d1b3be98ca22815fe5952d8/freesound_community-crowd-large-outrage-then-booing-reaction-hockey-game-2011-25915.mp3',
         startSec: 17,
-        endSec: 21
+        endSec: 20
       },
       correct: {
-        url: 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/7278e74e01cdc1af21585006266a9ff7608d212a/vishiv-crowd-cheering-in-stadium-435357.mp3',
-        startSec: 23,
+        url: 'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/527726e96f5baed25d1b3be98ca22815fe5952d8/vishiv-crowd-cheering-in-stadium-435357.mp3',
+        startSec: 25,
         endSec: 30
       }
     };
@@ -1307,13 +1307,14 @@
     let currentView = 'MENU';
 
     const BG_MUSIC_TRACKS = [
-      'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/ad808c780cc20ae334b4ff8cb1b731094c76dd6a/jonasblakewood-sport-sports-rock-music-622904%202.mp3',
-      'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/ad808c780cc20ae334b4ff8cb1b731094c76dd6a/mfcc-rugby-hockey-baseball-cricket-golf-music-321973%202.mp3',
-      'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/ad808c780cc20ae334b4ff8cb1b731094c76dd6a/starostin-sport-football-baseball-music-541750%202.mp3'
+      'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/527726e96f5baed25d1b3be98ca22815fe5952d8/jonasblakewood-sport-sports-rock-music-622904%202.mp3',
+      'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/527726e96f5baed25d1b3be98ca22815fe5952d8/mfcc-rugby-hockey-baseball-cricket-golf-music-321973%202.mp3',
+      'https://raw.githubusercontent.com/BlooketWarrior/Protect-The-Plate/527726e96f5baed25d1b3be98ca22815fe5952d8/starostin-sport-football-baseball-music-541750%202.mp3'
     ];
     let bgMusicTrackIndex = 0;
     let bgMusicFailedAttempts = 0;
     let bgMusicLastStatus = 'idle';
+    let bgMusicRetryTimer = null;
     const bgMusicAudio = new Audio();
     bgMusicAudio.loop = false;
     bgMusicAudio.preload = 'auto';
@@ -1325,9 +1326,12 @@
 
       try {
         bgMusicAudio.pause();
+        bgMusicAudio.currentTime = 0;
         bgMusicAudio.src = nextSrc;
         bgMusicAudio.load();
+        bgMusicLastStatus = 'loading';
       } catch (err) {
+        bgMusicLastStatus = 'error';
         console.warn('Unable to load background music:', err);
       }
 
@@ -1336,15 +1340,29 @@
 
     bgMusicAudio.addEventListener('playing', () => {
       bgMusicFailedAttempts = 0;
+      bgMusicLastStatus = 'playing';
+      if (bgMusicRetryTimer) {
+        clearTimeout(bgMusicRetryTimer);
+        bgMusicRetryTimer = null;
+      }
+    });
+
+    bgMusicAudio.addEventListener('waiting', () => {
+      bgMusicLastStatus = 'buffering';
     });
 
     bgMusicAudio.addEventListener('error', () => {
+      bgMusicLastStatus = 'error';
       if (!userSettings.bgMusicEnabled || currentView === 'GAME') return;
+
       bgMusicFailedAttempts += 1;
+      console.warn('Background music track failed:', bgMusicTrackIndex + 1, bgMusicAudio.error || 'Unknown media error');
+
       if (bgMusicFailedAttempts >= BG_MUSIC_TRACKS.length) {
-        console.warn('All background music tracks failed to load.');
+        console.warn('All background music tracks failed to load. Check the GitHub raw MP3 URLs.');
         return;
       }
+
       loadBgMusicTrack(bgMusicTrackIndex + 1, true);
     });
 
@@ -1353,25 +1371,31 @@
       loadBgMusicTrack(bgMusicTrackIndex + 1, true);
     });
 
-    let bgAudioCtx = null;
+    // Select Track 1 immediately; actual playback is attempted at startup and again on the first tap.\n    loadBgMusicTrack(0, false);\n\n    let bgAudioCtx = null;
     let bgNoiseSource = null;
 
     function startBackgroundMusic() {
       if (!userSettings.bgMusicEnabled || currentView === 'GAME') return;
       if (!bgMusicAudio.src) {
-        bgMusicAudio.src = BG_MUSIC_TRACKS[bgMusicTrackIndex];
-        bgMusicAudio.load();
+        loadBgMusicTrack(0, false);
       }
 
-      // Calling play() from a user gesture allows mobile browsers to unlock audio.
-      const playPromise = bgMusicAudio.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch((err) => {
-          // Autoplay restrictions are normal until the player interacts with the page.
-          if (err && err.name !== 'NotAllowedError') {
-            console.warn('Background music could not start:', err);
-          }
-        });
+      // This function is called directly by the ENABLED button and the first
+      // page interaction, which supplies the user gesture required by iOS.
+      try {
+        const playPromise = bgMusicAudio.play();
+        bgMusicLastStatus = 'starting';
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch((err) => {
+            bgMusicLastStatus = err && err.name === 'NotAllowedError' ? 'waiting-for-tap' : 'error';
+            if (err && err.name !== 'NotAllowedError') {
+              console.warn('Background music could not start:', err);
+            }
+          });
+        }
+      } catch (err) {
+        bgMusicLastStatus = 'error';
+        console.warn('Background music could not start:', err);
       }
     }
 
@@ -1893,7 +1917,16 @@
       const durationMs = Math.max(500, (cfg.endSec - cfg.startSec) * 1000);
       try {
         audioEl.pause();
+        // Seeking before metadata is ready is supported by most browsers. If
+        // metadata is still loading, repeat the seek as soon as it becomes available.
         try { audioEl.currentTime = cfg.startSec; } catch {}
+        if (audioEl.readyState < 1) {
+          const seekToClip = () => {
+            try { audioEl.currentTime = cfg.startSec; } catch {}
+            audioEl.removeEventListener('loadedmetadata', seekToClip);
+          };
+          audioEl.addEventListener('loadedmetadata', seekToClip);
+        }
         const playPromise = audioEl.play();
         if (playPromise && typeof playPromise.then === 'function') {
           playPromise.then(() => {
@@ -3049,8 +3082,21 @@
       document.addEventListener('touchstart', unlockAudioOnInteraction, { passive: true, capture: true });
     }
     document.addEventListener('keydown', unlockAudioOnInteraction);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && userSettings.bgMusicEnabled && currentView !== 'GAME' && bgMusicAudio.paused) {
+        startBackgroundMusic();
+      }
+    });
+    window.addEventListener('pageshow', () => {
+      if (userSettings.bgMusicEnabled && currentView !== 'GAME' && bgMusicAudio.paused) {
+        startBackgroundMusic();
+      }
+    });
 
-    applySettingsUI(); syncAuthUI(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); renderHostedGamesLeaderboard(); runLoadingScreen();
+    applySettingsUI(); syncAuthUI(); renderFreeDifficultyCards(); refreshMenuResumeBanner(); renderHostedGamesLeaderboard();
+    // Attempt Track 1 on entry. Mobile browsers may defer sound until the first tap.
+    startBackgroundMusic();
+    runLoadingScreen();
   </script>
 </body>
 </html>
